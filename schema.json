@@ -1,5 +1,86 @@
 [
   {
+    "name": "siteSettings",
+    "type": "document",
+    "attributes": {
+      "_id": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_type": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string",
+          "value": "siteSettings"
+        }
+      },
+      "_createdAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_updatedAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_rev": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "announcement": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "object",
+          "attributes": {
+            "enabled": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "boolean"
+              },
+              "optional": true
+            },
+            "message": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "linkLabel": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "href": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            },
+            "expiresAt": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "string"
+              },
+              "optional": true
+            }
+          }
+        },
+        "optional": true
+      }
+    }
+  },
+  {
     "type": "type",
     "name": "projectFilter.reference",
     "value": {
@@ -156,7 +237,14 @@
         },
         "optional": true
       },
-      "timeline": {
+      "startDate": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "endDate": {
         "type": "objectAttribute",
         "value": {
           "type": "string"
@@ -225,17 +313,17 @@
         },
         "optional": true
       },
-      "raisedLabel": {
+      "amountRaised": {
         "type": "objectAttribute",
         "value": {
-          "type": "string"
+          "type": "number"
         },
         "optional": true
       },
-      "goalLabel": {
+      "fundingGoal": {
         "type": "objectAttribute",
         "value": {
-          "type": "string"
+          "type": "number"
         },
         "optional": true
       },
@@ -650,7 +738,36 @@
         },
         "optional": true
       },
-      "schedule": {
+      "frequency": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "weekly"
+            },
+            {
+              "type": "string",
+              "value": "monthly"
+            },
+            {
+              "type": "string",
+              "value": "quarterly"
+            },
+            {
+              "type": "string",
+              "value": "yearly"
+            },
+            {
+              "type": "string",
+              "value": "occasional"
+            }
+          ]
+        },
+        "optional": true
+      },
+      "nextGatheringAt": {
         "type": "objectAttribute",
         "value": {
           "type": "string"
@@ -787,14 +904,58 @@
         },
         "optional": true
       },
-      "day": {
+      "weekday": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "Sunday"
+            },
+            {
+              "type": "string",
+              "value": "Monday"
+            },
+            {
+              "type": "string",
+              "value": "Tuesday"
+            },
+            {
+              "type": "string",
+              "value": "Wednesday"
+            },
+            {
+              "type": "string",
+              "value": "Thursday"
+            },
+            {
+              "type": "string",
+              "value": "Friday"
+            },
+            {
+              "type": "string",
+              "value": "Saturday"
+            }
+          ]
+        },
+        "optional": true
+      },
+      "startTime": {
         "type": "objectAttribute",
         "value": {
           "type": "string"
         },
         "optional": true
       },
-      "time": {
+      "endTime": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "startsAt": {
         "type": "objectAttribute",
         "value": {
           "type": "string"

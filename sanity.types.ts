@@ -15,6 +15,21 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type SiteSettings = {
+  _id: string;
+  _type: "siteSettings";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  announcement?: {
+    enabled?: boolean;
+    message?: string;
+    linkLabel?: string;
+    href?: string;
+    expiresAt?: string;
+  };
+};
+
 export type ProjectFilterReference = {
   _ref: string;
   _type: "reference";
@@ -41,7 +56,8 @@ export type Project = {
   category?: ProjectFilterReference;
   status?: "Active" | "In Progress" | "Ongoing" | "Completed";
   location?: string;
-  timeline?: string;
+  startDate?: string;
+  endDate?: string;
   featured?: boolean;
   order?: number;
   summary?: string;
@@ -50,8 +66,8 @@ export type Project = {
   purposeDescription?: string;
   objectives?: Array<string>;
   progressPercentage?: number;
-  raisedLabel?: string;
-  goalLabel?: string;
+  amountRaised?: number;
+  fundingGoal?: number;
   milestones?: Array<{
     label?: string;
     completed?: boolean;
@@ -121,7 +137,8 @@ export type Expression = {
   slug?: Slug;
   tagline?: string;
   description?: string;
-  schedule?: string;
+  frequency?: "weekly" | "monthly" | "quarterly" | "yearly" | "occasional";
+  nextGatheringAt?: string;
   image?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -142,8 +159,17 @@ export type Service = {
   name?: string;
   slug?: Slug;
   kind?: "weekly" | "special";
-  day?: string;
-  time?: string;
+  weekday?:
+    | "Sunday"
+    | "Monday"
+    | "Tuesday"
+    | "Wednesday"
+    | "Thursday"
+    | "Friday"
+    | "Saturday";
+  startTime?: string;
+  endTime?: string;
+  startsAt?: string;
   location?: string;
   expected?: number;
   description?: string;
@@ -317,6 +343,7 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | SiteSettings
   | ProjectFilterReference
   | SanityImageAssetReference
   | Project
@@ -340,21 +367,23 @@ export type AllSanitySchemaTypes =
 
 // Source: sanity/queries/expression.query.ts
 // Variable: Q_EXPRESSIONS
-// Query: *[_type == "expression"] | order(coalesce(order, 999) asc, _createdAt asc) {    _id,    title,    "slug": slug.current,    tagline,    description,    schedule,    "image": image.asset->url,    "imageAlt": coalesce(image.alt, title)  }
+// Query: *[_type == "expression" && defined(slug.current)]    | order(coalesce(order, 999) asc, _createdAt asc) {    _id,    title,    "slug": slug.current,    tagline,    description,    frequency,    nextGatheringAt,    "image": image.asset->url + "?w=900&auto=format&q=75",    "imageAlt": coalesce(image.alt, title)  }
 export type Q_EXPRESSIONS_RESULT = Array<{
   _id: string;
   title: string | null;
-  slug: string | null;
+  slug: string;
   tagline: string | null;
   description: string | null;
-  schedule: string | null;
+  frequency:
+    "monthly" | "occasional" | "quarterly" | "weekly" | "yearly" | null;
+  nextGatheringAt: string | null;
   image: string | null;
   imageAlt: string | null;
 }>;
 
 // Source: sanity/queries/project.query.ts
 // Variable: Q_PROJECTS
-// Query: *[_type == "project" && defined(slug.current)]    | order(coalesce(order, 999) asc, _createdAt asc) {   "slug": slug.current,  "code": coalesce(code, ""),  title,  "category": coalesce(category->name, "Outreach"),  "status": coalesce(status, "Active"),  "location": coalesce(location, "Kudenda, Kaduna"),  "timeline": coalesce(timeline, ""),  "bannerImage": banner.asset->url,  "bannerAlt": coalesce(banner.alt, title),  summary,  "about": coalesce(about, []),  "purpose": {    "heading": coalesce(purposeHeading, "Why this initiative matters"),    "description": coalesce(purposeDescription, ""),    "objectives": coalesce(objectives, [])  },  "progress": {    "percentage": coalesce(progressPercentage, 0),    "raisedLabel": coalesce(raisedLabel, ""),    "goalLabel": coalesce(goalLabel, ""),    "milestones": coalesce(milestones[]{ label, "completed": coalesce(completed, false) }, [])  },  "gallery": coalesce(gallery[defined(image.asset)]{    "src": image.asset->url,    "alt": coalesce(alt, caption, ""),    "caption": coalesce(caption, "")  }, []),  "featured": coalesce(featured, false) }
+// Query: *[_type == "project" && defined(slug.current)]    | order(coalesce(order, 999) asc, _createdAt asc) {    "slug": slug.current,    "code": coalesce(code, ""),    title,    "category": coalesce(category->name, "Outreach"),    "status": coalesce(status, "Active"),    "location": coalesce(location, "Kudenda, Kaduna"),    startDate,    endDate,    "bannerImage": banner.asset->url + "?w=1600&auto=format&q=75",    "bannerThumb": banner.asset->url + "?w=240&h=240&fit=crop&auto=format&q=70",    "bannerAlt": coalesce(banner.alt, title),    summary,    "about": coalesce(about, []),    "purpose": {      "heading": coalesce(purposeHeading, "Why this initiative matters"),      "description": coalesce(purposeDescription, ""),      "objectives": coalesce(objectives, [])    },    "progress": {      "percentage": coalesce(progressPercentage, 0),      "amountRaised": amountRaised,      "fundingGoal": fundingGoal,      "milestones": coalesce(milestones[]{ label, "completed": coalesce(completed, false) }, [])    },    "gallery": coalesce(gallery[defined(image.asset)]{      "src": image.asset->url + "?w=1000&auto=format&q=75",      "alt": coalesce(alt, caption, ""),      "caption": coalesce(caption, "")    }, []),    "featured": coalesce(featured, false)  }
 export type Q_PROJECTS_RESULT = Array<{
   slug: string;
   code: string | "";
@@ -362,8 +391,10 @@ export type Q_PROJECTS_RESULT = Array<{
   category: string | "Outreach";
   status: "Active" | "Completed" | "In Progress" | "Ongoing";
   location: string | "Kudenda, Kaduna";
-  timeline: string | "";
+  startDate: string | null;
+  endDate: string | null;
   bannerImage: string | null;
+  bannerThumb: string | null;
   bannerAlt: string | null;
   summary: string | null;
   about: Array<string> | Array<never>;
@@ -374,8 +405,8 @@ export type Q_PROJECTS_RESULT = Array<{
   };
   progress: {
     percentage: number | 0;
-    raisedLabel: string | "";
-    goalLabel: string | "";
+    amountRaised: number | null;
+    fundingGoal: number | null;
     milestones:
       | Array<{
           label: string | null;
@@ -404,26 +435,46 @@ export type Q_ALL_FILTERS_RESULT = Array<{
 
 // Source: sanity/queries/service.query.ts
 // Variable: Q_SERVICES
-// Query: *[_type == "service"] | order(coalesce(order, 999) asc, _createdAt asc) {    "id": slug.current,    name,    "kind": coalesce(kind, "weekly"),    day,    time,    "location": coalesce(location, "Kudenda, Kaduna"),    "expected": coalesce(expected, 0),    description,    "featured": coalesce(featured, false)  }
+// Query: *[_type == "service" && defined(slug.current)]    | order(coalesce(order, 999) asc, _createdAt asc) {    "id": slug.current,    name,    "kind": coalesce(kind, "weekly"),    weekday,    startTime,    endTime,    startsAt,    "location": coalesce(location, "Kudenda, Kaduna"),    "expected": coalesce(expected, 0),    description,    "featured": coalesce(featured, false)  }
 export type Q_SERVICES_RESULT = Array<{
-  id: string | null;
+  id: string;
   name: string | null;
   kind: "special" | "weekly";
-  day: string | null;
-  time: string | null;
+  weekday:
+    | "Friday"
+    | "Monday"
+    | "Saturday"
+    | "Sunday"
+    | "Thursday"
+    | "Tuesday"
+    | "Wednesday"
+    | null;
+  startTime: string | null;
+  endTime: string | null;
+  startsAt: string | null;
   location: string | "Kudenda, Kaduna";
   expected: number | 0;
   description: string | null;
   featured: boolean | false;
 }>;
 
+// Source: sanity/queries/settings.query.ts
+// Variable: Q_ANNOUNCEMENT
+// Query: *[_id == "siteSettings"][0]{    "announcement": select(      announcement.enabled == true        && defined(announcement.message)        && (!defined(announcement.expiresAt) || announcement.expiresAt > now())        => announcement{ message, linkLabel, href }    )  }.announcement
+export type Q_ANNOUNCEMENT_RESULT = null | {
+  message: string;
+  linkLabel: string | null;
+  href: string | null;
+};
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_type == "expression"] | order(coalesce(order, 999) asc, _createdAt asc) {\n    _id,\n    title,\n    "slug": slug.current,\n    tagline,\n    description,\n    schedule,\n    "image": image.asset->url,\n    "imageAlt": coalesce(image.alt, title)\n  }\n': Q_EXPRESSIONS_RESULT;
-    '\n  *[_type == "project" && defined(slug.current)]\n    | order(coalesce(order, 999) asc, _createdAt asc) { \n  "slug": slug.current,\n  "code": coalesce(code, ""),\n  title,\n  "category": coalesce(category->name, "Outreach"),\n  "status": coalesce(status, "Active"),\n  "location": coalesce(location, "Kudenda, Kaduna"),\n  "timeline": coalesce(timeline, ""),\n  "bannerImage": banner.asset->url,\n  "bannerAlt": coalesce(banner.alt, title),\n  summary,\n  "about": coalesce(about, []),\n  "purpose": {\n    "heading": coalesce(purposeHeading, "Why this initiative matters"),\n    "description": coalesce(purposeDescription, ""),\n    "objectives": coalesce(objectives, [])\n  },\n  "progress": {\n    "percentage": coalesce(progressPercentage, 0),\n    "raisedLabel": coalesce(raisedLabel, ""),\n    "goalLabel": coalesce(goalLabel, ""),\n    "milestones": coalesce(milestones[]{ label, "completed": coalesce(completed, false) }, [])\n  },\n  "gallery": coalesce(gallery[defined(image.asset)]{\n    "src": image.asset->url,\n    "alt": coalesce(alt, caption, ""),\n    "caption": coalesce(caption, "")\n  }, []),\n  "featured": coalesce(featured, false)\n }\n': Q_PROJECTS_RESULT;
+    '\n  *[_type == "expression" && defined(slug.current)]\n    | order(coalesce(order, 999) asc, _createdAt asc) {\n    _id,\n    title,\n    "slug": slug.current,\n    tagline,\n    description,\n    frequency,\n    nextGatheringAt,\n    "image": image.asset->url + "?w=900&auto=format&q=75",\n    "imageAlt": coalesce(image.alt, title)\n  }\n': Q_EXPRESSIONS_RESULT;
+    '\n  *[_type == "project" && defined(slug.current)]\n    | order(coalesce(order, 999) asc, _createdAt asc) {\n    "slug": slug.current,\n    "code": coalesce(code, ""),\n    title,\n    "category": coalesce(category->name, "Outreach"),\n    "status": coalesce(status, "Active"),\n    "location": coalesce(location, "Kudenda, Kaduna"),\n    startDate,\n    endDate,\n    "bannerImage": banner.asset->url + "?w=1600&auto=format&q=75",\n    "bannerThumb": banner.asset->url + "?w=240&h=240&fit=crop&auto=format&q=70",\n    "bannerAlt": coalesce(banner.alt, title),\n    summary,\n    "about": coalesce(about, []),\n    "purpose": {\n      "heading": coalesce(purposeHeading, "Why this initiative matters"),\n      "description": coalesce(purposeDescription, ""),\n      "objectives": coalesce(objectives, [])\n    },\n    "progress": {\n      "percentage": coalesce(progressPercentage, 0),\n      "amountRaised": amountRaised,\n      "fundingGoal": fundingGoal,\n      "milestones": coalesce(milestones[]{ label, "completed": coalesce(completed, false) }, [])\n    },\n    "gallery": coalesce(gallery[defined(image.asset)]{\n      "src": image.asset->url + "?w=1000&auto=format&q=75",\n      "alt": coalesce(alt, caption, ""),\n      "caption": coalesce(caption, "")\n    }, []),\n    "featured": coalesce(featured, false)\n  }\n': Q_PROJECTS_RESULT;
     '\n  *[_type == "projectFilter"] | order(_createdAt asc) {\n    _id,\n    name,\n    "slug": value.current\n  }\n': Q_ALL_FILTERS_RESULT;
-    '\n  *[_type == "service"] | order(coalesce(order, 999) asc, _createdAt asc) {\n    "id": slug.current,\n    name,\n    "kind": coalesce(kind, "weekly"),\n    day,\n    time,\n    "location": coalesce(location, "Kudenda, Kaduna"),\n    "expected": coalesce(expected, 0),\n    description,\n    "featured": coalesce(featured, false)\n  }\n': Q_SERVICES_RESULT;
+    '\n  *[_type == "service" && defined(slug.current)]\n    | order(coalesce(order, 999) asc, _createdAt asc) {\n    "id": slug.current,\n    name,\n    "kind": coalesce(kind, "weekly"),\n    weekday,\n    startTime,\n    endTime,\n    startsAt,\n    "location": coalesce(location, "Kudenda, Kaduna"),\n    "expected": coalesce(expected, 0),\n    description,\n    "featured": coalesce(featured, false)\n  }\n': Q_SERVICES_RESULT;
+    '\n  *[_id == "siteSettings"][0]{\n    "announcement": select(\n      announcement.enabled == true\n        && defined(announcement.message)\n        && (!defined(announcement.expiresAt) || announcement.expiresAt > now())\n        => announcement{ message, linkLabel, href }\n    )\n  }.announcement\n': Q_ANNOUNCEMENT_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too
