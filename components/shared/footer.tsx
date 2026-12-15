@@ -14,7 +14,7 @@ import { LogoComponent } from "./logo";
 
 type FooterLinkItem = Omit<NavItemType, "path" | "label"> & {
   label: string;
-  href: Route;
+  href: string;
 };
 
 type FooterSection = {
@@ -139,7 +139,7 @@ export const Footer = () => {
                 {section.items.map((item) => (
                   <li key={item.href}>
                     <Link
-                      href={item.href}
+                      href={item.href as any}
                       className="inline-flex items-center gap-2 text-[13px] text-white/75 transition-colors hover:text-white sm:text-sm"
                     >
                       {item.mobileLabel ? (

@@ -19,6 +19,6 @@ export const Permissions = {
 } as const;
 
 export function hasPermission(role: Role, permission: string): boolean {
-  const permissions = Permissions[role];
-  return permissions.includes('all') || permissions.includes(permission as any);
+  const permissions = Permissions[role] as readonly string[];
+  return permissions.includes('all') || permissions.includes(permission);
 }

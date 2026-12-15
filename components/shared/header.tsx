@@ -118,7 +118,7 @@ export const Header = () => {
                 return (
                   <Link
                     key={item.path}
-                    href={item.path}
+                    href={item.path as any}
                     onClick={close}
                     className={cn(
                       "relative flex items-center gap-2 px-3 text-xs font-semibold transition-colors xl:px-5",
@@ -246,7 +246,7 @@ export const Header = () => {
                   return (
                     <motion.div key={item.path} variants={itemVariants}>
                       <Link
-                        href={item.path}
+                        href={item.path as any}
                         onClick={close}
                         className="group border-line flex items-center gap-4 border-b py-4"
                       >
