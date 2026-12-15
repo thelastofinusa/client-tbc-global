@@ -1,33 +1,13 @@
-import type { Route } from "next";
-
-export type NavItemType = {
-  label: string;
-  mobileLabel?: string;
-  path: Route;
-  kind?: "nav" | "login" | "join";
-};
-
-export const navItems: NavItemType[] = [
-  { label: "Home", mobileLabel: "Sanctuary", path: "/", kind: "nav" },
-  { label: "About Us", mobileLabel: "Our Story", path: "/about", kind: "nav" },
-  {
-    label: "Projects",
-    mobileLabel: "Missions & Builds",
-    path: "/projects",
-    kind: "nav",
-  },
-  {
-    label: "Services & Visit",
-    mobileLabel: "Gatherings & Visit",
-    path: "/services",
-    kind: "nav",
-  },
-  {
-    label: "Partner",
-    mobileLabel: "Kingdom Partners",
-    path: "/partner",
-    kind: "nav",
-  },
-  { label: "Login", path: "/sign-in", kind: "login" },
-  { label: "Join the family", path: "/sign-up", kind: "join" },
+export const NAV_LINKS = [
+  { label: 'Sanctuary', href: '/' },
+  { label: 'Our Story', href: '/about' },
+  { label: 'Missions & Builds', href: '/projects' },
+  { label: 'Services & Expressions', href: '/services' },
+  { label: 'Kingdom Partners', href: '/partner' },
 ];
+
+export const AUTH_LINKS = {
+  LOGIN: '/login',
+  JOIN: '/join',
+  PENDING: '/pending',
+};

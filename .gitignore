@@ -44,3 +44,7 @@ next-env.d.ts
 # keltra generated files
 .keltra/
 pack.md
+
+.claude/
+.agents/
+.trae/
