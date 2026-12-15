@@ -34,9 +34,9 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: "DM Sans", sans-serif;
-  --font-serif: "Playfair Display", serif;
-  --font-mono: ui-monospace, monospace;
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -46,7 +46,7 @@
 
 :root {
   /* Brand Palette */
-  --primary: #D62828; /* The Burning Church Red */
+  --primary: #d62828; /* The Burning Church Red */
   --primary-foreground: #ffffff;
   --background: #fdfaf6; /* Warm off-white */
   --foreground: #221a1a; /* Dark maroon footer/text */
@@ -65,11 +65,11 @@
   --destructive-foreground: #ffffff;
   --border: #e5e0d7;
   --input: #e5e0d7;
-  --ring: #D62828;
+  --ring: #d62828;
 
   --sidebar: #221a1a;
   --sidebar-foreground: #fdfaf6;
-  --sidebar-primary: #D62828;
+  --sidebar-primary: #d62828;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #3d3131;
   --sidebar-accent-foreground: #ffffff;
