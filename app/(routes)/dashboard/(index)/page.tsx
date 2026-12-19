@@ -1,9 +1,18 @@
 "use client";
 
-import { LogOutIcon, MailIcon, ShieldCheckIcon } from "lucide-react";
+import { upload } from "@imagekit/next";
+import {
+  CameraIcon,
+  Loader2Icon,
+  LogOutIcon,
+  MailIcon,
+  ShieldCheckIcon,
+} from "lucide-react";
 import * as React from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "~/components/shadcn/avatar";
 import { Button } from "~/components/shadcn/button";
 import { Separator } from "~/components/shadcn/separator";
+import { toast } from "~/components/shadcn/toast";
 import { authClient, signOut } from "~/lib/auth/client";
 import { getInitials } from "~/lib/utils";
 
@@ -16,6 +25,8 @@ type SessionUser = {
   createdAt?: string | Date | null;
 };
 
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
+
 function formatJoinedDate(value: string | Date | null | undefined) {
   if (!value) return null;
   const date = value instanceof Date ? value : new Date(value);
@@ -27,15 +38,36 @@ function formatJoinedDate(value: string | Date | null | undefined) {
 }
 
 export default function Dashboard() {
-  const { data: session, isPending } = authClient.useSession();
-  const [imgError, setImgError] = React.useState(false);
+  const { data: session, isPending, refetch } = authClient.useSession();
   const [signingOut, setSigningOut] = React.useState(false);
+  const [uploading, setUploading] = React.useState(false);
+  const [committedImage, setCommittedImage] = React.useState<string | null>(
+    null,
+  );
+
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const previewUrlRef = React.useRef<string | null>(null);
 
   const user = (session?.user ?? null) as SessionUser | null;
-  const displayName = user?.name?.trim() || user?.email?.split("@")[0] || "Member";
+  const serverImage = committedImage ?? user?.image ?? null;
+
+  const [optimisticImage, setOptimisticImage] = React.useOptimistic<
+    string | null,
+    string | null
+  >(serverImage, (_current, nextImage) => nextImage);
+
+  const displayName =
+    user?.name?.trim() || user?.email?.split("@")[0] || "Member";
   const initials = getInitials(displayName);
   const joinedLabel = formatJoinedDate(user?.createdAt);
-  const showAvatarImage = Boolean(user?.image) && !imgError;
+
+  React.useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+    };
+  }, []);
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -46,28 +78,168 @@ export default function Dashboard() {
     }
   }
 
+  function handlePickFile() {
+    if (uploading || isPending) return;
+    fileInputRef.current?.click();
+  }
+
+  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.add({
+        type: "error",
+        title: "Invalid file",
+        description: "Please choose an image file (PNG, JPG, or WebP).",
+      });
+      return;
+    }
+
+    if (file.size > MAX_AVATAR_BYTES) {
+      toast.add({
+        type: "error",
+        title: "File too large",
+        description: "Profile pictures must be 5 MB or smaller.",
+      });
+      return;
+    }
+
+    const previousImage = serverImage;
+    const objectUrl = URL.createObjectURL(file);
+
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+    }
+    previewUrlRef.current = objectUrl;
+
+    setUploading(true);
+
+    React.startTransition(() => {
+      setOptimisticImage(objectUrl);
+    });
+
+    try {
+      const authRes = await fetch("/api/imagekit/avatar-auth", {
+        cache: "no-store",
+      });
+      if (!authRes.ok) {
+        throw new Error("Could not authorize upload.");
+      }
+
+      const authParams = (await authRes.json()) as {
+        signature: string;
+        expire: number;
+        token: string;
+        publicKey: string;
+        folder: string;
+      };
+
+      const ext = file.name.split(".").pop() || "jpg";
+      const uploadRes = await upload({
+        file,
+        fileName: `avatar-${Date.now()}.${ext}`,
+        folder: authParams.folder,
+        publicKey: authParams.publicKey,
+        signature: authParams.signature,
+        expire: authParams.expire,
+        token: authParams.token,
+        useUniqueFileName: true,
+      });
+
+      if (!uploadRes.url) {
+        throw new Error("Upload did not return an image URL.");
+      }
+
+      const updateRes = await authClient.updateUser({ image: uploadRes.url });
+      if (updateRes?.error) {
+        throw new Error(
+          updateRes.error.message ||
+            updateRes.error.code ||
+            "Failed to save avatar.",
+        );
+      }
+
+      setCommittedImage(uploadRes.url);
+      await refetch?.();
+
+      toast.add({
+        type: "success",
+        title: "Profile picture updated",
+        description: "Your new avatar is live.",
+      });
+    } catch (err) {
+      setCommittedImage(previousImage);
+      React.startTransition(() => {
+        setOptimisticImage(previousImage);
+      });
+
+      toast.add({
+        type: "error",
+        title: "Upload failed",
+        description:
+          err instanceof Error
+            ? err.message
+            : "Could not update profile picture.",
+      });
+    } finally {
+      if (previewUrlRef.current === objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+        previewUrlRef.current = null;
+      }
+      setUploading(false);
+    }
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-6">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileChange}
+        className="sr-only"
+      />
+
       <div className="bg-card border-line flex flex-col gap-6 rounded-xl border p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          {isPending ? (
-            <div className="bg-muted size-14 shrink-0 animate-pulse rounded-full" />
-          ) : showAvatarImage ? (
-            <img
-              src={user!.image!}
-              alt={displayName}
-              onError={() => setImgError(true)}
-              referrerPolicy="no-referrer"
-              className="border-line size-14 shrink-0 rounded-full border object-cover"
-            />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="bg-primary/15 text-primary border-primary/25 flex size-14 shrink-0 items-center justify-center rounded-full border font-serif text-lg font-bold tracking-tight"
+          <button
+            type="button"
+            onClick={handlePickFile}
+            disabled={isPending || uploading}
+            aria-label="Change profile picture"
+            className="group relative size-14 shrink-0 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed"
+          >
+            {isPending ? (
+              <div className="bg-muted size-14 animate-pulse rounded-full" />
+            ) : (
+              <Avatar className="border-line size-14 border">
+                <AvatarImage
+                  key={optimisticImage ?? "fallback"}
+                  src={optimisticImage ?? undefined}
+                  alt={displayName}
+                  referrerPolicy="no-referrer"
+                  className="object-cover"
+                />
+                <AvatarFallback className="bg-primary/15 text-primary border-primary/25 font-serif text-lg font-bold tracking-tight">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+            )}
+
+            <span
+              className={`bg-background/85 border-line text-foreground absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full border shadow-sm transition-transform group-hover:scale-105 ${
+                uploading ? "opacity-100" : ""
+              }`}
             >
-              {initials}
-            </div>
-          )}
+              {uploading ? (
+                <Loader2Icon className="size-3.5 animate-spin" />
+              ) : (
+                <CameraIcon className="size-3.5" />
+              )}
+            </span>
+          </button>
 
           <div className="min-w-0">
             {isPending ? (
@@ -109,7 +281,7 @@ export default function Dashboard() {
         <Button
           type="button"
           variant="outline"
-          disabled={signingOut}
+          disabled={signingOut || uploading}
           isLoading={signingOut}
           loadingTxt="Signing out.."
           onClick={handleSignOut}
@@ -124,7 +296,7 @@ export default function Dashboard() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="bg-card border-line rounded-xl border p-4">
-          <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
+          <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
             Account ID
           </p>
           <p className="mt-1.5 truncate font-mono text-xs">
@@ -133,7 +305,7 @@ export default function Dashboard() {
         </div>
 
         <div className="bg-card border-line rounded-xl border p-4">
-          <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
+          <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
             Email Status
           </p>
           <p className="mt-1.5 text-sm font-medium">
