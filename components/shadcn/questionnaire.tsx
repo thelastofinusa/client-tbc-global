@@ -7,7 +7,7 @@ import { cn } from "cn";
 import {
   buttonVariants,
   type Button,
-} from "~/components/reusable/shadcn/button";
+} from "~/components/shadcn/button";
 import { CheckIcon } from "lucide-react";
 
 function Questionnaire({

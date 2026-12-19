@@ -9,7 +9,7 @@ import {
   type Locale,
 } from "react-day-picker";
 
-import { Button, buttonVariants } from "~/components/reusable/shadcn/button";
+import { Button, buttonVariants } from "~/components/shadcn/button";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,

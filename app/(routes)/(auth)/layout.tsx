@@ -1,53 +1,31 @@
-import { Image } from "keltra/image/next";
-import { Eyebrow } from "~/components/shared/eyebrow";
 import { LogoComponent } from "~/components/shared/logo";
 
 export default function AuthLayout(props: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-svh flex-1 lg:grid-cols-[1.05fr_0.95fr]">
-      {/* Brand panel (desktop only) */}
-      <aside className="bg-primary relative hidden overflow-hidden text-white lg:flex lg:flex-col lg:justify-between">
-        <Image
-          src="/hero.avif"
-          alt=""
-          fill
-          loading="eager"
-          className="pointer-events-none object-cover object-[58%_center]"
-        />
-        <div
-          aria-hidden="true"
-          className="from-primary via-primary/60 to-primary/30 pointer-events-none absolute inset-0 bg-linear-to-t"
-        />
+    <div className="bg-background text-foreground relative flex min-h-svh flex-col overflow-hidden">
+      {/* Subtle oversized serif watermark in the background (no image, no heavy color) */}
+      <div
+        aria-hidden="true"
+        className="text-border/40 pointer-events-none absolute -right-12 -bottom-24 select-none font-serif text-[28rem] leading-none font-extrabold tracking-tighter"
+      >
+        T
+      </div>
 
-        <div className="relative z-10 p-10 xl:p-14">
-          <LogoComponent path="/" className="w-max text-[15px]" imgSize={48} />
-        </div>
+      {/* Minimal corner branding */}
+      <header className="relative z-10 flex items-center justify-between px-6 py-6 sm:px-10">
+        <LogoComponent path="/" className="w-max text-[15px]" imgSize={36} />
+      </header>
 
-        <div className="relative z-10 p-10 xl:p-14">
-          <Eyebrow label="Welcome to the family" />
-          <h2 className="mt-5 font-serif text-5xl font-extrabold tracking-[-0.06em] md:text-6xl md:leading-[1.05]">
-            A generation
-            <br />
-            set on <span className="text-accent">fire.</span>
-          </h2>
-          <p className="text-secondary/80 mt-5 max-w-sm text-sm leading-[1.75]">
-            Register to stay connected, check in at services, and find your
-            place to serve.
-          </p>
-        </div>
-      </aside>
-
-      {/* Form panel */}
-      <main className="sm:bg-card flex flex-1 flex-col justify-center overflow-x-clip px-5 py-12 sm:px-10">
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-10">
-          <LogoComponent
-            path="/"
-            className="text-[15px] lg:hidden"
-            imgSize={44}
-          />
-          {props.children}
-        </div>
+      {/* Dead-center unboxed form with maximum breathing room */}
+      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 pb-16">
+        <div className="w-full max-w-[380px]">{props.children}</div>
       </main>
+
+      {/* Quiet bottom-left copyright */}
+      <footer className="text-muted-foreground relative z-10 flex items-center justify-between px-6 py-5 text-xs sm:px-10">
+        <span>The Burning Church Global Ministries</span>
+        <span className="hidden sm:inline">Member Portal</span>
+      </footer>
     </div>
   );
 }

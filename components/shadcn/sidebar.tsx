@@ -9,22 +9,22 @@ import {
   VscLayoutSidebarLeftDock,
   VscLayoutSidebarRightDock,
 } from "react-icons/vsc";
-import { Button } from "~/components/reusable/shadcn/button";
-import { Input } from "~/components/reusable/shadcn/input";
-import { Separator } from "~/components/reusable/shadcn/separator";
+import { Button } from "~/components/shadcn/button";
+import { Input } from "~/components/shadcn/input";
+import { Separator } from "~/components/shadcn/separator";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "~/components/reusable/shadcn/sheet";
-import { Skeleton } from "~/components/reusable/shadcn/skeleton";
+} from "~/components/shadcn/sheet";
+import { Skeleton } from "~/components/shadcn/skeleton";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "~/components/reusable/shadcn/tooltip";
+} from "~/components/shadcn/tooltip";
 import { useIsMobile } from "~/hooks/use-mobile";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
