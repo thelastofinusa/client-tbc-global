@@ -57,16 +57,16 @@ type SignUpFormValues = z.infer<typeof signUpSchema>;
 type SignInFormValues = z.infer<typeof signInSchema>;
 
 const copyByType: Record<
-  "signin" | "signup",
+  "sign-in" | "sign-up",
   { eyebrow: string; title: string; description: string; submitLabel: string }
 > = {
-  signup: {
+  "sign-up": {
     eyebrow: "Create an account",
     title: "Join the Family",
     description: "Register to stay connected and check in.",
     submitLabel: "Complete Registration",
   },
-  signin: {
+  "sign-in": {
     eyebrow: "Account access",
     title: "Sign in to your space",
     description: "Sign in to access your profile and check in.",
@@ -74,7 +74,7 @@ const copyByType: Record<
   },
 };
 
-export const AuthForm: React.FC<{ type: "signin" | "signup" }> = ({ type }) => {
+export const AuthForm: React.FC<{ type: "sign-in" | "sign-up" }> = ({ type }) => {
   const copy = copyByType[type];
 
   const [showPassword, setShowPassword] = React.useState(false);
@@ -127,7 +127,7 @@ export const AuthForm: React.FC<{ type: "signin" | "signup" }> = ({ type }) => {
   }
 
   const formLoading =
-    type === "signin"
+    type === "sign-in"
       ? signInForm.formState.isSubmitting
       : signUpForm.formState.isSubmitting;
 
@@ -135,7 +135,7 @@ export const AuthForm: React.FC<{ type: "signin" | "signup" }> = ({ type }) => {
     <form
       id={`auth-form-${type}`}
       onSubmit={
-        type === "signin"
+        type === "sign-in"
           ? signInForm.handleSubmit(onSignInSubmit)
           : signUpForm.handleSubmit(onSignUpSubmit)
       }
@@ -169,7 +169,7 @@ export const AuthForm: React.FC<{ type: "signin" | "signup" }> = ({ type }) => {
         <Separator orientation="horizontal" className="flex-1" />
       </div>
 
-      {type === "signup" ? (
+      {type === "sign-up" ? (
         <FieldGroup className="gap-3">
           <div className="grid grid-cols-2 gap-3">
             <Controller

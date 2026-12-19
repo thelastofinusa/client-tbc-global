@@ -13,7 +13,9 @@
     "db:seed": "node --env-file=.env --experimental-strip-types scripts/seed.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "@base-ui/react": "^1.10.0",
+    "@google/genai": "^3.10.0",
     "@hookform/resolvers": "^7.0.22",
     "@imagekit/next": "^2.1.6",
     "@neon/auth": "^0.8.2",
@@ -34,6 +36,7 @@
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
     "next": "16.5.3",
+    "openai": "^7.79.0",
     "react": "19.3.1",
     "react-day-picker": "^10.0.3",
     "react-dom": "19.3.1",

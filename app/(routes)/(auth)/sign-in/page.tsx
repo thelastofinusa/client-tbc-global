@@ -4,6 +4,7 @@ import { siteConfig } from "~/config/site.config";
 import { navItemsData } from "~/constants/navigation";
 import { getInitials } from "~/lib/utils";
 import { AuthForm } from "../_components/submit";
+import React from "react";
 
 const navItem = navItemsData("/sign-in");
 
@@ -13,10 +14,12 @@ export const metadata: Metadata = {
   alternates: navItem?.alternates,
 };
 
-export default function Page() {
+export default function SignIn() {
   return (
     <section className="flex flex-col gap-8">
-      <AuthForm type="signin" />
+      <React.Suspense>
+        <AuthForm type="sign-in" />
+      </React.Suspense>
 
       <p className="border-line text-muted-foreground border-t pt-6 text-sm">
         New to {getInitials(siteConfig.title)} Family?{" "}
@@ -24,7 +27,7 @@ export default function Page() {
           href="/sign-up"
           className="text-primary font-bold underline underline-offset-2"
         >
-          Join us
+          Sign Up
         </Link>
       </p>
     </section>
