@@ -1,10 +1,11 @@
 import * as z from "zod";
-import { signInSchema, signUpSchema } from "./auth";
+import { forgotPasswordSchema, signInSchema, signUpSchema } from "./auth";
 
 export const schema = {
-  "sign-up": signUpSchema,
   "sign-in": signInSchema,
-} satisfies Record<string, z.ZodType>;
+  "sign-up": signUpSchema,
+  "forgot-password": forgotPasswordSchema,
+} as const;
 
 export type SchemaKey = keyof typeof schema;
 

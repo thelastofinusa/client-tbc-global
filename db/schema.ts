@@ -21,23 +21,6 @@ export const authUsers = pgSchema("neon_auth").table("user", {
   role: text("role"),
 });
 
-// App-owned user profile linked 1:1 to Neon Auth's user record.
-export const users = pgTable("users", {
-  id: uuid("id")
-    .primaryKey()
-    .references(() => authUsers.id, { onDelete: "cascade" }),
-  email: text("email").notNull().unique(),
-  firstName: text("first_name").notNull().default(""),
-  lastName: text("last_name").notNull().default(""),
-  phone: text("phone"),
-  avatarUrl: text("avatar_url"),
-  role: text("role").notNull().default("member"),
-  isActive: boolean("is_active").notNull().default(true),
-  lastCheckInAt: timestamp("last_check_in_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
 export const categories = pgTable("categories", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   slug: text("slug").notNull().unique(),

@@ -4,7 +4,7 @@ export type NavItemType = {
   label: string;
   mobileLabel?: string;
   path: Route;
-  kind: "nav" | "login" | "join";
+  kind: "nav" | "auth";
   description?: string;
   alternates?: {
     canonical?: string;
@@ -60,16 +60,24 @@ export const navItems: NavItemType[] = [
   {
     label: "Login",
     path: "/sign-in",
-    kind: "login",
+    kind: "auth",
     description: "Sign in to your The Burning Church Global member account.",
     alternates: { canonical: "/sign-in" },
   },
   {
     label: "Join the family",
     path: "/sign-up",
-    kind: "join",
+    kind: "auth",
     description: "Register as a member of The Burning Church Global.",
     alternates: { canonical: "/sign-up" },
+  },
+  {
+    label: "Forgot password",
+    path: "/forgot-password",
+    kind: "auth",
+    description:
+      "Request a one-time reset code to recover your The Burning Church Global account.",
+    alternates: { canonical: "/forgot-password" },
   },
 ];
 
