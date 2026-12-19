@@ -14,7 +14,7 @@
       "!.next",
       "!dist",
       "!build",
-      "!/src/app/globals.css",
+      "!/app/globals.css",
       "!README.md"
     ]
   },
@@ -53,8 +53,17 @@
     }
   },
   "tailwind": {
-    "attributes": ["class", "className", "classList"],
-    "mergeFunctions": ["clsx", "tw"],
-    "variantFunctions": ["cva"]
+    "attributes": [
+      "class",
+      "className",
+      "classList"
+    ],
+    "mergeFunctions": [
+      "clsx",
+      "tw"
+    ],
+    "variantFunctions": [
+      "cva"
+    ]
   }
 }
