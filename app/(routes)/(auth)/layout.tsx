@@ -1,75 +1,47 @@
 import Link from "next/link";
 import { LogoComponent } from "~/components/shared/logo";
+import { siteConfig } from "~/config/site.config";
+import { getInitials } from "~/lib/utils";
 
 export default function AuthLayout(props: { children: React.ReactNode }) {
   return (
-    <div className="bg-background text-foreground relative flex min-h-svh flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      {/* Subtle architectural hairlines */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_top_right,color-mix(in_oklab,var(--color-primary)_7%,transparent),transparent_48%)]"
-      />
+    <div className="bg-background text-foreground relative flex min-h-svh flex-col justify-between overflow-x-clip px-5 py-6 sm:px-10 sm:py-8">
+      {/* Top strip */}
+      <header className="relative z-10 mx-auto flex w-full max-w-4xl items-center justify-between">
+        <LogoComponent path="/" className="w-max text-[15px]" imgSize={32} />
 
-      {/* Editorial left rail (desktop) */}
-      <aside className="border-line relative hidden flex-col justify-between overflow-hidden border-r p-10 lg:flex xl:p-14">
-        <div className="relative z-10 flex items-center justify-between">
-          <LogoComponent path="/" className="w-max text-[15px]" imgSize={36} />
-          <span className="text-muted-foreground font-mono text-[11px] tracking-[0.18em] uppercase">
-            Member Portal
-          </span>
-        </div>
-
-        <div className="relative z-10 max-w-sm space-y-4">
-          <div className="bg-primary h-px w-10" />
-          <p className="font-serif text-3xl leading-[1.12] font-extrabold tracking-[-0.04em]">
-            Gather, check in, and stay rooted with the family.
-          </p>
-          <p className="text-muted-foreground text-sm leading-relaxed">
-            One account for your profile, member updates, and ongoing fellowship.
-          </p>
-        </div>
-
-        <div className="border-line text-muted-foreground relative z-10 flex items-center justify-between border-t pt-5 text-xs">
-          <span>The Burning Church Global Ministries</span>
-          <Link
-            href="/"
-            className="hover:text-foreground underline-offset-4 hover:underline"
-          >
-            Return home
+        <nav className="flex items-center gap-4 text-xs">
+          <span className="text-muted-foreground hidden sm:inline">Member Portal</span>
+          <span className="bg-border hidden h-3 w-px sm:inline-block" />
+          <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors">
+            Back to Home
           </Link>
+        </nav>
+      </header>
+
+      {/* Stacked sheet stage */}
+      <main className="relative z-10 mx-auto my-10 flex w-full max-w-[420px] flex-1 items-center justify-center">
+        <div className="relative w-full">
+          {/* Offset backing sheet */}
+          <div
+            aria-hidden="true"
+            className="border-line/70 bg-muted/40 pointer-events-none absolute inset-0 translate-x-2 translate-y-2 rounded-3xl border"
+          />
+
+          {/* Primary sheet */}
+          <div className="border-line bg-background relative rounded-3xl border px-6 py-8 sm:px-9 sm:py-10">
+            {/* Top tab marker */}
+            <div className="mb-6 flex items-center justify-between">
+              <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase">
+                {getInitials(siteConfig.title)} · {siteConfig.slogan}
+              </span>
+              <span className="text-muted-foreground font-mono text-[10px]">01</span>
+            </div>
+
+            {props.children}
+          </div>
         </div>
-
-        {/* Oversized serif watermark anchored to the rail */}
-        <div
-          aria-hidden="true"
-          className="text-border/35 pointer-events-none absolute -right-14 -bottom-24 font-serif text-[26rem] leading-none font-extrabold tracking-tighter select-none"
-        >
-          T
-        </div>
-      </aside>
-
-      {/* Form stage */}
-      <div className="relative z-10 flex min-h-svh flex-col lg:min-h-0">
-        {/* Mobile/tablet header */}
-        <header className="border-line/70 flex items-center justify-between border-b px-6 py-5 sm:px-10 lg:hidden">
-          <LogoComponent path="/" className="w-max text-[15px]" imgSize={34} />
-          <Link
-            href="/"
-            className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline"
-          >
-            Home
-          </Link>
-        </header>
-
-        <main className="flex flex-1 flex-col items-center justify-center px-6 py-12 sm:px-10 lg:px-16">
-          <div className="w-full max-w-[390px]">{props.children}</div>
-        </main>
-
-        <footer className="text-muted-foreground flex items-center justify-between px-6 py-5 text-xs sm:px-10 lg:hidden">
-          <span>The Burning Church Global Ministries</span>
-          <span>Member Portal</span>
-        </footer>
-      </div>
+      </main>
     </div>
   );
 }

@@ -1,9 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import React from "react";
-import { AuthForm } from "../_components/submit";
-import { safeNext } from "~/lib/utils";
 import { navItemsData } from "~/constants/navigation";
-import { Metadata } from "next";
+import { safeNext } from "~/lib/utils";
+import { AuthForm } from "../_components/submit";
 
 const navItem = navItemsData("/forgot-password");
 
@@ -20,17 +20,12 @@ async function ForgotPasswordFooter({
 }) {
   const { next } = await searchParams;
   const safe = safeNext(Array.isArray(next) ? next[0] : (next ?? null));
-  const signInHref = safe
-    ? ({ pathname: "/sign-in", query: { next: safe } } as const)
-    : "/sign-in";
+  const signInHref = safe ? ({ pathname: "/sign-in", query: { next: safe } } as const) : "/sign-in";
 
   return (
-    <p className="border-line text-muted-foreground border-t pt-6 text-xs sm:text-sm">
+    <p className="border-line text-muted-foreground border-t pt-6 text-xs">
       Back to{" "}
-      <Link
-        href={signInHref}
-        className="text-primary font-bold underline underline-offset-2"
-      >
+      <Link href={signInHref} className="text-primary font-bold underline underline-offset-2">
         Sign In
       </Link>{" "}
       if you don’t need a code.
@@ -47,12 +42,9 @@ export default function ForgotPassword(props: PageProps<"/forgot-password">) {
 
       <React.Suspense
         fallback={
-          <p className="border-line text-muted-foreground border-t pt-6 text-xs sm:text-sm">
+          <p className="border-line text-muted-foreground border-t pt-6 text-xs">
             Back to{" "}
-            <Link
-              href="/sign-in"
-              className="text-primary font-bold underline underline-offset-2"
-            >
+            <Link href="/sign-in" className="text-primary font-bold underline underline-offset-2">
               Sign In
             </Link>{" "}
             if you don’t need a code.

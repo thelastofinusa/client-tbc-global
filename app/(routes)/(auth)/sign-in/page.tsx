@@ -21,17 +21,12 @@ async function SignInFooter({
 }) {
   const { next } = await searchParams;
   const safe = safeNext(Array.isArray(next) ? next[0] : (next ?? null));
-  const href = safe
-    ? ({ pathname: "/sign-up", query: { next: safe } } as const)
-    : "/sign-up";
+  const href = safe ? ({ pathname: "/sign-up", query: { next: safe } } as const) : "/sign-up";
 
   return (
-    <p className="border-line text-muted-foreground border-t pt-6 text-xs sm:text-sm">
+    <p className="border-line text-muted-foreground border-t pt-6 text-xs">
       New to {getInitials(siteConfig.title)} Family?{" "}
-      <Link
-        href={href}
-        className="text-primary font-bold underline underline-offset-2"
-      >
+      <Link href={href} className="text-primary font-bold underline underline-offset-2">
         Sign Up
       </Link>
     </p>
@@ -47,12 +42,9 @@ export default function SignIn(props: PageProps<"/sign-in">) {
 
       <React.Suspense
         fallback={
-          <p className="border-line text-muted-foreground border-t pt-6 text-xs sm:text-sm">
+          <p className="border-line text-muted-foreground border-t pt-6 text-xs">
             New to {getInitials(siteConfig.title)} Family?{" "}
-            <Link
-              href="/sign-up"
-              className="text-primary font-bold underline underline-offset-2"
-            >
+            <Link href="/sign-up" className="text-primary font-bold underline underline-offset-2">
               Sign Up
             </Link>
           </p>

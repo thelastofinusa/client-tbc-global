@@ -72,10 +72,10 @@
   /* Clean Crimson Palette: Crisp neutral surfaces, charcoal darks,
      pure crimson primary, refined champagne-gold accent. */
   --crimson: #a42024; /* main brand (kept) */
-  --maroon: #7a1418;  /* cleaner deep crimson hover / pressed */
-  --cream: #f4f4f5;   /* crisp neutral soft surface (no yellow cast) */
-  --navy: #141416;    /* deep neutral charcoal for dark surfaces / footer */
-  --gold: #d4a656;    /* cleaner, less muddy warm gold highlight */
+  --maroon: #7a1418; /* cleaner deep crimson hover / pressed */
+  --cream: #f4f4f5; /* crisp neutral soft surface (no yellow cast) */
+  --navy: #141416; /* deep neutral charcoal for dark surfaces / footer */
+  --gold: #d4a656; /* cleaner, less muddy warm gold highlight */
 
   /* Surfaces */
   --background: #fafafa;
@@ -98,8 +98,8 @@
   --destructive-foreground: #ffffff;
 
   /* Lines + focus */
-  --border: #e4e4e7;
-  --input: #e4e4e7;
+  --border: #141416;
+  --input: #141416;
   --ring: #a42024;
 
   /* Charts */
@@ -119,7 +119,7 @@
   --sidebar-border: #27272a;
   --sidebar-ring: #d4a656;
 
-  --radius: 0.8rem;
+  --radius: 0.9rem;
 
   /* Clean neutral shadows (no muddy brown tint) */
   --shadow-x: 0;
@@ -128,19 +128,15 @@
   --shadow-spread: 0px;
   --shadow-opacity: 0.06;
   --shadow-color: hsl(240 6% 10%);
-  --shadow-2xs: 0 1px 2px 0 hsl(240 6% 10% / 0.04);
-  --shadow-xs: 0 1px 2px 0 hsl(240 6% 10% / 0.05);
-  --shadow-sm:
-    0 1px 3px 0 hsl(240 6% 10% / 0.06), 0 1px 2px -1px hsl(240 6% 10% / 0.06);
-  --shadow:
-    0 1px 3px 0 hsl(240 6% 10% / 0.06), 0 1px 2px -1px hsl(240 6% 10% / 0.06);
-  --shadow-md:
-    0 4px 8px -1px hsl(240 6% 10% / 0.06), 0 2px 4px -2px hsl(240 6% 10% / 0.05);
-  --shadow-lg:
-    0 8px 16px -3px hsl(240 6% 10% / 0.08), 0 4px 6px -4px hsl(240 6% 10% / 0.05);
-  --shadow-xl:
-    0 12px 24px -4px hsl(240 6% 10% / 0.1), 0 6px 10px -4px hsl(240 6% 10% / 0.06);
-  --shadow-2xl: 0 20px 44px -8px hsl(240 6% 10% / 0.18);
+
+  --shadow-2xs: 2px 2px 0px 0px var(--foreground);
+  --shadow-xs: 2px 2px 0px 0px var(--foreground);
+  --shadow-sm: 3px 3px 0px 0px var(--foreground);
+  --shadow: 4px 4px 0px 0px var(--foreground);
+  --shadow-md: 5px 5px 0px 0px var(--foreground);
+  --shadow-lg: 6px 6px 0px 0px var(--foreground);
+  --shadow-xl: 8px 8px 0px 0px var(--foreground);
+  --shadow-2xl: 10px 10px 0px 0px var(--foreground);
 
   --tracking-normal: 0em;
   --spacing: 0.25rem;

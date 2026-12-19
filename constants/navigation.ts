@@ -1,4 +1,6 @@
 import type { Route } from "next";
+import { siteConfig } from "~/config/site.config";
+import { getInitials } from "~/lib/utils";
 
 export type NavItemType = {
   label: string;
@@ -75,11 +77,16 @@ export const navItems: NavItemType[] = [
     label: "Forgot password",
     path: "/forgot-password",
     kind: "auth",
-    description:
-      "Request a one-time reset code to recover your The Burning Church Global account.",
+    description: "Request a one-time reset code to recover your The Burning Church Global account.",
     alternates: { canonical: "/forgot-password" },
+  },
+  {
+    label: "Verify Email",
+    path: "/verify-email",
+    kind: "auth",
+    description: `Verify your ${getInitials(siteConfig.title)} account email with a one-time code.`,
+    alternates: { canonical: "/verify-email" },
   },
 ];
 
-export const navItemsData = (pathname: Route) =>
-  navItems.find((item) => item.path === pathname);
+export const navItemsData = (pathname: Route) => navItems.find((item) => item.path === pathname);
