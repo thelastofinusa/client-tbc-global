@@ -3,18 +3,22 @@
 import { upload } from "@imagekit/next";
 import {
   CameraIcon,
+  CheckIcon,
   Loader2Icon,
   LogOutIcon,
   MailIcon,
   ShieldCheckIcon,
+  SparklesIcon,
+  XIcon,
 } from "lucide-react";
 import * as React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/shadcn/avatar";
 import { Button } from "~/components/shadcn/button";
 import { Separator } from "~/components/shadcn/separator";
 import { toast } from "~/components/shadcn/toast";
+import { useRequireVerified } from "~/hooks/use-require-verified";
 import { authClient, signOut } from "~/lib/auth/client";
-import { getInitials } from "~/lib/utils";
+import { getDiceBearAvatarUrl, getInitials } from "~/lib/utils";
 
 type SessionUser = {
   id?: string;
@@ -38,12 +42,14 @@ function formatJoinedDate(value: string | Date | null | undefined) {
 }
 
 export default function Dashboard() {
+  const { requireVerified } = useRequireVerified();
+
   const { data: session, isPending, refetch } = authClient.useSession();
   const [signingOut, setSigningOut] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
-  const [committedImage, setCommittedImage] = React.useState<string | null>(
-    null,
-  );
+  const [committedImage, setCommittedImage] = React.useState<string | null>(null);
+  // Draft preview URL from DiceBear (not saved until user clicks Save)
+  const [draftAvatarUrl, setDraftAvatarUrl] = React.useState<string | null>(null);
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const previewUrlRef = React.useRef<string | null>(null);
@@ -51,13 +57,14 @@ export default function Dashboard() {
   const user = (session?.user ?? null) as SessionUser | null;
   const serverImage = committedImage ?? user?.image ?? null;
 
-  const [optimisticImage, setOptimisticImage] = React.useOptimistic<
-    string | null,
-    string | null
-  >(serverImage, (_current, nextImage) => nextImage);
+  const [optimisticImage, setOptimisticImage] = React.useOptimistic<string | null, string | null>(
+    serverImage,
+    (_current, nextImage) => nextImage,
+  );
 
-  const displayName =
-    user?.name?.trim() || user?.email?.split("@")[0] || "Member";
+  const displayedImage = draftAvatarUrl ?? optimisticImage;
+
+  const displayName = user?.name?.trim() || user?.email?.split("@")[0] || "Member";
   const initials = getInitials(displayName);
   const joinedLabel = formatJoinedDate(user?.createdAt);
 
@@ -80,7 +87,65 @@ export default function Dashboard() {
 
   function handlePickFile() {
     if (uploading || isPending) return;
-    fileInputRef.current?.click();
+    requireVerified(() => fileInputRef.current?.click());
+  }
+
+  function handleGeneratePreview() {
+    if (uploading || isPending) return;
+    requireVerified(() => setDraftAvatarUrl(getDiceBearAvatarUrl()));
+  }
+
+  function handleCancelDraft() {
+    if (uploading) return;
+    setDraftAvatarUrl(null);
+  }
+
+  async function handleSaveDraftAvatar() {
+    if (!draftAvatarUrl || uploading || isPending) return;
+
+    const allowed = requireVerified(async () => {
+      const previousImage = serverImage;
+      const imageToSave = draftAvatarUrl;
+
+      setUploading(true);
+      React.startTransition(() => {
+        setOptimisticImage(imageToSave);
+      });
+
+      try {
+        const updateRes = await authClient.updateUser({ image: imageToSave });
+        if (updateRes?.error) {
+          throw new Error(
+            updateRes.error.message || updateRes.error.code || "Failed to save avatar.",
+          );
+        }
+
+        setCommittedImage(imageToSave);
+        setDraftAvatarUrl(null);
+        await refetch?.();
+
+        toast.add({
+          type: "success",
+          title: "Avatar saved",
+          description: "Your animated Gaze 3D avatar is live.",
+        });
+      } catch (err) {
+        setCommittedImage(previousImage);
+        React.startTransition(() => {
+          setOptimisticImage(previousImage);
+        });
+
+        toast.add({
+          type: "error",
+          title: "Save failed",
+          description: err instanceof Error ? err.message : "Could not save avatar.",
+        });
+      } finally {
+        setUploading(false);
+      }
+    });
+
+    if (!allowed) return;
   }
 
   async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -114,6 +179,7 @@ export default function Dashboard() {
     }
     previewUrlRef.current = objectUrl;
 
+    setDraftAvatarUrl(null);
     setUploading(true);
 
     React.startTransition(() => {
@@ -155,9 +221,7 @@ export default function Dashboard() {
       const updateRes = await authClient.updateUser({ image: uploadRes.url });
       if (updateRes?.error) {
         throw new Error(
-          updateRes.error.message ||
-            updateRes.error.code ||
-            "Failed to save avatar.",
+          updateRes.error.message || updateRes.error.code || "Failed to save avatar.",
         );
       }
 
@@ -178,10 +242,7 @@ export default function Dashboard() {
       toast.add({
         type: "error",
         title: "Upload failed",
-        description:
-          err instanceof Error
-            ? err.message
-            : "Could not update profile picture.",
+        description: err instanceof Error ? err.message : "Could not update profile picture.",
       });
     } finally {
       if (previewUrlRef.current === objectUrl) {
@@ -214,10 +275,14 @@ export default function Dashboard() {
             {isPending ? (
               <div className="bg-muted size-14 animate-pulse rounded-full" />
             ) : (
-              <Avatar className="border-line size-14 border">
+              <Avatar
+                className={`border-line size-14 border ${
+                  draftAvatarUrl ? "ring-primary ring-2 ring-offset-2" : ""
+                }`}
+              >
                 <AvatarImage
-                  key={optimisticImage ?? "fallback"}
-                  src={optimisticImage ?? undefined}
+                  key={displayedImage ?? "fallback"}
+                  src={displayedImage ?? undefined}
                   alt={displayName}
                   referrerPolicy="no-referrer"
                   className="object-cover"
@@ -269,27 +334,69 @@ export default function Dashboard() {
                 )}
 
                 {joinedLabel && (
-                  <p className="text-muted-foreground mt-1 text-xs">
-                    Member since {joinedLabel}
-                  </p>
+                  <p className="text-muted-foreground mt-1 text-xs">Member since {joinedLabel}</p>
                 )}
               </>
             )}
           </div>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          disabled={signingOut || uploading}
-          isLoading={signingOut}
-          loadingTxt="Signing out.."
-          onClick={handleSignOut}
-          className="shrink-0 self-start sm:self-center"
-        >
-          <LogOutIcon className="size-4" />
-          Sign out
-        </Button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={uploading || isPending}
+            onClick={handleGeneratePreview}
+            className="shrink-0"
+          >
+            <SparklesIcon className="size-3.5" />
+            {draftAvatarUrl ? "Regenerate" : "Generate"}
+          </Button>
+
+          {draftAvatarUrl ? (
+            <>
+              <Button
+                type="button"
+                size="sm"
+                disabled={uploading || isPending}
+                isLoading={uploading}
+                loadingTxt="Saving.."
+                onClick={handleSaveDraftAvatar}
+                className="shrink-0"
+              >
+                <CheckIcon className="size-3.5" />
+                Save
+              </Button>
+
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={uploading}
+                onClick={handleCancelDraft}
+                aria-label="Cancel avatar preview"
+                className="shrink-0"
+              >
+                <XIcon className="size-3.5" />
+              </Button>
+            </>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={signingOut || uploading}
+              isLoading={signingOut}
+              loadingTxt="Signing out.."
+              onClick={handleSignOut}
+              className="shrink-0"
+            >
+              <LogOutIcon className="size-4" />
+              Sign out
+            </Button>
+          )}
+        </div>
       </div>
 
       <Separator />
@@ -309,11 +416,7 @@ export default function Dashboard() {
             Email Status
           </p>
           <p className="mt-1.5 text-sm font-medium">
-            {isPending
-              ? "Checking..."
-              : user?.emailVerified
-                ? "Verified"
-                : "Unverified"}
+            {isPending ? "Checking..." : user?.emailVerified ? "Verified" : "Unverified"}
           </p>
         </div>
       </div>

@@ -2,7 +2,7 @@
 
 import React from "react";
 
-export type ToggleId = "menu" | "installation";
+export type ToggleId = "menu" | "installation" | "verify-email";
 
 type ToggleContextValue = {
   activeToggle: ToggleId | null;
@@ -38,7 +38,8 @@ export function ToggleProvider({ children }: React.PropsWithChildren) {
 
   // Centralized scroll listener: closes active toggle if scrolled > 100px
   React.useEffect(() => {
-    if (!activeToggle) return;
+    // Don't auto-close modal dialogs on scroll
+    if (!activeToggle || activeToggle === "verify-email") return;
 
     const handleScroll = () => {
       if (Math.abs(window.scrollY - initialScrollY.current) > 100) {
@@ -47,9 +48,7 @@ export function ToggleProvider({ children }: React.PropsWithChildren) {
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, [activeToggle]);
 
   const value = React.useMemo(

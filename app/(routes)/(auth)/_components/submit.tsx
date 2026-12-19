@@ -23,8 +23,8 @@ import { Separator } from "~/components/shadcn/separator";
 import { toast } from "~/components/shadcn/toast";
 import { Eyebrow } from "~/components/shared/eyebrow";
 import { authClient } from "~/lib/auth/client";
-import { buildHref, safeNext } from "~/lib/utils";
-import { schema, type SchemaKey, type SchemaType } from "~/lib/validators";
+import { buildHref, getDiceBearAvatarUrl, safeNext } from "~/lib/utils";
+import { type SchemaKey, type SchemaType, schema } from "~/lib/validators";
 
 type AuthMethod = "google" | "email";
 
@@ -49,10 +49,8 @@ function writeLastAuthMethod(method: AuthMethod) {
 
 const MESSAGES: Record<string, string> = {
   invalid_credentials: "Wrong email or password.",
-  user_already_exists:
-    "An account with this email already exists. Sign in instead.",
+  user_already_exists: "An account with this email already exists. Sign in instead.",
   weak_password: "Choose a stronger password (at least 8 characters).",
-  // Raw Better Auth codes (the SDK keeps them on `error.error.code`).
   INVALID_OTP: "That code isn’t right. Check the email and try again.",
   OTP_EXPIRED: "That code has expired. Send a new one.",
   TOO_MANY_ATTEMPTS: "Too many tries with that code. Send a new one.",
@@ -76,8 +74,14 @@ function errorMessage(error: unknown) {
   return "Something went wrong. Please try again.";
 }
 
-// Google sign-in is finished by proxy.ts, which matches any path that carries Neon's session verifier.
 const AFTER_AUTH = "/dashboard";
+const VERIFY_EMAIL_PATH = "/verify-email";
+
+function buildVerifyHref(email: string, next: string | null) {
+  const params = new URLSearchParams({ email });
+  if (next) params.set("next", next);
+  return `${VERIFY_EMAIL_PATH}?${params.toString()}`;
+}
 
 const copyByType: Record<
   SchemaKey,
@@ -114,6 +118,13 @@ const copyByType: Record<
     resetSubmitLabel: "Reset password",
     resetLoadingLabel: "Updating password..",
   },
+  "verify-email": {
+    eyebrow: "Email verification",
+    title: "Verify your email",
+    description: "Enter the code we sent to finish setting up your account.",
+    submitLabel: "Verify & continue",
+    loadingLabel: "Verifying..",
+  },
 };
 
 const defaultValuesByType = {
@@ -131,6 +142,10 @@ const defaultValuesByType = {
     step: "request",
     email: "",
   },
+  "verify-email": {
+    email: "",
+    otp: "",
+  },
 } satisfies {
   [K in SchemaKey]: SchemaType[K];
 };
@@ -147,16 +162,18 @@ export const AuthForm: React.FC<{
   type: SchemaKey;
   forgotPasswordHref?: string;
   signInHref?: string;
-}> = ({
-  type,
-  forgotPasswordHref = "/forgot-password",
-  signInHref = "/sign-in",
-}) => {
+}> = ({ type, forgotPasswordHref = "/forgot-password", signInHref = "/sign-in" }) => {
   const copy = copyByType[type];
   const isForgot = type === "forgot-password";
+  const isVerify = type === "verify-email";
+  const isSocialAllowed = !isForgot && !isVerify;
+
   const [showPassword, setShowPassword] = React.useState(false);
-  const next = safeNext(useSearchParams().get("next"));
+  const searchParams = useSearchParams();
+  const next = safeNext(searchParams.get("next"));
+  const emailFromQuery = searchParams.get("email")?.trim() ?? "";
   const afterAuth = next ?? AFTER_AUTH;
+
   const [pending, setPending] = React.useState<AuthMethod | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [lastMethod, setLastMethod] = React.useState<AuthMethod | null>(null);
@@ -167,19 +184,23 @@ export const AuthForm: React.FC<{
 
   const form = useForm<SchemaType[typeof type]>({
     resolver: zodResolver(schema[type]),
-    defaultValues: defaultValuesByType[type],
+    defaultValues:
+      type === "verify-email"
+        ? ({ email: emailFromQuery, otp: "" } as SchemaType[typeof type])
+        : defaultValuesByType[type],
   });
 
+  React.useEffect(() => {
+    if (type === "verify-email" && emailFromQuery) {
+      form.setValue("email" as never, emailFromQuery as never);
+    }
+  }, [type, emailFromQuery, form]);
+
   const forgotValues =
-    type === "forgot-password"
-      ? (form.watch() as SchemaType["forgot-password"])
-      : null;
+    type === "forgot-password" ? (form.watch() as SchemaType["forgot-password"]) : null;
   const isOtpStep = forgotValues?.step === "reset";
 
-  async function run(
-    kind: AuthMethod,
-    action: () => Promise<unknown>,
-  ) {
+  async function run(kind: AuthMethod, action: () => Promise<unknown>) {
     setPending(kind);
     setError(null);
     try {
@@ -229,7 +250,49 @@ export const AuthForm: React.FC<{
     });
   }
 
+  async function resendVerificationCode(to: string) {
+    const trimmed = to.trim();
+    if (!trimmed) {
+      setError("Enter your email address first.");
+      return;
+    }
+    await run("email", async () => {
+      const res = await authClient.emailOtp.sendVerificationOtp({
+        email: trimmed,
+        type: "email-verification",
+      });
+      if (res?.error) throw res.error;
+
+      toast.add({
+        type: "info",
+        title: "Verification code sent",
+        description: `We sent a new code to ${trimmed}.`,
+      });
+      setPending(null);
+    });
+  }
+
   async function onSubmit(data: SchemaType[typeof type]) {
+    if (type === "verify-email") {
+      const values = data as SchemaType["verify-email"];
+      const email = values.email.trim();
+      await run("email", async () => {
+        const res = await authClient.emailOtp.verifyEmail({
+          email,
+          otp: values.otp.trim(),
+        });
+        if (res?.error) throw res.error;
+
+        toast.add({
+          type: "success",
+          title: "Email verified",
+          description: "Welcome in — redirecting to your dashboard.",
+        });
+        location.assign(afterAuth);
+      });
+      return;
+    }
+
     if (type === "forgot-password") {
       const values = data as SchemaType["forgot-password"];
       if (values.step === "request") {
@@ -269,50 +332,64 @@ export const AuthForm: React.FC<{
       if (type === "sign-up") {
         const signUpData = data as SchemaType["sign-up"];
         const fullName =
-          [signUpData.firstName?.trim(), signUpData.lastName?.trim()]
-            .filter(Boolean)
-            .join(" ") || "Member";
+          [signUpData.firstName?.trim(), signUpData.lastName?.trim()].filter(Boolean).join(" ") ||
+          "Member";
 
+        const email = signUpData.email.trim();
         const res = await authClient.signUp.email({
           name: fullName,
-          email: signUpData.email.trim(),
+          email,
           password: signUpData.password,
+          image: getDiceBearAvatarUrl(),
         });
+
         if (res?.error) throw res.error;
 
         writeLastAuthMethod("email");
         setLastMethod("email");
+
+        const otpRes = await authClient.emailOtp.sendVerificationOtp({
+          email,
+          type: "email-verification",
+        });
 
         toast.add({
           type: "success",
           title: "Account created!",
-          description: `Welcome to the family, ${fullName}.`,
+          description: otpRes?.error
+            ? "Check your account to request a verification code."
+            : `We sent a verification code to ${email}.`,
         });
-      } else {
-        const signInData = data as SchemaType["sign-in"];
-        const email = signInData.email.trim();
 
-        const res = await authClient.signIn.email({
-          email,
-          password: signInData.password,
-        });
-        if (res?.error) throw res.error;
-
-        writeLastAuthMethod("email");
-        setLastMethod("email");
-
-        toast.add({
-          type: "success",
-          title: "Signed in!",
-          description: `Welcome back, ${email}`,
-        });
+        location.assign(buildVerifyHref(email, next));
+        return;
       }
+
+      const signInData = data as SchemaType["sign-in"];
+      const email = signInData.email.trim();
+
+      const res = await authClient.signIn.email({
+        email,
+        password: signInData.password,
+      });
+      if (res?.error) throw res.error;
+
+      writeLastAuthMethod("email");
+      setLastMethod("email");
+
+      toast.add({
+        type: "success",
+        title: "Signed in!",
+        description: `Welcome back, ${email}`,
+      });
 
       location.assign(afterAuth);
     });
   }
 
   const formLoading = pending !== null || form.formState.isSubmitting;
+  const verifyEmailValue =
+    type === "verify-email" ? (form.watch("email" as never) as unknown as string) : "";
 
   return (
     <form
@@ -329,10 +406,13 @@ export const AuthForm: React.FC<{
           {isOtpStep && forgotValues ? (
             <>
               Enter the code emailed to{" "}
-              <span className="text-foreground font-medium">
-                {forgotValues.email}
-              </span>{" "}
-              and choose a new password.
+              <span className="text-foreground font-medium">{forgotValues.email}</span> and choose a
+              new password.
+            </>
+          ) : isVerify && emailFromQuery ? (
+            <>
+              Enter the verification code sent to{" "}
+              <span className="text-foreground font-medium">{emailFromQuery}</span>.
             </>
           ) : (
             copy.description
@@ -340,7 +420,7 @@ export const AuthForm: React.FC<{
         </p>
       </div>
 
-      {!isForgot && (
+      {isSocialAllowed && (
         <>
           <div className="relative w-full">
             <Button
@@ -363,9 +443,7 @@ export const AuthForm: React.FC<{
 
           <div className="flex items-center gap-4">
             <Separator orientation="horizontal" className="flex-1" />
-            <span className="text-muted-foreground text-xs">
-              or use your email
-            </span>
+            <span className="text-muted-foreground text-xs">or use your email</span>
             <Separator orientation="horizontal" className="flex-1" />
           </div>
         </>
@@ -393,9 +471,7 @@ export const AuthForm: React.FC<{
                       disabled={formLoading}
                     />
                   </InputGroup>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
             />
@@ -419,9 +495,7 @@ export const AuthForm: React.FC<{
                       disabled={formLoading}
                     />
                   </InputGroup>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
             />
@@ -445,18 +519,16 @@ export const AuthForm: React.FC<{
                     aria-invalid={fieldState.invalid}
                     placeholder="you@example.com"
                     autoComplete="email"
-                    disabled={formLoading}
+                    disabled={formLoading || (isVerify && Boolean(emailFromQuery))}
                   />
                 </InputGroup>
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
               </Field>
             )}
           />
         )}
 
-        {isForgot && isOtpStep && (
+        {((isForgot && isOtpStep) || isVerify) && (
           <Controller
             name="otp"
             control={form.control}
@@ -478,15 +550,13 @@ export const AuthForm: React.FC<{
                     className="tracking-widest"
                   />
                 </InputGroup>
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
               </Field>
             )}
           />
         )}
 
-        {(!isForgot || isOtpStep) && (
+        {(!isForgot && !isVerify) || isOtpStep ? (
           <Controller
             name="password"
             control={form.control}
@@ -502,10 +572,9 @@ export const AuthForm: React.FC<{
                     </label>
                     <Link
                       href={
-                        buildHref(
-                          forgotPasswordHref,
-                          next,
-                        ) as React.ComponentProps<typeof Link>["href"]
+                        buildHref(forgotPasswordHref, next) as React.ComponentProps<
+                          typeof Link
+                        >["href"]
                       }
                       className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline"
                     >
@@ -522,36 +591,26 @@ export const AuthForm: React.FC<{
                     id={`auth-password-${type}`}
                     type={showPassword ? "text" : "password"}
                     aria-invalid={fieldState.invalid}
-                    placeholder={
-                      type === "sign-in"
-                        ? "Your password"
-                        : "At least 8 characters"
-                    }
+                    placeholder={type === "sign-in" ? "Your password" : "At least 8 characters"}
                     disabled={formLoading}
-                    autoComplete={
-                      type === "sign-in" ? "current-password" : "new-password"
-                    }
+                    autoComplete={type === "sign-in" ? "current-password" : "new-password"}
                   />
                   <InputGroupAddon align="inline-end">
                     <InputGroupButton
                       type="button"
                       disabled={formLoading}
-                      aria-label={
-                        showPassword ? "Hide password" : "Show password"
-                      }
+                      aria-label={showPassword ? "Hide password" : "Show password"}
                       onClick={() => setShowPassword((prev) => !prev)}
                     >
                       {showPassword ? <ImEye /> : <ImEyeBlocked />}
                     </InputGroupButton>
                   </InputGroupAddon>
                 </InputGroup>
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
               </Field>
             )}
           />
-        )}
+        ) : null}
 
         {error && (
           <div
@@ -570,22 +629,37 @@ export const AuthForm: React.FC<{
             disabled={formLoading}
             isLoading={pending === "email" || form.formState.isSubmitting}
             loadingTxt={
-              isOtpStep
-                ? (copy.resetLoadingLabel ?? copy.loadingLabel)
-                : copy.loadingLabel
+              isOtpStep ? (copy.resetLoadingLabel ?? copy.loadingLabel) : copy.loadingLabel
             }
             className="w-full text-[13px]"
           >
             <span>
-              {isOtpStep
-                ? (copy.resetSubmitLabel ?? copy.submitLabel)
-                : copy.submitLabel}
+              {isOtpStep ? (copy.resetSubmitLabel ?? copy.submitLabel) : copy.submitLabel}
             </span>
           </Button>
-          {!isForgot && lastMethod === "email" && !formLoading && (
+          {isSocialAllowed && lastMethod === "email" && !formLoading && (
             <LastUsedBadge className="bg-destructive text-destructive-foreground" />
           )}
         </div>
+
+        {isVerify && (
+          <div className="text-muted-foreground mt-1 flex items-center justify-between text-xs">
+            <button
+              type="button"
+              disabled={formLoading || !verifyEmailValue.trim()}
+              onClick={() => resendVerificationCode(verifyEmailValue)}
+              className="hover:text-foreground underline underline-offset-4 disabled:opacity-50"
+            >
+              Resend code
+            </button>
+            <Link
+              href={buildHref(signInHref, next) as React.ComponentProps<typeof Link>["href"]}
+              className="text-foreground font-medium underline underline-offset-4"
+            >
+              Back to sign in
+            </Link>
+          </div>
+        )}
 
         {isForgot && (
           <div className="text-muted-foreground mt-1 flex justify-center gap-4 text-xs">
@@ -616,11 +690,7 @@ export const AuthForm: React.FC<{
               </>
             ) : (
               <Link
-                href={
-                  buildHref(signInHref, next) as React.ComponentProps<
-                    typeof Link
-                  >["href"]
-                }
+                href={buildHref(signInHref, next) as React.ComponentProps<typeof Link>["href"]}
                 className="text-foreground font-medium underline underline-offset-4"
               >
                 Back to sign in

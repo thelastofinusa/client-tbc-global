@@ -1,3 +1,30 @@
+function createRandomSeed(): string {
+  if (
+    typeof globalThis.crypto !== "undefined" &&
+    typeof globalThis.crypto.randomUUID === "function"
+  ) {
+    return `${globalThis.crypto.randomUUID()}-${Date.now().toString(36)}`;
+  }
+
+  if (
+    typeof globalThis.crypto !== "undefined" &&
+    typeof globalThis.crypto.getRandomValues === "function"
+  ) {
+    const bytes = new Uint8Array(16);
+    globalThis.crypto.getRandomValues(bytes);
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    return `${hex}-${Date.now().toString(36)}`;
+  }
+
+  return `${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`;
+}
+
+export function getDiceBearAvatarUrl(seed?: string) {
+  const resolvedSeed = (seed?.trim() || createRandomSeed()).toLowerCase();
+  const safeSeed = encodeURIComponent(resolvedSeed);
+  return `https://api.dicebear.com/11.x/gaze-3d/svg?seed=${safeSeed}&animation=true`;
+}
+
 export function baseUrl() {
   return process.env.NODE_ENV === "development"
     ? "http://localhost:3000"

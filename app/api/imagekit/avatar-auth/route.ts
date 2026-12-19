@@ -7,6 +7,13 @@ export async function GET() {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  if (!user.emailVerified) {
+    return Response.json(
+      { error: "Please verify your email to upload an avatar." },
+      { status: 403 },
+    );
+  }
+
   return Response.json({
     ...getUploadAuthParams({
       privateKey: process.env.IMAGEKIT_PRIVATE_KEY!,
