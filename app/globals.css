@@ -5,6 +5,96 @@
 
 @custom-variant dark (&:is(.dark *));
 
+:root {
+ --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #171717;
+  --muted: #f5f5f5;
+  --muted-foreground: #737373;
+  --accent: #f5f5f5;
+  --accent-foreground: #171717;
+  --destructive: #e7000b;
+  --destructive-foreground: #ffffff;
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --ring: #a1a1a1;
+  --chart-1: #91c5ff;
+  --chart-2: #3a81f6;
+  --chart-3: #2563ef;
+  --chart-4: #1a4eda;
+  --chart-5: #1f3fad;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-primary: #171717;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #f5f5f5;
+  --sidebar-accent-foreground: #171717;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #a1a1a1;
+
+  --shadow-color: oklch(0 0 0);
+  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
+  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
+  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
+  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+}
+
+.dark {
+  --background: #18181b;
+  --foreground: #fafafa;
+  --card: #1f1f23;
+  --card-foreground: #fafafa;
+  --popover: #1e1e22;
+  --popover-foreground: #fafafa;
+  --primary: #f8fafc;
+  --primary-foreground: #171717;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #1e1e22;
+  --muted-foreground: #a1a1a1;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
+  --destructive: #ff6467;
+  --destructive-foreground: #fafafa;
+  --border: #282828;
+  --input: #343434;
+  --ring: #737373;
+  --chart-1: #91c5ff;
+  --chart-2: #3a81f6;
+  --chart-3: #2563ef;
+  --chart-4: #1a4eda;
+  --chart-5: #1f3fad;
+  --sidebar: #1e1e22;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #1447e6;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #27272a;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #282828;
+  --sidebar-ring: #525252;
+  
+  --shadow-color: oklch(0 0 0);
+  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
+  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
+  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
+  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -38,23 +128,22 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --color-white-overlay-48: var(--white-overlay-48);
-  --color-white-overlay-32: var(--white-overlay-32);
-  --color-white-overlay-09: var(--white-overlay-09);
-  --color-paper: var(--paper);
-  --color-ink: var(--ink);
-  --color-red: var(--red);
-  --color-line: var(--line);
-  --color-green: var(--green);
-
+  
   --font-sans: var(--font-sans);
-  --font-serif: var(--font-serif);
   --font-mono: var(--font-mono);
-
+  --font-serif: var(--font-serif);
+  
+  --radius: 0.625rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  
+  --shadow-x: 0;
+  --shadow-y: 1px;
+  --shadow-blur: 3px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.1;
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
@@ -63,87 +152,7 @@
   --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
-  --color-maroon: var(--maroon);
-  --color-navy: var(--navy);
-  --color-cream: var(--cream);
-  --color-gold: var(--gold);
-}
-
-:root {
-  /* Palette C: "Heritage". Maroon-led, cream surfaces, crimson action color,
-     sand-gold highlight. Token names kept so components don't break:
-     navy is now deep maroon (footer, sidebar base). */
-  --crimson: #a42024; /* main brand */
-  --maroon: #650a05; /* deep red: hover / pressed / emphasis */
-  --cream: #f9f0d7; /* client cream, soft surface */
-  --navy: #3a0a06; /* deep maroon: footer, dark surfaces */
-  --gold: #e9c27a; /* sand-gold highlight on DARK surfaces only */
-
-  /* Surfaces */
-  --background: #fffcf4;
-  --foreground: #2a0e0b; /* very dark maroon-brown: text + dark buttons */
-  --card: #ffffff;
-  --card-foreground: #2a0e0b;
-  --popover: #ffffff;
-  --popover-foreground: #2a0e0b;
-
-  /* Brand */
-  --primary: #a42024;
-  --primary-foreground: #ffffff;
-  --secondary: #f9f0d7; /* also used as light text on dark (hero / footer paragraphs) */
-  --secondary-foreground: #2a0e0b;
-  --muted: #f9f0d7;
-  --muted-foreground: #75554e;
-  --accent: #e9c27a;
-  --accent-foreground: #2a0e0b;
-  --destructive: #c2410c;
-  --destructive-foreground: #ffffff;
-
-  /* Lines + focus */
-  --border: #ebddbf;
-  --input: #ebddbf;
-  --ring: #a42024;
-
-  /* Charts */
-  --chart-1: #a42024;
-  --chart-2: #650a05;
-  --chart-3: #e9c27a;
-  --chart-4: #2a0e0b;
-  --chart-5: #c9a99f;
-
-  /* Dashboard sidebar (deep maroon) */
-  --sidebar: #320906;
-  --sidebar-foreground: #f9f0d7;
-  --sidebar-primary: #a42024;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #531410;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #5e1f1a;
-  --sidebar-ring: #e9c27a;
-
-  --radius: 0.8rem;
-
-  /* Maroon-tinted shadows */
-  --shadow-x: 0;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.08;
-  --shadow-color: hsl(5 60% 12%);
-  --shadow-2xs: 0 1px 2px 0 hsl(5 60% 12% / 0.05);
-  --shadow-xs: 0 1px 2px 0 hsl(5 60% 12% / 0.06);
-  --shadow-sm:
-    0 1px 3px 0 hsl(5 60% 12% / 0.08), 0 1px 2px -1px hsl(5 60% 12% / 0.08);
-  --shadow:
-    0 1px 3px 0 hsl(5 60% 12% / 0.08), 0 1px 2px -1px hsl(5 60% 12% / 0.08);
-  --shadow-md:
-    0 2px 6px 0 hsl(5 60% 12% / 0.08), 0 2px 4px -1px hsl(5 60% 12% / 0.08);
-  --shadow-lg:
-    0 4px 12px 0 hsl(5 60% 12% / 0.1), 0 4px 6px -1px hsl(5 60% 12% / 0.08);
-  --shadow-xl:
-    0 8px 24px 0 hsl(5 60% 12% / 0.12), 0 8px 10px -1px hsl(5 60% 12% / 0.08);
-  --shadow-2xl: 0 16px 40px 0 hsl(5 60% 12% / 0.22);
-
+  
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 }
