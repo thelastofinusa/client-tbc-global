@@ -4,7 +4,7 @@ import { defineConfig } from "drizzle-kit";
 if (existsSync(".env")) process.loadEnvFile(".env");
 
 export default defineConfig({
-  schema: "./src/db/schema.ts",
+  schema: "./db/schema.ts",
   out: "./drizzle",
   dialect: "postgresql",
   // Migrations need the direct (unpooled) connection.
