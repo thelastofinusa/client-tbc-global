@@ -25,7 +25,7 @@ async function ForgotPasswordFooter({
     : "/sign-in";
 
   return (
-    <p className="border-line text-muted-foreground border-t pt-6 text-sm">
+    <p className="border-line text-muted-foreground border-t pt-6 text-xs sm:text-sm">
       Back to{" "}
       <Link
         href={signInHref}
@@ -47,7 +47,7 @@ export default function ForgotPassword(props: PageProps<"/forgot-password">) {
 
       <React.Suspense
         fallback={
-          <p className="border-line text-muted-foreground border-t pt-6 text-sm">
+          <p className="border-line text-muted-foreground border-t pt-6 text-xs sm:text-sm">
             Back to{" "}
             <Link
               href="/sign-in"

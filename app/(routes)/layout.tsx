@@ -1,4 +1,3 @@
-import React from "react";
 import { ThemeProvider } from "~/components/providers/theme";
 import { ToggleProvider } from "~/components/providers/toggle";
 import { Toaster } from "~/components/shadcn/toast";
@@ -10,7 +9,6 @@ export default function RoutesLayout(props: Readonly<LayoutProps<"/">>) {
       <TooltipProvider>
         <ToggleProvider>
           {props.children}
-
           <Toaster />
         </ToggleProvider>
       </TooltipProvider>

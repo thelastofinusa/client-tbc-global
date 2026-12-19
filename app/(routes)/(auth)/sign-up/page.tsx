@@ -25,7 +25,7 @@ async function SignUpFooter({
     : "/sign-in";
 
   return (
-    <p className="border-line text-muted-foreground border-t pt-6 text-sm">
+    <p className="border-line text-muted-foreground border-t pt-6 text-xs sm:text-sm">
       Already have an account?{" "}
       <Link
         href={href}
@@ -46,7 +46,7 @@ export default function SignUp(props: PageProps<"/sign-up">) {
 
       <React.Suspense
         fallback={
-          <p className="border-line text-muted-foreground border-t pt-6 text-sm">
+          <p className="border-line text-muted-foreground border-t pt-6 text-xs sm:text-sm">
             Already have an account?{" "}
             <Link
               href="/sign-in"
