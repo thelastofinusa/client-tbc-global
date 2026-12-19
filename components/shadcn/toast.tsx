@@ -42,7 +42,7 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
     <ToastPrimitive.Root
       data-slot="toast"
       className={cn(
-        "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom overflow-hidden rounded-xl border border-border/90 bg-card text-foreground shadow-xl backdrop-blur-md will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40",
+        "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom overflow-hidden rounded-[var(--radius)] border border-border bg-card text-foreground shadow-xl will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40",
         "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
         "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
         // "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
@@ -113,7 +113,7 @@ function ToastAction({
       data-slot="toast-action"
       render={render}
       className={cn(
-        "mt-0.5 shrink-0 rounded-lg border-border bg-card text-xs font-medium text-foreground hover:bg-muted",
+        "mt-0.5 shrink-0 rounded-[var(--radius)] border-border bg-card text-xs font-medium text-foreground hover:bg-muted",
         className,
       )}
       {...props}
@@ -133,7 +133,7 @@ function ToastClose({
       aria-label="Close toast"
       render={render}
       className={cn(
-        "relative -mr-1 shrink-0 rounded-lg text-muted-foreground/80 after:absolute after:-inset-2 after:content-[''] hover:bg-muted/70 hover:text-foreground",
+        "relative -mr-1 shrink-0 rounded-[var(--radius)] text-muted-foreground/80 after:absolute after:-inset-2 after:content-[''] hover:bg-muted/70 hover:text-foreground",
         className,
       )}
       {...props}

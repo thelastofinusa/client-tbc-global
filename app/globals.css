@@ -119,16 +119,11 @@
   --sidebar-border: #27272a;
   --sidebar-ring: #d4a656;
 
-  --radius: 0.9rem;
+  --radius: 0.6rem;
 
-  /* Clean neutral shadows (no muddy brown tint) */
-  --shadow-x: 0;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.06;
-  --shadow-color: hsl(240 6% 10%);
-
+  /* Brutalist shadows: hard ink offsets, zero blur, no brown tint.
+     Use `color-mix(in srgb, var(--foreground), transparent X%)` here if a
+     softer depth layer is ever needed; solid ink is the default. */
   --shadow-2xs: 2px 2px 0px 0px var(--foreground);
   --shadow-xs: 2px 2px 0px 0px var(--foreground);
   --shadow-sm: 3px 3px 0px 0px var(--foreground);
@@ -170,5 +165,56 @@
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+}
+
+/* Neo-brutalist component utilities. Lives in @layer components so Tailwind
+   utilities (e.g. `shadow-md`, `border-0`) layered later can override it —
+   these classes set the frame, never fight it. */
+@layer components {
+  .brutal-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    background: var(--card);
+  }
+  .brutal-card-xs {
+    box-shadow: var(--shadow-2xs);
+  }
+  .brutal-card-sm {
+    box-shadow: var(--shadow-sm);
+  }
+  .brutal-card-md {
+    box-shadow: var(--shadow);
+  }
+  .brutal-card-lg {
+    box-shadow: var(--shadow-md);
+  }
+  .brutal-card-xl {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .brutal-press:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  .brutal-shadow-xs {
+    box-shadow: var(--shadow-xs);
+  }
+  .brutal-shadow-sm {
+    box-shadow: var(--shadow-sm);
+  }
+  .brutal-shadow {
+    box-shadow: var(--shadow);
+  }
+  .brutal-shadow-md {
+    box-shadow: var(--shadow-md);
+  }
+  .brutal-shadow-lg {
+    box-shadow: var(--shadow-lg);
+  }
+  .brutal-shadow-none {
+    box-shadow: none;
   }
 }

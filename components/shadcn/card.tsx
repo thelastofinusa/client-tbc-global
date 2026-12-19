@@ -8,17 +8,22 @@ const cardVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-card ring-foreground/10 rounded-xl py-(--card-spacing) ring-1 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+          "bg-card ring-foreground/10 rounded-[var(--radius)] py-(--card-spacing) ring-1 shadow-sm *:[img:first-child]:rounded-t-[var(--radius)] *:[img:last-child]:rounded-b-[var(--radius)]",
         project:
-          "bg-primary-foreground gap-0 rounded-none border border-[#e8e2d9] p-0",
+          "bg-primary-foreground gap-0 rounded-[var(--radius)] border border-[#e8e2d9] p-0 shadow-sm",
         surface:
-          "bg-primary-foreground border-line gap-0 rounded-none border p-5",
+          "bg-primary-foreground border-line gap-0 rounded-[var(--radius)] border p-5 shadow-sm",
         value:
-          "border-line min-h-[220px] rounded-none border bg-white p-0 max-md:min-h-[190px]",
+          "border-line min-h-[220px] rounded-[var(--radius)] border bg-white p-0 shadow-sm max-md:min-h-[190px]",
         metric:
-          "bg-primary-foreground border-line gap-0 rounded-none border p-4 max-lg:p-3",
-        dark: "gap-0 rounded-none bg-[#312720] p-[21px] text-white",
-        red: "bg-red gap-0 rounded-none px-[30px] py-[27px] text-white",
+          "bg-primary-foreground border-line gap-0 rounded-[var(--radius)] border p-4 shadow-sm max-lg:p-3",
+        dark: "gap-0 rounded-[var(--radius)] bg-[#312720] p-[21px] text-white",
+        red: "bg-red gap-0 rounded-[var(--radius)] px-[30px] py-[27px] text-white",
+        // Neo-brutalism sheet variants
+        shadow:
+          "bg-card border border-border rounded-[var(--radius)] shadow-lg *:[img:first-child]:rounded-t-[var(--radius)] *:[img:last-child]:rounded-b-[var(--radius)]",
+        border:
+          "bg-card border border-border rounded-[var(--radius)] *:[img:first-child]:rounded-t-[var(--radius)] *:[img:last-child]:rounded-b-[var(--radius)]",
       },
     },
     defaultVariants: {
@@ -52,7 +57,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
+        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-[var(--radius)] px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
         className,
       )}
       {...props}
@@ -111,7 +116,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center rounded-b-xl border-t bg-muted/50 p-(--card-spacing)",
+        "flex items-center rounded-b-[var(--radius)] border-t bg-muted/50 p-(--card-spacing)",
         className,
       )}
       {...props}

@@ -425,7 +425,7 @@ export const AuthForm: React.FC<{
           <div className="relative w-full">
             <Button
               type="button"
-              variant="dark"
+              variant="outline"
               size="lg"
               onClick={google}
               disabled={formLoading}
