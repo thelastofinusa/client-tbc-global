@@ -22,25 +22,25 @@ const easeOutExpo = [0.22, 1, 0.36, 1] as const;
 const sheetVariants: Variants = {
   closed: {
     opacity: 0,
-    y: -12,
-    transition: { duration: 0.18, ease: easeOutExpo, when: "afterChildren" },
+    y: -8,
+    transition: { duration: 0.16, ease: easeOutExpo, when: "afterChildren" },
   },
   open: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.26,
+      duration: 0.24,
       ease: easeOutExpo,
       when: "beforeChildren",
-      staggerChildren: 0.05,
-      delayChildren: 0.04,
+      staggerChildren: 0.04,
+      delayChildren: 0.03,
     },
   },
 };
 
 const itemVariants: Variants = {
-  closed: { opacity: 0, y: -8 },
-  open: { opacity: 1, y: 0, transition: { duration: 0.22, ease: easeOutExpo } },
+  closed: { opacity: 0, y: -6 },
+  open: { opacity: 1, y: 0, transition: { duration: 0.2, ease: easeOutExpo } },
 };
 
 const links = navItems.filter((item) => (item.kind ?? "nav") === "nav");
@@ -53,19 +53,21 @@ export const Header: React.FC = () => {
     <>
       <header
         className={cn(
-          "bg-background md:bg-background/85 sticky top-0 left-0 z-50 h-18 w-full backdrop-blur-md transition-colors md:h-18",
-          isOpen && "bg-background border-b-transparent",
+          "bg-background/90 sticky top-0 left-0 z-50 h-16 sm:h-18 w-full backdrop-blur-md transition-colors",
+          isOpen && "bg-background",
         )}
       >
         <Container className="size-full">
-          <div className="flex size-full items-center justify-between gap-4">
-            <div className="flex shrink-0 items-center justify-start xl:w-72">
+          <div className="flex size-full items-center justify-between gap-6">
+            {/* Brand */}
+            <div className="flex shrink-0 items-center lg:w-56">
               <LogoComponent path="/" />
             </div>
 
+            {/* Desktop Nav */}
             <nav
               aria-label="Primary"
-              className="hidden h-full flex-1 items-stretch justify-center lg:flex"
+              className="hidden h-full flex-1 items-center justify-center gap-1 lg:flex"
             >
               {links.map((item) => {
                 const isActive = isActivePath(item.path, pathname);
@@ -76,21 +78,18 @@ export const Header: React.FC = () => {
                     href={item.path}
                     onClick={close}
                     className={cn(
-                      "relative flex items-center gap-2 px-3 text-xs font-semibold transition-colors xl:px-5",
-                      "after:bg-foreground/20 after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:transition-transform hover:after:scale-x-100 xl:after:inset-x-5",
-                      isActive ? "text-primary" : "text-foreground/70 hover:text-foreground",
+                      "relative flex h-max items-center py-2 px-3 text-[13px] font-medium transition-colors",
+                      isActive
+                        ? "text-primary font-semibold"
+                        : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     <span>{item.label}</span>
                     {isActive && (
                       <motion.span
-                        layoutId="nav-underline"
-                        transition={{
-                          type: "spring",
-                          stiffness: 380,
-                          damping: 32,
-                        }}
-                        className="bg-primary absolute inset-x-3 bottom-0 z-10 h-0.5 xl:inset-x-5"
+                        layoutId="nav-indicator"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        className="bg-primary absolute inset-x-4.5 bottom-0 h-0.5"
                       />
                     )}
                   </Link>
@@ -98,37 +97,18 @@ export const Header: React.FC = () => {
               })}
             </nav>
 
-            <div className="flex items-center justify-end gap-2 lg:shrink-0 xl:w-72">
+            {/* Actions */}
+            <div className="flex shrink-0 items-center justify-end gap-2 lg:w-56">
               <Suspense>
                 <Show when="signed-out">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    nativeButton={false}
-                    render={<Link href="/sign-in" />}
-                    className="hidden md:inline-flex lg:hidden"
-                  >
-                    <span>Log In</span>
-                  </Button>
-                  <Button
-                    variant="red"
-                    size="sm"
-                    nativeButton={false}
-                    render={<Link href="/sign-up" />}
-                    className="hidden md:inline-flex lg:hidden"
-                  >
-                    <span>Join the Family</span>
-                    <ChevronRightIcon />
-                  </Button>
-
-                  <div className="hidden items-center gap-2 lg:flex">
+                  <div className="hidden items-center gap-2 md:flex">
                     <Button
                       variant="outline"
                       size="sm"
                       nativeButton={false}
                       render={<Link href="/sign-in" />}
                     >
-                      <span>Log In</span>
+                      Log in
                     </Button>
                     <Button
                       variant="red"
@@ -136,17 +116,18 @@ export const Header: React.FC = () => {
                       nativeButton={false}
                       render={<Link href="/sign-up" />}
                     >
-                      <span>Join the Family</span>
-                      <ChevronRightIcon size={16} />
+                      <span>Join the family</span>
                     </Button>
                   </div>
                 </Show>
+
                 <Show when="signed-in">
                   <Button
                     variant="dark"
+                    size="sm"
                     nativeButton={false}
                     render={<Link href="/dashboard" />}
-                    size="sm"
+                    className="hidden md:inline-flex"
                   >
                     Dashboard
                   </Button>
@@ -154,11 +135,11 @@ export const Header: React.FC = () => {
               </Suspense>
 
               <Button
-                variant={isOpen ? "outline" : "default"}
+                variant={isOpen ? "outline" : "dark"}
                 size="icon"
-                className="relative overflow-hidden lg:hidden size-9"
+                className="size-9 lg:hidden rounded-md"
                 onClick={toggle}
-                aria-label="Toggle menu"
+                aria-label={isOpen ? "Close menu" : "Open menu"}
                 aria-expanded={isOpen}
               >
                 <IconSwap>
@@ -166,13 +147,13 @@ export const Header: React.FC = () => {
                     {isOpen ? <IoClose aria-hidden="true" /> : <IoMenuSharp aria-hidden="true" />}
                   </IconSwapItem>
                 </IconSwap>
-                <span className="sr-only">{isOpen ? "Close Menu" : "Open Menu"}</span>
               </Button>
             </div>
           </div>
         </Container>
       </header>
 
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -181,10 +162,10 @@ export const Header: React.FC = () => {
             initial="closed"
             animate="open"
             exit="closed"
-            className="bg-background fixed inset-x-0 top-18 bottom-0 z-40 overflow-y-auto md:top-20 lg:hidden"
+            className="bg-background fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto lg:hidden"
           >
             <Container className="flex min-h-full flex-col">
-              <nav aria-label="Mobile" className="flex flex-col divide-y">
+              <nav aria-label="Mobile" className="border-border/60 flex flex-col divide-y">
                 {links.map((item, i) => {
                   const isActive = isActivePath(item.path, pathname);
 
@@ -193,67 +174,65 @@ export const Header: React.FC = () => {
                       <Link
                         href={item.path}
                         onClick={close}
-                        className="group border-line flex items-center gap-4 py-4"
+                        className="group flex items-center gap-4 py-4 transition-colors"
                       >
                         <span
                           className={cn(
-                            "font-serif text-2xl font-medium tracking-[-0.04em]",
-                            isActive ? "text-primary" : "text-foreground",
+                            "font-serif text-[22px] font-medium tracking-[-0.03em] transition-colors",
+                            isActive
+                              ? "text-primary font-semibold"
+                              : "text-foreground group-hover:text-primary",
                           )}
                         >
                           {item.mobileLabel ?? item.label}
                         </span>
-                        <ChevronRightIcon
-                          size={20}
-                          className="text-muted-foreground group-hover:text-primary ml-auto transition-transform group-hover:translate-x-1"
-                        />
+                        <ChevronRightIcon className="text-muted-foreground group-hover:text-primary ml-auto size-4 transition-transform group-hover:translate-x-0.5" />
                       </Link>
                     </motion.div>
                   );
                 })}
               </nav>
 
-              <motion.div variants={itemVariants} className="mt-auto pt-8 pb-2">
-                <div className="flex flex-col gap-5 py-5">
-                  <Suspense>
-                    <Show when="signed-out">
-                      <div className="flex items-center gap-3">
-                        <Button
-                          variant="default"
-                          size="lg"
-                          nativeButton={false}
-                          render={<Link href="/sign-up" />}
-                          onClick={close}
-                          className="flex-1 sm:flex-none"
-                        >
-                          <span>Join the family</span>
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="lg"
-                          nativeButton={false}
-                          render={<Link href="/sign-in" />}
-                          onClick={close}
-                        >
-                          <span>Log in</span>
-                        </Button>
-                      </div>
-                    </Show>
-                    <Show when="signed-in">
-                      <div className="flex items-center gap-3">
-                        <Button
-                          size="lg"
-                          nativeButton={false}
-                          render={<Link href="/dashboard" />}
-                          onClick={close}
-                          className="flex-1 sm:flex-none"
-                        >
-                          <span>Go to dashboard</span>
-                        </Button>
-                      </div>
-                    </Show>
-                  </Suspense>
-                </div>
+              <motion.div variants={itemVariants} className="mt-auto py-8">
+                <Suspense>
+                  <Show when="signed-out">
+                    <div className="flex items-cent gap-3">
+                      <Button
+                        variant="red"
+                        size="lg"
+                        nativeButton={false}
+                        render={<Link href="/sign-up" />}
+                        onClick={close}
+                        className="flex-1"
+                      >
+                        Join the family
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="lg"
+                        nativeButton={false}
+                        render={<Link href="/sign-in" />}
+                        onClick={close}
+                        className="w-max"
+                      >
+                        Log in
+                      </Button>
+                    </div>
+                  </Show>
+
+                  <Show when="signed-in">
+                    <Button
+                      variant="dark"
+                      size="lg"
+                      nativeButton={false}
+                      render={<Link href="/dashboard" />}
+                      onClick={close}
+                      className="w-full"
+                    >
+                      Go to dashboard
+                    </Button>
+                  </Show>
+                </Suspense>
               </motion.div>
             </Container>
           </motion.div>

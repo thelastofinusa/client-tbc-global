@@ -23,42 +23,42 @@ export const navItems: NavItemType[] = [
       "Welcome to The Burning Church Global — a family built on Christ, the Word, prayer, fellowship, and purposeful service.",
     alternates: { canonical: "/" },
   },
-  // {
-  //   label: "About Us",
-  //   mobileLabel: "Our Story",
-  //   path: "/about",
-  //   kind: "nav",
-  //   description:
-  //     "Discover our vision, house culture, and seven core pillars — Christ-centeredness, the Word, prayer, fellowship, commitment, service, and growth.",
-  //   alternates: { canonical: "/about" },
-  // },
-  // {
-  //   label: "Projects",
-  //   mobileLabel: "Missions & Builds",
-  //   path: "/projects",
-  //   kind: "nav",
-  //   description:
-  //     "Explore ongoing kingdom initiatives, community outreach, and building projects across The Burning Church Global.",
-  //   alternates: { canonical: "/projects" },
-  // },
-  // {
-  //   label: "Services & Expressions",
-  //   mobileLabel: "Gatherings & Visit",
-  //   path: "/services",
-  //   kind: "nav",
-  //   description:
-  //     "Our weekly services and the expressions through which the house lives out its culture.",
-  //   alternates: { canonical: "/services" },
-  // },
-  // {
-  //   label: "Partner",
-  //   mobileLabel: "Kingdom Partners",
-  //   path: "/partner",
-  //   kind: "nav",
-  //   description:
-  //     "Partner with The Burning Church Global through prayer, service, and giving to advance kingdom missions and projects.",
-  //   alternates: { canonical: "/partner" },
-  // },
+  {
+    label: "About Us",
+    mobileLabel: "Our Story",
+    path: "/about",
+    kind: "nav",
+    description:
+      "Discover our vision, house culture, and seven core pillars — Christ-centeredness, the Word, prayer, fellowship, commitment, service, and growth.",
+    alternates: { canonical: "/about" },
+  },
+  {
+    label: "Projects",
+    mobileLabel: "Missions & Builds",
+    path: "/projects",
+    kind: "nav",
+    description:
+      "Explore ongoing kingdom initiatives, community outreach, and building projects across The Burning Church Global.",
+    alternates: { canonical: "/projects" },
+  },
+  {
+    label: "Services & Expressions",
+    mobileLabel: "Gatherings & Visit",
+    path: "/services",
+    kind: "nav",
+    description:
+      "Our weekly services and the expressions through which the house lives out its culture.",
+    alternates: { canonical: "/services" },
+  },
+  {
+    label: "Partner",
+    mobileLabel: "Kingdom Partners",
+    path: "/partner",
+    kind: "nav",
+    description:
+      "Partner with The Burning Church Global through prayer, service, and giving to advance kingdom missions and projects.",
+    alternates: { canonical: "/partner" },
+  },
   {
     label: "Login",
     path: "/sign-in",

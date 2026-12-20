@@ -22,7 +22,7 @@ export const LogoComponent: React.FC<{
     <Link
       href={path}
       onClick={close}
-      className={cn("flex items-center gap-2 sm:gap-3 text-[13px] sm:text-sm", className)}
+      className={cn("flex items-center gap-2 text-[13px] sm:text-sm", className)}
     >
       <Image
         src="/icons/favicon-32x32.png"
