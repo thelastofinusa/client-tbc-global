@@ -65,7 +65,7 @@ export const HomeHeroComponent: React.FC = () => {
           <div className="text-center">
             <Eyebrow label="More than just a church" line={false} className="inline-flex" />
 
-            <h1 className="mt-2.5 font-serif text-[clamp(3rem,11vw,3.4rem)] leading-[0.94] font-extrabold tracking-[-0.045em]">
+            <h1 className="mt-2.5 font-serif text-[clamp(3.2rem,11vw,3.4rem)] leading-[0.94] font-extrabold tracking-[-0.045em]">
               <span className="text-foreground block">A place to belong.</span>
               <span className="text-foreground mt-0.5 block">
                 A people <em className="text-accent not-italic">on fire.</em>
@@ -102,6 +102,7 @@ export const HomeHeroComponent: React.FC = () => {
           {/* Actions */}
           <div className="mt-4 flex items-center gap-2.5">
             <Button
+              size="lg"
               variant="red"
               className="flex-1"
               nativeButton={false}
@@ -111,6 +112,7 @@ export const HomeHeroComponent: React.FC = () => {
               <ChevronRightIcon size={15} />
             </Button>
             <Button
+              size="lg"
               variant="outline"
               className="w-max"
               nativeButton={false}
@@ -179,21 +181,11 @@ export const HomeHeroComponent: React.FC = () => {
               </p>
 
               <div className="flex w-full shrink-0 flex-wrap items-center justify-center gap-2.5 sm:w-auto sm:justify-start">
-                <Button
-                  size="lg"
-                  variant="red"
-                  nativeButton={false}
-                  render={<Link href="/sign-up" />}
-                >
+                <Button variant="red" nativeButton={false} render={<Link href="/sign-up" />}>
                   <span>Join the family</span>
                   <ChevronRightIcon size={15} />
                 </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  nativeButton={false}
-                  render={<Link href="/projects" />}
-                >
+                <Button variant="outline" nativeButton={false} render={<Link href="/projects" />}>
                   <span>See projects</span>
                 </Button>
               </div>
