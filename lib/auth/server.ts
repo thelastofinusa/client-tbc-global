@@ -1,7 +1,7 @@
-import { cache } from "react";
+import { createNeonAuth } from "@neon/auth/next/server";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { createNeonAuth } from "@neon/auth/next/server";
+import { cache } from "react";
 
 export const auth = createNeonAuth({
   baseUrl: process.env.NEON_AUTH_BASE_URL!,

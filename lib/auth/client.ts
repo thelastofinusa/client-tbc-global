@@ -1,7 +1,7 @@
 "use client";
 
 import { createAuthClient } from "@neon/auth/next";
-import { Route } from "next";
+import type { Route } from "next";
 
 // Talks to the same-origin proxy at /api/auth.
 export const authClient = createAuthClient();

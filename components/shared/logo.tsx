@@ -13,21 +13,16 @@ export const LogoComponent: React.FC<{
   path?: Route;
   toggleId?: ToggleId;
   imgSize?: number;
-}> = ({ path = "/", className, toggleId = "menu", imgSize = 36 }) => {
+}> = ({ path = "/", className, toggleId = "menu", imgSize = 38 }) => {
   const { close } = useToggle(toggleId);
   const prefix = siteConfig.title.replace(/\s*Global Ministries$/i, "").trim();
-  const suffix = siteConfig.title.endsWith("Global Ministries")
-    ? "Global Ministries"
-    : "";
+  const suffix = siteConfig.title.endsWith("Global Ministries") ? "Global Ministries" : "";
 
   return (
     <Link
       href={path}
       onClick={close}
-      className={cn(
-        "flex items-center gap-2 sm:gap-3 text-[13px] sm:text-sm",
-        className,
-      )}
+      className={cn("flex items-center gap-2 sm:gap-3 text-[13px] sm:text-sm", className)}
     >
       <Image
         src="/icons/favicon-32x32.png"
@@ -42,7 +37,7 @@ export const LogoComponent: React.FC<{
           height: `${imgSize}px`,
         }}
       />
-      <p className="flex flex-col leading-4 font-semibold">
+      <p className="flex flex-col leading-4 font-medium">
         {suffix ? (
           <>
             <span className="origin-left scale-[80%]">{prefix}</span>
