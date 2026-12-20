@@ -60,7 +60,7 @@ export const HomeHeroComponent: React.FC = () => {
   return (
     <section aria-label="Hero" className="relative flex-1 overflow-x-clip">
       {/* Mobile (<sm): editorial broadsheet + metadata rail */}
-      <div className="py-7 sm:hidden">
+      <div className="py-16 md:py-24 sm:hidden">
         <Container>
           <div className="text-center">
             <Eyebrow label="More than just a church" line={false} className="inline-flex" />
@@ -180,7 +180,7 @@ export const HomeHeroComponent: React.FC = () => {
 
               <div className="flex w-full shrink-0 flex-wrap items-center justify-center gap-2.5 sm:w-auto sm:justify-start">
                 <Button
-                  size="sm"
+                  size="lg"
                   variant="red"
                   nativeButton={false}
                   render={<Link href="/sign-up" />}
@@ -189,7 +189,7 @@ export const HomeHeroComponent: React.FC = () => {
                   <ChevronRightIcon size={15} />
                 </Button>
                 <Button
-                  size="sm"
+                  size="lg"
                   variant="outline"
                   nativeButton={false}
                   render={<Link href="/projects" />}

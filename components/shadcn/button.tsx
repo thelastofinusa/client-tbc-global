@@ -20,7 +20,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline shadow-none",
 
         // --- Custom Site Variants ---
-        dark: "bg-foreground text-white hover:bg-maroon",
+        dark: "bg-foreground text-white hover:bg-maroon border-white",
         red: "bg-red text-white hover:bg-maroon border-red",
         cream: "bg-cream text-navy hover:bg-cream/90",
         gold: "bg-accent text-accent-foreground hover:bg-accent/90",
