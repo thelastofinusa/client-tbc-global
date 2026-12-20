@@ -4,7 +4,10 @@ import { Eyebrow } from "~/components/shared/eyebrow";
 
 export const AboutVisionComponent = () => {
   return (
-    <section aria-label="Mission and vision" className="w-full">
+    <section
+      aria-label="Mission and vision"
+      className="bg-secondary relative flex-1 overflow-x-clip"
+    >
       <Container className="py-14 md:py-24">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-5">
           {/* Mission */}
