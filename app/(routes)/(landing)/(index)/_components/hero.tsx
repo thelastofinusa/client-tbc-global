@@ -2,7 +2,6 @@
 
 import { Image } from "keltra/image/next";
 import { ChevronRightIcon } from "lucide-react";
-import { motion } from "motion/react";
 import Link from "next/link";
 import type React from "react";
 import { GoFlame } from "react-icons/go";
@@ -12,120 +11,200 @@ import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 import { siteConfig } from "~/config/site.config";
 
-const motto = ["Love God", "Serve People", "Transform Our Community"];
-const easeOutExpo = [0.22, 1, 0.36, 1] as const;
+const motto = [
+  { num: "01", label: "Love God" },
+  { num: "02", label: "Serve People" },
+  { num: "03", label: "Transform Our Community" },
+];
+
+const MottoStrip: React.FC<{ variant: "mobile" | "desktop" }> = ({ variant }) => {
+  if (variant === "mobile") {
+    return (
+      <ol className="border-line bg-muted/40 mt-5 grid grid-cols-3 divide-x divide-line overflow-hidden rounded-sm border text-left">
+        {motto.map((item) => (
+          <li key={item.num} className="flex flex-col justify-between px-2.5 py-2.5">
+            <span className="text-accent text-[8px] font-bold tracking-[0.2em] uppercase">
+              {item.num}
+            </span>
+            <span className="text-foreground mt-1 text-[9px] leading-tight font-semibold tracking-[0.08em] uppercase">
+              {item.label}
+            </span>
+          </li>
+        ))}
+      </ol>
+    );
+  }
+
+  return (
+    <div className="bg-navy border-line border-t text-white">
+      <Container>
+        <ol className="grid grid-cols-3 divide-x divide-white/15">
+          {motto.map((item) => (
+            <li
+              key={item.num}
+              className="flex items-center justify-center gap-3 px-6 py-4 text-[10px] font-semibold tracking-[0.18em] uppercase"
+            >
+              <span className="text-accent font-mono text-[10px] font-bold tracking-[0.2em]">
+                {item.num}
+              </span>
+              <span className="text-white/95">{item.label}</span>
+            </li>
+          ))}
+        </ol>
+      </Container>
+    </div>
+  );
+};
 
 export const HomeHeroComponent: React.FC = () => {
   return (
     <section aria-label="Hero" className="relative flex-1 overflow-x-clip">
-      <div className="flex flex-col gap-10 py-10 md:gap-12 md:py-16 lg:py-20">
+      {/* Mobile (<sm): editorial broadsheet + metadata rail */}
+      <div className="py-7 sm:hidden">
         <Container>
-          {/* Top band: headline + supporting copy/CTAs */}
-          <div className="grid items-end gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: easeOutExpo }}
-            >
-              <Eyebrow lineClass="bg-primary" label="More Than Just Church" />
-              <h1 className="mt-5 font-serif text-5xl leading-[0.9] font-extrabold tracking-[-0.065em] sm:text-6xl md:text-7xl lg:text-[clamp(60px,6.4vw,92px)]">
-                A Place to Belong.
-                <br />A People <em className="text-primary not-italic">on fire.</em>
-              </h1>
-            </motion.div>
+          <div className="text-center">
+            <Eyebrow label="More than just a church" line={false} className="inline-flex" />
 
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.08, ease: easeOutExpo }}
-              className="flex flex-col gap-6 lg:pb-1.5"
+            <h1 className="mt-2.5 font-serif text-[clamp(3rem,11vw,3.4rem)] leading-[0.94] font-extrabold tracking-[-0.045em]">
+              <span className="text-foreground block">A place to belong.</span>
+              <span className="text-foreground mt-0.5 block">
+                A people <em className="text-accent not-italic">on fire.</em>
+              </span>
+            </h1>
+
+            <p className="text-muted-foreground mx-auto mt-3.5 max-w-sm text-sm leading-relaxed">
+              A family committed to knowing Christ and making Him known. Whether you’re new to faith
+              or looking for roots, there’s a seat at the table for you.
+            </p>
+          </div>
+
+          {/* Photo + vertical-feeling compact metadata bar */}
+          <div className="border-line bg-secondary mt-5 rounded-md overflow-hidden border">
+            <div className="bg-navy relative aspect-video w-full overflow-hidden">
+              <Image
+                src="/hero.avif"
+                alt="A Place to Belong. A People on fire."
+                className="pointer-events-none absolute inset-0 size-full object-cover object-[50%_28%]"
+                fill
+                loading="eager"
+              />
+            </div>
+
+            <div className="border-line flex items-center justify-between border-t px-3.5 py-2.5 text-[9px] font-medium tracking-[0.14em] uppercase">
+              <span className="text-foreground inline-flex items-center gap-1.5">
+                <GoFlame size={11} className="text-accent" aria-hidden="true" />
+                Kudenda, Kaduna
+              </span>
+              <span className="text-muted-foreground">Sundays</span>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="mt-4 flex items-center gap-2.5">
+            <Button
+              variant="red"
+              className="flex-1"
+              nativeButton={false}
+              render={<Link href="/sign-up" />}
             >
-              <p className="text-muted-foreground max-w-md text-sm leading-[1.7] sm:text-base">
-                A family, a community, and a people committed to knowing Christ and making Him
-                known. Whether you’re new to faith or looking for roots, there’s a seat at the table
-                for you.
+              <span>Join the family</span>
+              <ChevronRightIcon size={15} />
+            </Button>
+            <Button
+              variant="outline"
+              className="w-max"
+              nativeButton={false}
+              render={<Link href="/projects" />}
+            >
+              <span>See Projects</span>
+            </Button>
+          </div>
+
+          <MottoStrip variant="mobile" />
+        </Container>
+      </div>
+
+      {/* Desktop / Tablet (sm+): overlapping poster & floating bottom plate */}
+      <div className="hidden py-8 sm:block sm:py-12 md:py-16">
+        <Container>
+          <div className="relative">
+            {/* Overlapping display headline */}
+            <div className="relative z-20 -mb-10 px-2 text-center sm:mb-0 sm:px-4 md:-mb-16 lg:-mb-20">
+              <p className="text-primary inline-flex items-center justify-center gap-2 text-[10px] font-bold tracking-[0.2em] uppercase">
+                <GoFlame size={12} aria-hidden="true" />
+                <span>More Than Just Church</span>
+                <span className="text-muted-foreground hidden sm:inline">·</span>
+                <span className="text-muted-foreground hidden sm:inline">{siteConfig.slogan}</span>
               </p>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <h1 className="mt-2.5 font-serif text-6xl leading-[0.94] font-extrabold tracking-[-0.055em] sm:mt-3 sm:text-7xl sm:leading-[0.87] sm:tracking-[-0.065em] lg:text-[clamp(64px,7.8vw,112px)]">
+                <span className="text-foreground block">A place to belong.</span>
+                <span className="mt-1 block text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.75)] [-webkit-text-stroke:1.5px_#000] [paint-order:stroke_fill] sm:mt-0 sm:drop-shadow-[0_6px_28px_rgba(0,0,0,0.72)] sm:[-webkit-text-stroke:2px_#000] lg:[-webkit-text-stroke:2.5px_#000]">
+                  A people <em className="text-accent not-italic">on fire.</em>
+                </span>
+              </h1>
+            </div>
+
+            {/* Framed editorial photograph */}
+            <Card
+              variant="border"
+              className="border-line bg-secondary relative aspect-[4/3] w-full overflow-hidden sm:aspect-[21/10] lg:aspect-[21/9]"
+            >
+              <Image
+                src="/hero.avif"
+                alt="A Place to Belong. A People on fire."
+                className="pointer-events-none absolute inset-0 size-full object-cover object-[50%_35%]"
+                fill
+                loading="eager"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/25 to-black/65 sm:via-black/15 sm:to-black/50"
+              />
+
+              <span className="bg-navy/90 border-line absolute top-4 left-4 hidden items-center gap-2 border px-3 py-1.5 text-[10px] font-semibold tracking-[0.16em] text-white uppercase sm:inline-flex">
+                <GoFlame size={12} className="text-accent" aria-hidden="true" />
+                Kudenda, Kaduna · Sundays
+              </span>
+            </Card>
+
+            {/* Floating bottom plate */}
+            <Card
+              variant="shadow"
+              className="bg-card rounded-none relative z-20 mx-auto mt-3 flex max-w-4xl flex-col items-center justify-between gap-4 px-5 py-4 text-center shadow-sm sm:-mt-11 sm:flex-row sm:gap-6 sm:px-7 sm:py-5 sm:text-left sm:backdrop-blur-md"
+            >
+              <p className="text-muted-foreground max-w-xl text-xs leading-relaxed sm:text-sm">
+                A family committed to knowing Christ and making Him known. Whether you’re new to
+                faith or looking for roots, there’s a seat at the table for you.
+              </p>
+
+              <div className="flex w-full shrink-0 flex-wrap items-center justify-center gap-2.5 sm:w-auto sm:justify-start">
                 <Button
-                  size="lg"
+                  size="sm"
                   variant="red"
                   nativeButton={false}
                   render={<Link href="/sign-up" />}
                 >
                   <span>Join the family</span>
-                  <ChevronRightIcon size={16} />
+                  <ChevronRightIcon size={15} />
                 </Button>
                 <Button
+                  size="sm"
                   variant="outline"
-                  size="lg"
                   nativeButton={false}
                   render={<Link href="/projects" />}
                 >
-                  <span>See what we’re building</span>
+                  <span>See projects</span>
                 </Button>
               </div>
-            </motion.div>
-          </div>
-        </Container>
-        <Container size="lg">
-          {/* Bottom band: wide editorial photo frame */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.14, ease: easeOutExpo }}
-          >
-            <Card
-              variant="shadow"
-              className="relative aspect-4/3 w-full sm:aspect-video lg:aspect-21/9 overflow-hidden"
-            >
-              <Image
-                src="/hero.avif"
-                alt="A Place to Belong. A People on fire."
-                className="pointer-events-none absolute inset-0 size-full object-cover object-[50%_40%]"
-                loading="eager"
-                fill
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/15 to-transparent"
-              />
-
-              <span className="bg-navy absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-white uppercase sm:top-5 sm:left-5">
-                <GoFlame size={13} className="text-accent" />
-                {siteConfig.slogan}
-              </span>
-
-              <div className="absolute inset-x-4 bottom-4 flex flex-col justify-between gap-2 text-white sm:inset-x-6 sm:bottom-5 sm:flex-row sm:items-end">
-                <p className="font-serif text-lg leading-tight font-bold tracking-[-0.02em] sm:text-xl">
-                  Knowing Christ. Making Him known.
-                </p>
-                <p className="text-[11px] font-medium tracking-widest text-white/80 uppercase">
-                  Kudenda, Kaduna · Everyone is welcome
-                </p>
-              </div>
             </Card>
-          </motion.div>
+          </div>
         </Container>
       </div>
 
-      {/* Motto strip */}
-      <div className="bg-navy text-white">
-        <Container>
-          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 py-4">
-            {motto.map((item, i) => (
-              <li
-                key={item}
-                className="flex items-center gap-6 text-[10px] font-semibold tracking-[0.16em] uppercase"
-              >
-                {item}
-                {i < motto.length - 1 && (
-                  <GoFlame size={12} aria-hidden="true" className="text-accent max-sm:hidden" />
-                )}
-              </li>
-            ))}
-          </ul>
-        </Container>
+      {/* Desktop motto strip */}
+      <div className="hidden sm:block">
+        <MottoStrip variant="desktop" />
       </div>
     </section>
   );

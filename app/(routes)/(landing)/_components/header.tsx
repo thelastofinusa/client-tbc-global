@@ -64,7 +64,7 @@ export const Header: React.FC = () => {
     <>
       <header
         className={cn(
-          "bg-background/90 sticky top-0 left-0 z-50 h-16 sm:h-18 md:h-24 w-full backdrop-blur-md transition-colors",
+          "bg-background/90 sticky top-0 left-0 z-50 h-18 md:h-24 w-full backdrop-blur-md transition-colors",
           isOpen && "bg-background",
         )}
       >

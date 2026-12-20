@@ -17,7 +17,7 @@ import type { ProjectItem } from "~/lib/mock";
 
 export const MainContent: React.FC<{ project: ProjectItem }> = ({ project }) => {
   return (
-    <section className="pt-12 md:pt-16">
+    <section className="py-12 md:py-16 bg-secondary">
       <Container>
         <div className="grid gap-10 lg:grid-cols-[1fr_380px] lg:items-start xl:gap-14">
           {/* Left Column: About, Purpose & Gallery */}

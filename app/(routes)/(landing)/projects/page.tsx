@@ -1,7 +1,7 @@
 import { ArrowUpRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 import React from "react";
-import { QuickHero } from "~/components/shared/quick-hero";
+import { QuickHero } from "~/app/(routes)/(landing)/_components/quick-hero";
 import { navItemsData } from "~/constants/navigation";
 import { mockProjectCategories, mockProjects } from "~/lib/mock";
 import { ProjectsCalloutComponent } from "./_components/callout";

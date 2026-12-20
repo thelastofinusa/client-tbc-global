@@ -1,5 +1,5 @@
-import type { NextConfig } from "next";
 import { withKeltra } from "keltra/next";
+import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   experimental: { typedEnv: true },
   // Product images uploaded from the admin editor are served by ImageKit.
   images: { remotePatterns: [new URL("https://ik.imagekit.io/**")] },
+  allowedDevOrigins: [process.env.NODE_ENV === "development" ? "192.168.18.*" : ""],
   turbopack: {
     rules: {
       "*.css": {
