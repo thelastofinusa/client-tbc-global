@@ -11,6 +11,7 @@ import {
   SparklesIcon,
   XIcon,
 } from "lucide-react";
+import Link from "next/link";
 import * as React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/shadcn/avatar";
 import { Button } from "~/components/shadcn/button";
@@ -255,6 +256,9 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-6">
+      <Button nativeButton={false} render={<Link href="/" />} className="w-max">
+        Bact to home
+      </Button>
       <input
         ref={fileInputRef}
         type="file"
