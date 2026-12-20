@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { LogoComponent } from "~/components/shared/logo";
-import { siteConfig } from "~/config/site.config";
-import { getInitials } from "~/lib/utils";
 import { Card } from "~/components/shadcn/card";
+import { LogoComponent } from "~/components/shared/logo";
 
 export default function AuthLayout(props: { children: React.ReactNode }) {
   return (
@@ -21,19 +19,8 @@ export default function AuthLayout(props: { children: React.ReactNode }) {
       </header>
 
       {/* Neo-brutalist card stage (replaces the offset backing sheet) */}
-      <main className="relative z-10 mx-auto my-10 flex w-full max-w-[420px] flex-1 items-center justify-center">
-        <Card
-          variant="shadow"
-          className="relative w-full px-6 py-8 sm:px-9 sm:py-10"
-        >
-          {/* Top tab marker */}
-          <div className="mb-6 flex items-center justify-between">
-            <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase">
-              {getInitials(siteConfig.title)} · {siteConfig.slogan}
-            </span>
-            <span className="text-muted-foreground font-mono text-[10px]">01</span>
-          </div>
-
+      <main className="relative z-10 mx-auto my-10 flex w-full max-w-105 flex-1 items-center justify-center">
+        <Card variant="shadow" className="relative w-full px-6 py-8 sm:px-9 sm:py-10">
           {props.children}
         </Card>
       </main>

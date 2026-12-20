@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "~/lib/auth/server";
 
 const AUTH_ROUTES = new Set(["/sign-in", "/sign-up", "/forget-password"]);

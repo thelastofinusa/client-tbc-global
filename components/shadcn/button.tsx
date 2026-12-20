@@ -21,13 +21,11 @@ const buttonVariants = cva(
 
         // --- Custom Site Variants ---
         dark: "bg-foreground text-white hover:bg-maroon",
-        red: "bg-red text-white hover:bg-maroon",
+        red: "bg-red text-white hover:bg-maroon border-red",
         cream: "bg-cream text-navy hover:bg-cream/90",
         gold: "bg-accent text-accent-foreground hover:bg-accent/90",
-        "brand-outline":
-          "border border-navy/30 text-ink bg-transparent hover:bg-navy/10",
-        glass:
-          "border-white-overlay-48 bg-white-overlay-09 border text-white shadow-none",
+        "brand-outline": "border border-navy/30 text-ink bg-transparent hover:bg-navy/10",
+        glass: "border-white-overlay-48 bg-white-overlay-09 border text-white shadow-none",
         approve:
           "bg-green/10 text-green h-auto rounded-none px-2.5 py-[7px] text-[8px] shadow-none active:translate-x-0 active:translate-y-0",
         manual:

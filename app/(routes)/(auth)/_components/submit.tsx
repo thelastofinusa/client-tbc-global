@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isAuthError } from "@neon/auth/next";
+import { cn } from "cn";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import * as React from "react";
@@ -22,6 +23,7 @@ import {
 import { Separator } from "~/components/shadcn/separator";
 import { toast } from "~/components/shadcn/toast";
 import { Eyebrow } from "~/components/shared/eyebrow";
+import { copyByType, type FooterLinkConfig } from "~/constants/auth";
 import { authClient } from "~/lib/auth/client";
 import { buildHref, getDiceBearAvatarUrl, safeNext } from "~/lib/utils";
 import { type SchemaKey, type SchemaType, schema } from "~/lib/validators";
@@ -83,50 +85,6 @@ function buildVerifyHref(email: string, next: string | null) {
   return `${VERIFY_EMAIL_PATH}?${params.toString()}`;
 }
 
-const copyByType: Record<
-  SchemaKey,
-  {
-    eyebrow: string;
-    title: string;
-    description: string;
-    submitLabel: string;
-    loadingLabel: string;
-    resetSubmitLabel?: string;
-    resetLoadingLabel?: string;
-  }
-> = {
-  "sign-up": {
-    eyebrow: "Create an account",
-    title: "Join the Family",
-    description: "Register to stay connected and check in.",
-    submitLabel: "Complete Registration",
-    loadingLabel: "Creating account..",
-  },
-  "sign-in": {
-    eyebrow: "Account access",
-    title: "Sign in to your space",
-    description: "Sign in to access your profile and check in.",
-    submitLabel: "Access My Profile",
-    loadingLabel: "Signing in..",
-  },
-  "forgot-password": {
-    eyebrow: "Account recovery",
-    title: "Forgot your password?",
-    description: "Enter your email and we’ll send a one-time reset code.",
-    submitLabel: "Send reset code",
-    loadingLabel: "Sending reset code..",
-    resetSubmitLabel: "Reset password",
-    resetLoadingLabel: "Updating password..",
-  },
-  "verify-email": {
-    eyebrow: "Email verification",
-    title: "Verify your email",
-    description: "Enter the code we sent to finish setting up your account.",
-    submitLabel: "Verify & continue",
-    loadingLabel: "Verifying..",
-  },
-};
-
 const defaultValuesByType = {
   "sign-up": {
     firstName: "",
@@ -152,17 +110,90 @@ const defaultValuesByType = {
 
 const LastUsedBadge: React.FC<{ className?: string }> = ({ className }) => (
   <span
-    className={`border-background pointer-events-none absolute -top-2 right-2.5 rounded-full border-2 px-2 py-0.75 text-[10px] leading-none font-semibold tracking-wide uppercase ${className ?? ""}`}
+    className={cn(
+      "border-background pointer-events-none absolute -top-2 right-2.5 rounded-lg border-2 px-2 py-1 text-[9px] leading-none font-semibold tracking-wide uppercase",
+      className,
+    )}
   >
     Last used
   </span>
 );
 
+function AuthActionButton({
+  type = "button",
+  variant,
+  onClick,
+  disabled,
+  isLoading,
+  loadingTxt,
+  icon,
+  label,
+  showLastUsed,
+  badgeClassName,
+}: {
+  type?: "button" | "submit";
+  variant: "outline" | "red";
+  onClick?: () => void;
+  disabled: boolean;
+  isLoading: boolean;
+  loadingTxt: string;
+  icon?: React.ReactNode;
+  label: string;
+  showLastUsed: boolean;
+  badgeClassName: string;
+}) {
+  return (
+    <div className="relative w-full">
+      <Button
+        type={type}
+        variant={variant}
+        size="lg"
+        onClick={onClick}
+        disabled={disabled}
+        isLoading={isLoading}
+        loadingTxt={loadingTxt}
+        className={cn("w-full text-[13px]", icon && "justify-center")}
+      >
+        {icon}
+        <span>{label}</span>
+      </Button>
+      {showLastUsed && <LastUsedBadge className={badgeClassName} />}
+    </div>
+  );
+}
+
+function FooterItem({
+  config,
+  next,
+  emphasizeLink = true,
+}: {
+  config: FooterLinkConfig;
+  next: string | null;
+  emphasizeLink?: boolean;
+}) {
+  const href = buildHref(config.href, next) as React.ComponentProps<typeof Link>["href"];
+
+  return (
+    <p>
+      {config.prefix}{" "}
+      <Link
+        href={href}
+        className={cn(
+          "underline underline-offset-2",
+          emphasizeLink ? "text-primary font-bold" : "text-foreground font-semibold",
+        )}
+      >
+        {config.linkLabel}
+      </Link>
+      {config.suffix ? ` ${config.suffix}` : null}
+    </p>
+  );
+}
+
 export const AuthForm: React.FC<{
   type: SchemaKey;
   forgotPasswordHref?: string;
-  signInHref?: string;
-}> = ({ type, forgotPasswordHref = "/forgot-password", signInHref = "/sign-in" }) => {
+}> = ({ type, forgotPasswordHref = "/forgot-password" }) => {
   const copy = copyByType[type];
   const isForgot = type === "forgot-password";
   const isVerify = type === "verify-email";
@@ -398,7 +429,20 @@ export const AuthForm: React.FC<{
       className="flex flex-col gap-6"
     >
       <div className="flex flex-col gap-1.5">
-        <Eyebrow lineClass="bg-primary" label={copy.eyebrow} />
+        <div className="flex items-center justify-between gap-3">
+          <Eyebrow lineClass="bg-primary" label={copy.eyebrow} />
+          {type === "sign-in" && (
+            <Link
+              href={
+                buildHref(forgotPasswordHref, next) as React.ComponentProps<typeof Link>["href"]
+              }
+              className="hover:text-primary text-[10px] tracking-widest uppercase underline-offset-4 hover:underline"
+            >
+              Forgot password?
+            </Link>
+          )}
+        </div>
+
         <h2 className="mt-2 font-serif text-3xl leading-[1.05] font-extrabold tracking-[-0.06em]">
           {isOtpStep ? "Reset your password" : copy.title}
         </h2>
@@ -422,24 +466,17 @@ export const AuthForm: React.FC<{
 
       {isSocialAllowed && (
         <>
-          <div className="relative w-full">
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={google}
-              disabled={formLoading}
-              isLoading={pending === "google"}
-              loadingTxt="Redirecting.."
-              className="w-full justify-center text-[13px]"
-            >
-              <FcGoogle className="size-4.5" />
-              <span>Continue with Google</span>
-            </Button>
-            {lastMethod === "google" && pending !== "google" && (
-              <LastUsedBadge className="bg-primary text-white" />
-            )}
-          </div>
+          <AuthActionButton
+            variant="outline"
+            onClick={google}
+            disabled={formLoading}
+            isLoading={pending === "google"}
+            loadingTxt="Redirecting.."
+            icon={<FcGoogle className="size-4.5" />}
+            label="Continue with Google"
+            showLastUsed={lastMethod === "google" && pending !== "google"}
+            badgeClassName="bg-primary text-white"
+          />
 
           <div className="flex items-center gap-4">
             <Separator orientation="horizontal" className="flex-1" />
@@ -562,26 +599,6 @@ export const AuthForm: React.FC<{
             control={form.control}
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid} className="gap-1.5">
-                {type === "sign-in" && (
-                  <div className="flex items-center justify-between px-0.5">
-                    <label
-                      htmlFor={`auth-password-${type}`}
-                      className="text-muted-foreground text-xs font-medium"
-                    >
-                      Password
-                    </label>
-                    <Link
-                      href={
-                        buildHref(forgotPasswordHref, next) as React.ComponentProps<
-                          typeof Link
-                        >["href"]
-                      }
-                      className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline"
-                    >
-                      Forgot password?
-                    </Link>
-                  </div>
-                )}
                 <InputGroup className="bg-card">
                   <InputGroupAddon>
                     <AiOutlineLock />
@@ -621,29 +638,19 @@ export const AuthForm: React.FC<{
           </div>
         )}
 
-        <div className="relative w-full">
-          <Button
-            type="submit"
-            size="lg"
-            variant="red"
-            disabled={formLoading}
-            isLoading={pending === "email" || form.formState.isSubmitting}
-            loadingTxt={
-              isOtpStep ? (copy.resetLoadingLabel ?? copy.loadingLabel) : copy.loadingLabel
-            }
-            className="w-full text-[13px]"
-          >
-            <span>
-              {isOtpStep ? (copy.resetSubmitLabel ?? copy.submitLabel) : copy.submitLabel}
-            </span>
-          </Button>
-          {isSocialAllowed && lastMethod === "email" && !formLoading && (
-            <LastUsedBadge className="bg-destructive text-destructive-foreground" />
-          )}
-        </div>
+        <AuthActionButton
+          type="submit"
+          variant="red"
+          disabled={formLoading}
+          isLoading={pending === "email" || form.formState.isSubmitting}
+          loadingTxt={isOtpStep ? (copy.resetLoadingLabel ?? copy.loadingLabel) : copy.loadingLabel}
+          label={isOtpStep ? (copy.resetSubmitLabel ?? copy.submitLabel) : copy.submitLabel}
+          showLastUsed={isSocialAllowed && lastMethod === "email" && !formLoading}
+          badgeClassName="bg-destructive text-destructive-foreground"
+        />
 
         {isVerify && (
-          <div className="text-muted-foreground mt-1 flex items-center justify-between text-xs">
+          <div className="text-muted-foreground mt-1 flex justify-center text-xs">
             <button
               type="button"
               disabled={formLoading || !verifyEmailValue.trim()}
@@ -652,53 +659,43 @@ export const AuthForm: React.FC<{
             >
               Resend code
             </button>
-            <Link
-              href={buildHref(signInHref, next) as React.ComponentProps<typeof Link>["href"]}
-              className="text-foreground font-medium underline underline-offset-4"
-            >
-              Back to sign in
-            </Link>
           </div>
         )}
 
-        {isForgot && (
+        {isForgot && isOtpStep && forgotValues && (
           <div className="text-muted-foreground mt-1 flex justify-center gap-4 text-xs">
-            {isOtpStep && forgotValues ? (
-              <>
-                <button
-                  type="button"
-                  disabled={formLoading}
-                  onClick={() => sendResetCode(forgotValues.email)}
-                  className="hover:text-foreground underline underline-offset-4"
-                >
-                  Resend code
-                </button>
-                <button
-                  type="button"
-                  disabled={formLoading}
-                  onClick={() => {
-                    setError(null);
-                    form.reset({
-                      step: "request",
-                      email: forgotValues.email,
-                    });
-                  }}
-                  className="hover:text-foreground underline underline-offset-4"
-                >
-                  Use another email
-                </button>
-              </>
-            ) : (
-              <Link
-                href={buildHref(signInHref, next) as React.ComponentProps<typeof Link>["href"]}
-                className="text-foreground font-medium underline underline-offset-4"
-              >
-                Back to sign in
-              </Link>
-            )}
+            <button
+              type="button"
+              disabled={formLoading}
+              onClick={() => sendResetCode(forgotValues.email)}
+              className="hover:text-foreground underline underline-offset-4"
+            >
+              Resend code
+            </button>
+            <button
+              type="button"
+              disabled={formLoading}
+              onClick={() => {
+                setError(null);
+                form.reset({
+                  step: "request",
+                  email: forgotValues.email,
+                });
+              }}
+              className="hover:text-foreground underline underline-offset-4"
+            >
+              Use another email
+            </button>
           </div>
         )}
       </FieldGroup>
+
+      <div className="border-line text-muted-foreground flex flex-col items-center gap-1.5 border-t pt-6 text-center text-xs sm:text-[13px]">
+        <FooterItem config={copy.footer.primary} next={next} />
+        {copy.footer.secondary ? (
+          <FooterItem config={copy.footer.secondary} next={next} emphasizeLink={false} />
+        ) : null}
+      </div>
     </form>
   );
 };
