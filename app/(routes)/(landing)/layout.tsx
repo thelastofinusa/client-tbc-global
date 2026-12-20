@@ -17,6 +17,7 @@ export default function LandingLayout(props: Readonly<LayoutProps<"/">>) {
         <AuthStateProvider signedIn={false}>
           <Header />
           <main className="flex-1">{props.children}</main>
+          <Footer />
         </AuthStateProvider>
       }
     >

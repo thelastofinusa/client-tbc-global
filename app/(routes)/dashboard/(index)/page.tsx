@@ -16,7 +16,8 @@ import * as React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/shadcn/avatar";
 import { Button } from "~/components/shadcn/button";
 import { Separator } from "~/components/shadcn/separator";
-import { toast } from "~/components/shadcn/toast";
+import { createToastManager, toast } from "~/components/shadcn/toast";
+
 import { useRequireVerified } from "~/hooks/use-require-verified";
 import { authClient, signOut } from "~/lib/auth/client";
 import { getDiceBearAvatarUrl, getInitials } from "~/lib/utils";
@@ -43,6 +44,7 @@ function formatJoinedDate(value: string | Date | null | undefined) {
 }
 
 export default function Dashboard() {
+  const previewToastManager = createToastManager();
   const { requireVerified } = useRequireVerified();
 
   const { data: session, isPending, refetch } = authClient.useSession();
@@ -85,6 +87,20 @@ export default function Dashboard() {
       setSigningOut(false);
     }
   }
+
+  // Inside Dashboard:
+  React.useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
+    const id = previewToastManager.add({
+      type: "success",
+      title: "Avatar saved",
+      description: "Your animated Gaze 3D avatar is live.",
+      timeout: 0, // stays visible while inspecting if supported, or re-add on click
+    });
+    return () => {
+      previewToastManager.close(id);
+    };
+  }, [previewToastManager.add, previewToastManager.close]);
 
   function handlePickFile() {
     if (uploading || isPending) return;
@@ -402,6 +418,52 @@ export default function Dashboard() {
           )}
         </div>
       </div>
+
+      <Separator />
+
+      {/* Dev-only toast preview (remove before shipping) */}
+      {process.env.NODE_ENV === "development" && (
+        <div className="border-line bg-muted/40 flex flex-col gap-3 rounded-xl border p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold tracking-wide uppercase">
+              Toast Preview Controls
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {(["success", "info", "warning", "error", "loading"] as const).map((type) => (
+                <Button
+                  key={type}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    toast.add({
+                      type,
+                      title: `${type[0].toUpperCase()}${type.slice(1)} toast`,
+                      description: "Sample notification from Dashboard.",
+                    })
+                  }
+                >
+                  {type}
+                </Button>
+              ))}
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() =>
+                  previewToastManager.add({
+                    type: "success",
+                    title: "Avatar saved",
+                    description: "Your animated Gaze 3D avatar is live.",
+                  })
+                }
+              >
+                Re-show sample
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Separator />
 
