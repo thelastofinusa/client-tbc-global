@@ -1,3 +1,4 @@
+import { BeliefsComponent } from "./_components/beliefs";
 import { HomeHeroComponent } from "./_components/hero";
 import { ImpactHeroComponent } from "./_components/impact";
 
@@ -6,6 +7,7 @@ export default function Home() {
     <div className="flex-1 overflow-x-clip">
       <HomeHeroComponent />
       <ImpactHeroComponent />
+      <BeliefsComponent />
     </div>
   );
 }

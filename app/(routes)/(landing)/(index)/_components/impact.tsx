@@ -22,7 +22,7 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
   return (
     <section aria-label="Impact" className="flex-1 overflow-x-clip">
       <Container className="relative py-16 md:py-24">
-        <div className="border-line flex flex-col justify-between gap-6 border-b pb-8 md:flex-row md:items-end">
+        <div className="border-line flex flex-col justify-between gap-6 pb-8 md:flex-row md:items-end">
           <div>
             <Eyebrow lineClass="bg-primary" label="Faith, made visible" />
             <h2 className="mt-4 font-serif text-4xl font-extrabold tracking-[-0.06em] sm:text-5xl md:text-6xl md:leading-[1.02]">

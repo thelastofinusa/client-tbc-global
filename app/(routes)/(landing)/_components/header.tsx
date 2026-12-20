@@ -53,11 +53,11 @@ export const Header: React.FC = () => {
     <>
       <header
         className={cn(
-          "bg-background/90 sticky top-0 left-0 z-50 h-16 sm:h-18 w-full backdrop-blur-md transition-colors",
+          "bg-background/90 sticky top-0 left-0 z-50 h-16 sm:h-18 md:h-24 w-full backdrop-blur-md transition-colors",
           isOpen && "bg-background",
         )}
       >
-        <Container className="size-full">
+        <Container className="size-full" size="lg">
           <div className="flex size-full items-center justify-between gap-6">
             {/* Brand */}
             <div className="flex shrink-0 items-center lg:w-56">

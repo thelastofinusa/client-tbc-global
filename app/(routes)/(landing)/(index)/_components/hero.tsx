@@ -18,8 +18,8 @@ const easeOutExpo = [0.22, 1, 0.36, 1] as const;
 export const HomeHeroComponent: React.FC = () => {
   return (
     <section aria-label="Hero" className="relative flex-1 overflow-x-clip">
-      <Container>
-        <div className="flex flex-col gap-10 py-10 md:gap-12 md:py-16 lg:py-20">
+      <div className="flex flex-col gap-10 py-10 md:gap-12 md:py-16 lg:py-20">
+        <Container>
           {/* Top band: headline + supporting copy/CTAs */}
           <div className="grid items-end gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14">
             <motion.div
@@ -42,7 +42,8 @@ export const HomeHeroComponent: React.FC = () => {
             >
               <p className="text-muted-foreground max-w-md text-sm leading-[1.7] sm:text-base">
                 A family, a community, and a people committed to knowing Christ and making Him
-                known.
+                known. Whether you’re new to faith or looking for roots, there’s a seat at the table
+                for you.
               </p>
 
               <div className="flex flex-wrap items-center gap-3">
@@ -66,7 +67,8 @@ export const HomeHeroComponent: React.FC = () => {
               </div>
             </motion.div>
           </div>
-
+        </Container>
+        <Container size="lg">
           {/* Bottom band: wide editorial photo frame */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -104,8 +106,8 @@ export const HomeHeroComponent: React.FC = () => {
               </div>
             </Card>
           </motion.div>
-        </div>
-      </Container>
+        </Container>
+      </div>
 
       {/* Motto strip */}
       <div className="bg-navy text-white">
