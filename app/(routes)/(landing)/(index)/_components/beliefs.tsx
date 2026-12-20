@@ -8,12 +8,12 @@ import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 import { siteConfig } from "~/config/site.config";
 
-export const BeliefsComponent = () => {
+export const BeliefsHeroComponent = () => {
   return (
     <section aria-label="Beliefs" className="bg-secondary relative flex-1 overflow-x-clip">
       <div className="py-16 md:py-24">
         {/* Editorial header with hairline rule */}
-        <Container className="pb-8">
+        <Container>
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <Eyebrow lineClass="bg-primary" label="Who we are" />

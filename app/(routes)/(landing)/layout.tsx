@@ -2,6 +2,7 @@ import type React from "react";
 import { Suspense } from "react";
 import { AuthStateProvider } from "~/components/providers/auth-state";
 import { getUser } from "~/lib/auth/server";
+import { Footer } from "./_components/footer";
 import { Header } from "./_components/header";
 
 async function AuthBoundary({ children }: { children: React.ReactNode }) {
@@ -22,6 +23,7 @@ export default function LandingLayout(props: Readonly<LayoutProps<"/">>) {
       <AuthBoundary>
         <Header />
         <main className="flex-1">{props.children}</main>
+        <Footer />
       </AuthBoundary>
     </Suspense>
   );

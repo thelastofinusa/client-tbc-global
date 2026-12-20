@@ -1,13 +1,17 @@
-import { BeliefsComponent } from "./_components/beliefs";
+import { BeliefsHeroComponent } from "./_components/beliefs";
 import { HomeHeroComponent } from "./_components/hero";
 import { ImpactHeroComponent } from "./_components/impact";
+import { InvolvedHeroComponent } from "./_components/involve";
+import { ServicesHeroComponent } from "./_components/services";
 
 export default function Home() {
   return (
     <div className="flex-1 overflow-x-clip">
       <HomeHeroComponent />
       <ImpactHeroComponent />
-      <BeliefsComponent />
+      <BeliefsHeroComponent />
+      <ServicesHeroComponent />
+      <InvolvedHeroComponent />
     </div>
   );
 }
@@ -28,7 +32,7 @@ export default function HomePage() {
       <BeliefsComponent />
       <ServicesComponent />
       <ProjectsComponent />
-      <InvolvedComponent />
+      <InvolvedHeroComponent />
     </div>
   );
 }

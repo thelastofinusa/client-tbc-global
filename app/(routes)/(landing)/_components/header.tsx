@@ -1,12 +1,12 @@
 "use client";
 
 import { cn } from "cn";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, LogOutIcon } from "lucide-react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
+import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type React from "react";
-import { Suspense } from "react";
+import React, { Suspense } from "react";
 import { IoClose, IoMenuSharp } from "react-icons/io5";
 import { IconSwap, IconSwapItem } from "~/components/chanhdai/icon-swap";
 import { useToggle } from "~/components/providers/toggle";
@@ -15,6 +15,7 @@ import { Container } from "~/components/shared/container";
 import { LogoComponent } from "~/components/shared/logo";
 import { Show } from "~/components/shared/show";
 import { navItems } from "~/constants/navigation";
+import { signOut } from "~/lib/auth/client";
 import { isActivePath } from "~/lib/utils";
 
 const easeOutExpo = [0.22, 1, 0.36, 1] as const;
@@ -47,7 +48,17 @@ const links = navItems.filter((item) => (item.kind ?? "nav") === "nav");
 
 export const Header: React.FC = () => {
   const pathname = usePathname();
+  const [signingOut, setSigningOut] = React.useState<boolean>(false);
   const { toggle, isOpen, close } = useToggle("menu");
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await signOut(window.location.href as Route);
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   return (
     <>
@@ -162,7 +173,7 @@ export const Header: React.FC = () => {
             initial="closed"
             animate="open"
             exit="closed"
-            className="bg-background fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto lg:hidden"
+            className="bg-background fixed inset-x-0 top-16 sm:top-18 md:top-24 bottom-0 z-40 overflow-y-auto lg:hidden"
           >
             <Container className="flex min-h-full flex-col">
               <nav aria-label="Mobile" className="border-border/60 flex flex-col divide-y">
@@ -178,7 +189,7 @@ export const Header: React.FC = () => {
                       >
                         <span
                           className={cn(
-                            "font-serif text-[22px] font-medium tracking-[-0.03em] transition-colors",
+                            "font-serif text-[22px] sm:text-2xl md:text-3xl font-medium tracking-[-0.03em] transition-colors",
                             isActive
                               ? "text-primary font-semibold"
                               : "text-foreground group-hover:text-primary",
@@ -221,16 +232,30 @@ export const Header: React.FC = () => {
                   </Show>
 
                   <Show when="signed-in">
-                    <Button
-                      variant="dark"
-                      size="lg"
-                      nativeButton={false}
-                      render={<Link href="/dashboard" />}
-                      onClick={close}
-                      className="w-full"
-                    >
-                      Go to dashboard
-                    </Button>
+                    <div className="flex items-cent gap-3">
+                      <Button
+                        variant="dark"
+                        size="lg"
+                        nativeButton={false}
+                        render={<Link href="/dashboard" />}
+                        onClick={close}
+                        className="flex-1"
+                      >
+                        Go to dashboard
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="lg"
+                        isLoading={signingOut}
+                        loadingTxt="Signing out.."
+                        onClick={handleSignOut}
+                        className="w-max"
+                      >
+                        <LogOutIcon className="size-4" />
+                        Sign out
+                      </Button>
+                    </div>
                   </Show>
                 </Suspense>
               </motion.div>
