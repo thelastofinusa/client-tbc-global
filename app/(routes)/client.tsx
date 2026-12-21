@@ -5,11 +5,11 @@ import dynamic from "next/dynamic";
 import NextJsToploader from "nextjs-toploader";
 import React, { Suspense } from "react";
 import { ToggleProvider } from "~/components/providers/toggle";
+import { PwaPullToRefresh } from "~/components/pwa/pwa-pull-to-refresh";
+import { PwaRegister } from "~/components/pwa/pwa-register";
+import { PwaUpdateBanner } from "~/components/pwa/pwa-update-banner";
 import { Toaster } from "~/components/shadcn/toast";
 import { TooltipProvider } from "~/components/shadcn/tooltip";
-import { PwaPullToRefresh } from "~/components/shared/pwa-pull-to-refresh";
-import { PwaRegister } from "~/components/shared/pwa-register";
-import { PwaUpdateBanner } from "~/components/shared/pwa-update-banner";
 import { VerifyEmailDialog } from "~/components/shared/verify-email";
 
 const LenisSmoothScroll = dynamic(
