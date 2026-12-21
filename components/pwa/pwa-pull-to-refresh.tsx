@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderIcon, RefreshCwIcon } from "lucide-react";
+import { LoaderIcon } from "lucide-react";
 import * as React from "react";
 
 const PULL_THRESHOLD = 76;
@@ -141,42 +141,22 @@ export function PwaPullToRefresh() {
   const scale = isRefreshing ? 1 : 0.65 + progress * 0.35;
   const opacity = isRefreshing ? 1 : Math.min(1, progress * 1.25);
 
-  const handleManualReload = () => {
-    setIsRefreshing(true);
-    isRefreshingRef.current = true;
-    window.location.reload();
-  };
-
   return (
-    <>
-      {/* Safari-style top spinner */}
-      <div
-        aria-hidden={!showSpinner}
-        style={{
-          transform: `translate3d(-50%, calc(${translateY}px + env(safe-area-inset-top, 0px)), 0) scale(${scale})`,
-          opacity: showSpinner ? opacity : 0,
-          transition: isDragging
-            ? "none"
-            : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out",
-        }}
-        className="bg-background/90 text-foreground pointer-events-none fixed top-0 left-1/2 z-50 flex size-9 items-center justify-center rounded-full ring-1 ring-black/10 backdrop-blur-md dark:ring-white/15"
-      >
-        <LoaderIcon
-          style={isRefreshing ? undefined : { transform: `rotate(${progress * 270}deg)` }}
-          className={`text-muted-foreground size-5 ${isRefreshing ? "animate-spin" : ""}`}
-        />
-      </div>
-
-      {/* Standalone reload button (offset left of InstallAppFab) */}
-      <button
-        type="button"
-        onClick={handleManualReload}
-        aria-label="Reload app"
-        title="Reload app"
-        className="bg-foreground/90 hover:bg-foreground fixed right-32 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex size-9 items-center justify-center rounded-full border border-white/15 text-white shadow-lg backdrop-blur-xs transition-colors"
-      >
-        <RefreshCwIcon className={`size-4 ${isRefreshing ? "animate-spin" : ""}`} />
-      </button>
-    </>
+    <div
+      aria-hidden={!showSpinner}
+      style={{
+        transform: `translate3d(-50%, calc(${translateY}px + env(safe-area-inset-top, 0px)), 0) scale(${scale})`,
+        opacity: showSpinner ? opacity : 0,
+        transition: isDragging
+          ? "none"
+          : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out",
+      }}
+      className="bg-background/90 text-foreground pointer-events-none fixed top-0 left-1/2 z-50 flex size-9 items-center justify-center rounded-full ring-1 ring-black/10 backdrop-blur-md dark:ring-white/15"
+    >
+      <LoaderIcon
+        style={isRefreshing ? undefined : { transform: `rotate(${progress * 270}deg)` }}
+        className={`text-muted-foreground size-5 ${isRefreshing ? "animate-spin" : ""}`}
+      />
+    </div>
   );
 }
