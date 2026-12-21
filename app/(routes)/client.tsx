@@ -27,10 +27,10 @@ export default function RoutesLayoutClient(props: { children: React.ReactNode })
         {props.children}
         <Toaster />
         <NextJsToploader color="var(--primary)" showSpinner={false} />
-        <PwaRegister />
-        <PwaUpdateBanner />
-        <PwaPullToRefresh />
         <Suspense fallback={null}>
+          <PwaRegister />
+          <PwaUpdateBanner />
+          <PwaPullToRefresh />
           <VerifyEmailDialog />
         </Suspense>
         {process.env.NODE_ENV === "production" && (
