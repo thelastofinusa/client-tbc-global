@@ -20,7 +20,7 @@ const motto = [
 const MottoStrip: React.FC<{ variant: "mobile" | "desktop" }> = ({ variant }) => {
   if (variant === "mobile") {
     return (
-      <ol className="border-line bg-muted/40 mt-5 grid grid-cols-3 divide-x divide-line overflow-hidden rounded-sm border text-left">
+      <ol className="border-line bg-muted mt-5 grid grid-cols-3 divide-x divide-line overflow-hidden rounded-sm border text-left">
         {motto.map((item) => (
           <li key={item.num} className="flex flex-col justify-between px-2.5 py-2.5">
             <span className="text-accent text-[8px] font-bold tracking-[0.2em] uppercase">

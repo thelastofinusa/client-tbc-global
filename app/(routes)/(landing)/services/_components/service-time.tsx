@@ -77,7 +77,7 @@ export const ServiceTime = async () => {
             </p>
           </div>
         ) : (
-          <div className="divide-x mt-10 grid gap-px overflow-hidden rounded-sm border lg:grid-cols-3">
+          <div className="divide-y lg:divide-y-0 lg:divide-x mt-10 grid gap-px overflow-hidden rounded-sm border lg:grid-cols-3">
             {services.map((item, index) => {
               const isPrimary = index === 0;
 

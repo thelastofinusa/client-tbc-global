@@ -24,7 +24,7 @@ export const ServicesHeroComponent = async () => {
     <section aria-label="Services" className="flex-1 overflow-x-clip">
       <Container className="py-16 md:py-24">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[0.9fr_1.35fr] md:items-start md:gap-x-14">
-          <div className="flex flex-col items-start md:sticky md:top-24">
+          <div className="flex flex-col items-start md:sticky md:top-32">
             <Eyebrow lineClass="bg-primary" label="Gather with us" />
 
             <h2 className="mt-5 font-serif text-4xl font-extrabold tracking-[-0.06em] sm:text-5xl md:text-6xl md:leading-[1.02]">
@@ -111,7 +111,7 @@ export const ServicesHeroComponent = async () => {
                       className={
                         highlight
                           ? "border-white/25 bg-black/15 rounded-xs border px-3 py-1.5 text-xs font-semibold tracking-[0.06em] text-white whitespace-nowrap"
-                          : "border-line bg-muted/60 text-foreground rounded-xs border px-3 py-1.5 text-xs font-semibold tracking-[0.06em] whitespace-nowrap"
+                          : "border-line bg-muted text-foreground rounded-xs border px-3 py-1.5 text-xs font-semibold tracking-[0.06em] whitespace-nowrap"
                       }
                     >
                       {time}

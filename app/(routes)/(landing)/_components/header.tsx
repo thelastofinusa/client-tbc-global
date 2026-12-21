@@ -204,12 +204,11 @@ export const Header: React.FC = () => {
                 })}
               </nav>
 
-              <motion.div variants={itemVariants} className="mt-auto py-8">
+              <motion.div variants={itemVariants} className="mt-auto space-y-3 py-8">
                 <Suspense>
                   <Show when="signed-out">
-                    <div className="flex items-cent gap-3">
+                    <div className="flex items-center gap-3">
                       <Button
-                        variant="red"
                         size="lg"
                         nativeButton={false}
                         render={<Link href="/sign-up" />}
@@ -232,9 +231,8 @@ export const Header: React.FC = () => {
                   </Show>
 
                   <Show when="signed-in">
-                    <div className="flex items-cent gap-3">
+                    <div className="flex items-center gap-3">
                       <Button
-                        variant="dark"
                         size="lg"
                         nativeButton={false}
                         render={<Link href="/dashboard" />}
@@ -258,6 +256,17 @@ export const Header: React.FC = () => {
                     </div>
                   </Show>
                 </Suspense>
+
+                <Button
+                  render={<Link href="/install" onClick={close} />}
+                  nativeButton={false}
+                  variant="dark"
+                  className="w-full justify-between"
+                  size="lg"
+                >
+                  <span>Install App</span>
+                  <ChevronRightIcon className="size-4" />
+                </Button>
               </motion.div>
             </Container>
           </motion.div>

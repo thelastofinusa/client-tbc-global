@@ -139,8 +139,8 @@ function ProjectLedgerCard({ project }: { project: ProjectItem }) {
       </CardContent>
 
       {/* Bottom Ledger Metric + Action pinned to bottom */}
-      <CardFooter className="mt-auto flex w-full flex-col items-stretch gap-4 px-6">
-        <div className="bg-muted/60 border-line flex items-center justify-between gap-3 rounded-xl border p-3.5">
+      <CardFooter className="mt-auto flex w-full flex-col items-stretch gap-4 px-6 rounded-b-[20px]">
+        <div className="bg-muted border-line flex items-center justify-between gap-3 rounded-xl border p-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <RadialProgress percentage={project.progress.percentage} />
             <div className="min-w-0">

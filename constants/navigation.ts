@@ -6,7 +6,7 @@ export type NavItemType = {
   label: string;
   mobileLabel?: string;
   path: Route;
-  kind: "nav" | "auth" | "login" | "join";
+  kind: "nav" | "footer" | "auth" | "login" | "join";
   description?: string;
   alternates?: {
     canonical?: string;
@@ -86,6 +86,14 @@ export const navItems: NavItemType[] = [
     kind: "auth",
     description: `Verify your ${getInitials(siteConfig.title)} account email with a one-time code.`,
     alternates: { canonical: "/verify-email" },
+  },
+  {
+    label: "Install App",
+    mobileLabel: "Get App",
+    path: "/install",
+    kind: "footer",
+    description: "Install the PWA on iPhone, Android, or desktop for offline access.",
+    alternates: { canonical: "/install" },
   },
 ];
 

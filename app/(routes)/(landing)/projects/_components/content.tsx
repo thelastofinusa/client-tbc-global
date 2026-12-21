@@ -97,7 +97,7 @@ export const MainContent: React.FC<{ project: ProjectItem }> = ({ project }) => 
           </div>
 
           {/* Right Aside: Progress & Support */}
-          <aside className="space-y-6 lg:sticky lg:top-24">
+          <aside className="space-y-6 lg:sticky lg:top-32">
             {/* Progress Card */}
             <div className="bg-card border-line rounded-2xl border p-6 shadow-xs">
               <div className="flex items-center justify-between">

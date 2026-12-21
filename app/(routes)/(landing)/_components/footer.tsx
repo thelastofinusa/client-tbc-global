@@ -1,8 +1,10 @@
 "use client";
 
+import { cn } from "cn";
 import { ArrowUpRightIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import React, { Suspense } from "react";
 import { Button } from "~/components/shadcn/button";
 import { Container } from "~/components/shared/container";
@@ -12,6 +14,7 @@ import { MapEmbed } from "~/components/shared/map";
 import { Show } from "~/components/shared/show";
 import { siteConfig } from "~/config/site.config";
 import { type NavItemType, navItems } from "~/constants/navigation";
+import { isActivePath } from "~/lib/utils";
 
 type FooterLinkItem = Omit<NavItemType, "path" | "label"> & {
   label: string;
@@ -35,7 +38,7 @@ const footerSections: FooterSection[] = [
   {
     title: "Explore",
     items: navItems
-      .filter((item) => (item.kind ?? "nav") === "nav")
+      .filter((item) => (item.kind ?? "nav") === "nav" || item.kind === "footer")
       .map(({ path, label, mobileLabel, kind }) => ({
         href: path,
         label,
@@ -59,6 +62,7 @@ const footerSections: FooterSection[] = [
 ];
 
 export const Footer = () => {
+  const pathname = usePathname();
   const [year, setYear] = React.useState<number>(2026);
   //   const { days: gatheringDays } = useSchedule();
 
@@ -128,26 +132,31 @@ export const Footer = () => {
               <Eyebrow label={section.title} className="text-accent" />
 
               <ul className="flex flex-col gap-2.5">
-                {section.items.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="inline-flex items-center gap-2 text-[13px] text-white/75 transition-colors hover:text-white sm:text-sm"
-                    >
-                      {item.mobileLabel ? (
-                        <>
-                          <span className="sm:hidden">{item.mobileLabel}</span>
-                          <span className="hidden sm:inline">{item.label}</span>
-                        </>
-                      ) : (
-                        <span>{item.label}</span>
-                      )}
-                      {section.showArrow && (
-                        <ArrowUpRightIcon size={13} className="text-white/50" />
-                      )}
-                    </Link>
-                  </li>
-                ))}
+                {section.items.map((item) => {
+                  const isActive = isActivePath(item.href, pathname);
+
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className={cn(
+                          "inline-flex items-center gap-2 text-[13px] text-white/75 transition-colors hover:text-white sm:text-sm",
+                          isActive && "text-accent",
+                        )}
+                      >
+                        {item.mobileLabel ? (
+                          <>
+                            <span className="sm:hidden">{item.mobileLabel}</span>
+                            <span className="hidden sm:inline">{item.label}</span>
+                          </>
+                        ) : (
+                          <span>{item.label}</span>
+                        )}
+                        {section.showArrow && <ArrowUpRightIcon className="size-4" />}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}

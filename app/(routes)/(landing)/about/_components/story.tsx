@@ -1,4 +1,3 @@
-import React from "react";
 import { GoFlame } from "react-icons/go";
 import { Card } from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
@@ -9,7 +8,7 @@ export const AboutStoryComponent = () => {
     <section aria-label="Our story" className="w-full">
       <Container className="py-14 md:py-24">
         <div className="border-line grid grid-cols-1 gap-8 border-b pb-10 md:grid-cols-12 md:items-start md:pb-14">
-          <div className="md:col-span-5 md:sticky md:top-24">
+          <div className="md:col-span-5 md:sticky md:top-32">
             <Eyebrow label="A church with its doors open" lineClass="bg-primary" />
             <h2 className="mt-5 font-serif text-4xl leading-[0.98] font-extrabold tracking-[-0.06em] sm:text-5xl md:text-6xl">
               There Is A Place

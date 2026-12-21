@@ -423,7 +423,7 @@ export default function Dashboard() {
 
       {/* Dev-only toast preview (remove before shipping) */}
       {process.env.NODE_ENV === "development" && (
-        <div className="border-line bg-muted/40 flex flex-col gap-3 rounded-xl border p-4">
+        <div className="border-line bg-muted flex flex-col gap-3 rounded-xl border p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold tracking-wide uppercase">
               Toast Preview Controls
