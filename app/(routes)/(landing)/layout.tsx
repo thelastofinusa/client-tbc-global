@@ -6,9 +6,12 @@ import { Header } from "./_components/header";
 
 async function HeaderWithAuth() {
   const user = await getUser();
+  console.log("user role:", user?.role);
+  const canAccess = user?.role === "admin" || user?.role === "super_admin";
+
   return (
     <AuthStateProvider signedIn={Boolean(user)}>
-      <Header />
+      <Header canAccessStudio={Boolean(canAccess)} />
     </AuthStateProvider>
   );
 }

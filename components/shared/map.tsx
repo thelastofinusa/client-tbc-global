@@ -4,7 +4,7 @@ import { Loader } from "lucide-react";
 import * as React from "react";
 import { RiMapPinRangeLine } from "react-icons/ri";
 import { siteConfig } from "~/config/site.config";
-import { Button } from "../shadcn/button";
+import { Button, buttonVariants } from "../shadcn/button";
 
 type MapEmbedProps = {
   className?: string;
@@ -91,10 +91,10 @@ export function MapEmbed({ className, variant = "dark", compact = false }: MapEm
 
       {/* Crisp solid pin chip + label */}
       <div className="bg-navy z-10 h-10 w-max">
-        <Button variant="glass">
+        <div className={buttonVariants({ variant: "glass" })}>
           <RiMapPinRangeLine size={13} aria-hidden="true" />
           <span>{compact ? "Load Map" : "Show map"}</span>
-        </Button>
+        </div>
       </div>
     </button>
   );

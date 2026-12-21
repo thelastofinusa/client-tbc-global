@@ -2,7 +2,7 @@
 
 import React from "react";
 
-export type ToggleId = "menu" | "installation" | "verify-email";
+export type ToggleId = "menu" | "installation" | "verify-email" | "sign-out";
 
 type ToggleContextValue = {
   activeToggle: ToggleId | null;
@@ -56,9 +56,7 @@ export function ToggleProvider({ children }: React.PropsWithChildren) {
     [activeToggle, open, close, toggle],
   );
 
-  return (
-    <ToggleContext.Provider value={value}>{children}</ToggleContext.Provider>
-  );
+  return <ToggleContext.Provider value={value}>{children}</ToggleContext.Provider>;
 }
 
 export function useToggle(id: ToggleId) {

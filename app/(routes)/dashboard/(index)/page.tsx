@@ -13,8 +13,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
+import { useToggle } from "~/components/providers/toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/shadcn/avatar";
 import { Button } from "~/components/shadcn/button";
+import { Popover, PopoverContent, PopoverTrigger } from "~/components/shadcn/popover";
 import { Separator } from "~/components/shadcn/separator";
 import { createToastManager, toast } from "~/components/shadcn/toast";
 
@@ -50,6 +52,7 @@ export default function Dashboard() {
   const { data: session, isPending, refetch } = authClient.useSession();
   const [signingOut, setSigningOut] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
+  const { isOpen: signOutOpen, toggle: setSignOutOpen } = useToggle("sign-out");
   const [committedImage, setCommittedImage] = React.useState<string | null>(null);
   // Draft preview URL from DiceBear (not saved until user clicks Save)
   const [draftAvatarUrl, setDraftAvatarUrl] = React.useState<string | null>(null);
@@ -402,19 +405,53 @@ export default function Dashboard() {
               </Button>
             </>
           ) : (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={signingOut || uploading}
-              isLoading={signingOut}
-              loadingTxt="Signing out.."
-              onClick={handleSignOut}
-              className="shrink-0"
-            >
-              <LogOutIcon className="size-4" />
-              Sign out
-            </Button>
+            <Popover open={signOutOpen} onOpenChange={setSignOutOpen}>
+              <PopoverTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={signingOut || uploading}
+                    className="shrink-0"
+                  />
+                }
+              >
+                <LogOutIcon />
+                <span>Sign out</span>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-64 space-y-3 p-4">
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold">Sign out?</p>
+                  <p className="text-muted-foreground text-xs">
+                    You will need to sign back in to access your dashboard.
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={signingOut}
+                    onClick={setSignOutOpen}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="red"
+                    size="sm"
+                    isLoading={signingOut}
+                    loadingTxt="Signing out.."
+                    className="flex-1"
+                    onClick={handleSignOut}
+                  >
+                    Sign me Out
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
           )}
         </div>
       </div>

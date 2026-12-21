@@ -47,8 +47,13 @@ const itemVariants: Variants = {
 
 const links = navItems.filter((item) => (item.kind ?? "nav") === "nav");
 
-export const Header: React.FC = () => {
+type HeaderProps = {
+  canAccessStudio?: boolean;
+};
+
+export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
   const pathname = usePathname();
+  const { isOpen: signOutOpen, toggle: setSignOutOpen } = useToggle("sign-out");
   const [signingOut, setSigningOut] = React.useState<boolean>(false);
   const { toggle, isOpen, close } = useToggle("menu");
 
@@ -65,7 +70,7 @@ export const Header: React.FC = () => {
     <>
       <header
         className={cn(
-          "bg-background/90 sticky top-0 left-0 z-50 h-18 md:h-24 w-full backdrop-blur-md transition-colors",
+          "bg-background/90 sticky top-0 left-0 z-50 h-18 w-full backdrop-blur-md transition-colors md:h-24",
           isOpen && "bg-background",
         )}
       >
@@ -90,7 +95,7 @@ export const Header: React.FC = () => {
                     href={item.path}
                     onClick={close}
                     className={cn(
-                      "relative flex h-max items-center py-2 px-3 text-[13px] font-medium transition-colors",
+                      "relative flex h-max items-center px-3 py-2 text-[13px] font-medium transition-colors",
                       isActive
                         ? "text-primary font-semibold"
                         : "text-muted-foreground hover:text-foreground",
@@ -143,23 +148,51 @@ export const Header: React.FC = () => {
                   >
                     Dashboard
                   </Button>
-                  <Popover>
+                  <Popover open={signOutOpen} onOpenChange={setSignOutOpen}>
                     <PopoverTrigger
                       render={
                         <Button
                           type="button"
                           variant="outline"
                           size="icon-sm"
-                          isLoading={signingOut}
-                          onClick={handleSignOut}
-                          className="hidden md:inline-flex size-9"
+                          className="hidden size-9 md:inline-flex"
                         />
                       }
                     >
                       <LogOutIcon className="size-4" />
                       <span className="sr-only">Sign out</span>
                     </PopoverTrigger>
-                    <PopoverContent></PopoverContent>
+                    <PopoverContent align="end" className="w-64 space-y-3 p-4">
+                      <div className="space-y-1">
+                        <p className="text-sm font-semibold">Sign out?</p>
+                        <p className="text-muted-foreground text-xs">
+                          You will need to sign back in to access your dashboard.
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={signingOut}
+                          onClick={setSignOutOpen}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="red"
+                          size="sm"
+                          isLoading={signingOut}
+                          loadingTxt="Signing out.."
+                          className="flex-1"
+                          onClick={handleSignOut}
+                        >
+                          Sign me Out
+                        </Button>
+                      </div>
+                    </PopoverContent>
                   </Popover>
                 </Show>
               </Suspense>
@@ -167,7 +200,7 @@ export const Header: React.FC = () => {
               <Button
                 variant={isOpen ? "outline" : "dark"}
                 size="icon"
-                className="size-9 lg:hidden rounded-md"
+                className="size-9 rounded-md lg:hidden"
                 onClick={toggle}
                 aria-label={isOpen ? "Close menu" : "Open menu"}
                 aria-expanded={isOpen}
@@ -192,11 +225,11 @@ export const Header: React.FC = () => {
             initial="closed"
             animate="open"
             exit="closed"
-            className="bg-background fixed inset-x-0 top-16 sm:top-18 md:top-24 bottom-0 z-40 overflow-y-auto lg:hidden"
+            className="bg-background fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto sm:top-18 md:top-24 lg:hidden"
           >
             <Container className="flex min-h-full flex-col">
               <nav aria-label="Mobile" className="border-border/60 flex flex-col divide-y">
-                {links.map((item, i) => {
+                {links.map((item) => {
                   const isActive = isActivePath(item.path, pathname);
 
                   return (
@@ -206,16 +239,22 @@ export const Header: React.FC = () => {
                         onClick={close}
                         className="group flex items-center gap-4 py-4 transition-colors"
                       >
-                        <span
-                          className={cn(
-                            "font-serif text-[22px] sm:text-2xl md:text-3xl font-medium tracking-[-0.03em] transition-colors",
-                            isActive
-                              ? "text-primary font-semibold"
-                              : "text-foreground group-hover:text-primary",
-                          )}
-                        >
-                          {item.mobileLabel ?? item.label}
-                        </span>
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-muted-foreground text-[10px] font-medium tracking-[0.16em] uppercase sm:text-xs">
+                            {item.label}
+                          </span>
+                          <p
+                            className={cn(
+                              "font-serif text-2xl font-medium tracking-[-0.03em] transition-colors md:text-3xl",
+                              isActive
+                                ? "text-primary font-semibold"
+                                : "text-foreground group-hover:text-primary",
+                            )}
+                          >
+                            {item.mobileLabel}
+                          </p>
+                        </div>
+
                         <ChevronRightIcon className="text-muted-foreground group-hover:text-primary ml-auto size-4 transition-transform group-hover:translate-x-0.5" />
                       </Link>
                     </motion.div>
@@ -250,16 +289,31 @@ export const Header: React.FC = () => {
                   </Show>
 
                   <Show when="signed-in">
-                    <div className="flex items-center gap-3">
-                      <Button
-                        size="lg"
-                        nativeButton={false}
-                        render={<Link href="/dashboard" />}
-                        onClick={close}
-                        className="flex-1"
-                      >
-                        Go to dashboard
-                      </Button>
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-3">
+                        <Button
+                          size="lg"
+                          nativeButton={false}
+                          render={<Link href="/dashboard" />}
+                          onClick={close}
+                          className="flex-1"
+                        >
+                          Dashboard
+                        </Button>
+                        {canAccessStudio && (
+                          <Button
+                            variant="outline"
+                            size="lg"
+                            nativeButton={false}
+                            render={<Link href="/studio" />}
+                            onClick={close}
+                            className="flex-1"
+                          >
+                            Studio
+                          </Button>
+                        )}
+                      </div>
+
                       <Button
                         type="button"
                         variant="outline"
@@ -267,7 +321,7 @@ export const Header: React.FC = () => {
                         isLoading={signingOut}
                         loadingTxt="Signing out.."
                         onClick={handleSignOut}
-                        className="w-max"
+                        className="w-full"
                       >
                         <LogOutIcon className="size-4" />
                         Sign out
