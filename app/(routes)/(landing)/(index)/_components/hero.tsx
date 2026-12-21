@@ -60,7 +60,7 @@ export const HomeHeroComponent: React.FC = () => {
   return (
     <section aria-label="Hero" className="relative flex-1 overflow-x-clip">
       {/* Mobile (<sm): editorial broadsheet + metadata rail */}
-      <div className="py-16 md:py-24 sm:hidden">
+      <div className="pt-10 sm:py-16 md:py-24 sm:hidden">
         <Container>
           <div className="text-center">
             <Eyebrow label="More than just a church" line={false} className="inline-flex" />
