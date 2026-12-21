@@ -47,8 +47,13 @@ self.addEventListener("fetch", (event) => {
   if (
     url.pathname.startsWith("/_next/static/") ||
     [
-      "/logo.png",
+      "/icons/favicon-32x32.png",
+      "/icons/icon-192x192.png",
+      "/icons/icon-512x512.png",
+      "/icons/apple-touch-icon.png",
+      "/icons/favicon-32x32.png",
       "/hero.avif",
+      "/about.avif",
       "/belief.avif",
       "/opengraph.webp",
       "/manifest.webmanifest",

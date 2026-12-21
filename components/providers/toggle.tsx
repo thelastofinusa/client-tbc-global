@@ -56,9 +56,7 @@ export function ToggleProvider({ children }: React.PropsWithChildren) {
     [activeToggle, open, close, toggle],
   );
 
-  return (
-    <ToggleContext.Provider value={value}>{children}</ToggleContext.Provider>
-  );
+  return <ToggleContext.Provider value={value}>{children}</ToggleContext.Provider>;
 }
 
 export function useToggle(id: ToggleId) {

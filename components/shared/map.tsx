@@ -1,8 +1,10 @@
 "use client";
 
-import { Loader, MapPinIcon } from "lucide-react";
+import { Loader } from "lucide-react";
 import * as React from "react";
+import { RiMapPinRangeLine } from "react-icons/ri";
 import { siteConfig } from "~/config/site.config";
+import { Button, buttonVariants } from "../shadcn/button";
 
 type MapEmbedProps = {
   className?: string;
@@ -88,24 +90,11 @@ export function MapEmbed({ className, variant = "dark", compact = false }: MapEm
       />
 
       {/* Crisp solid pin chip + label */}
-      <div
-        className={`relative flex items-center gap-2.5 rounded-sm border px-4 py-2.5 transition-transform duration-200 group-hover:scale-[1.03] ${
-          isDark
-            ? "border-white/20 bg-navy shadow-[3px_3px_0_rgba(255,255,255,0.12)]"
-            : "border-border bg-background shadow-[3px_3px_0_var(--border)]"
-        }`}
-      >
-        <span
-          className={`flex size-6 shrink-0 items-center justify-center rounded-sm ${
-            isDark ? "bg-accent text-navy" : "bg-primary text-primary-foreground"
-          }`}
-        >
-          <MapPinIcon size={13} aria-hidden="true" />
-        </span>
-
-        <span className="font-mono text-[11px] font-bold tracking-[0.14em] uppercase">
-          {compact ? "Load map" : "Show map"}
-        </span>
+      <div className="bg-navy z-10 h-10 w-max">
+        <div className={buttonVariants({ variant: "glass" })}>
+          <RiMapPinRangeLine size={13} aria-hidden="true" />
+          <span>{compact ? "Load Map" : "Show map"}</span>
+        </div>
       </div>
     </button>
   );

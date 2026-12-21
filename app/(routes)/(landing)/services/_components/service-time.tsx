@@ -1,4 +1,6 @@
+import { cn } from "cn";
 import { FiClock } from "react-icons/fi";
+import { Card } from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 
@@ -9,6 +11,7 @@ type ServiceItem = {
   time: string;
   kind: "weekly" | "special";
   description?: string;
+  featured?: boolean;
 };
 
 const services: ServiceItem[] = [
@@ -20,6 +23,7 @@ const services: ServiceItem[] = [
     kind: "weekly",
     description:
       "A vibrant corporate gathering for worship, the Word, prayer, and fellowship for the whole family.",
+    featured: true,
   },
   {
     id: "wednesday-word",
@@ -55,11 +59,11 @@ export const ServiceTime = async () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {services.map((s, idx) => (
+            {services.map((s) => (
               <span
                 key={s.id}
                 className={
-                  idx === 0
+                  s.featured
                     ? "border-navy bg-navy text-accent rounded-sm border px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.18em] uppercase"
                     : "border-line bg-card text-muted-foreground rounded-sm border px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.18em] uppercase"
                 }
@@ -77,89 +81,97 @@ export const ServiceTime = async () => {
             </p>
           </div>
         ) : (
-          <div className="divide-y lg:divide-y-0 lg:divide-x mt-10 grid gap-px overflow-hidden rounded-sm border lg:grid-cols-3">
+          <div
+            className={cn(
+              "mt-10 grid grid-cols-1 gap-5",
+              services.length > 1 && "md:grid-cols-2 lg:grid-cols-3",
+            )}
+          >
             {services.map((item, index) => {
-              const isPrimary = index === 0;
+              const isFeatured = Boolean(item.featured);
 
               return (
-                <article
+                <Card
+                  variant="shadow"
                   key={item.id}
-                  className={
-                    isPrimary
-                      ? "bg-navy flex flex-col justify-between p-6 text-white sm:p-8"
-                      : "bg-card hover:bg-muted flex flex-col justify-between p-6 transition-colors sm:p-8"
-                  }
+                  className={cn("h-full p-6 sm:p-8", {
+                    "bg-navy border-navy text-white border-r-secondary border-b-secondary":
+                      isFeatured,
+                    "bg-card hover:bg-muted transition-colors": !isFeatured,
+                  })}
                 >
-                  <div>
-                    {/* Index + Day + Kind strip */}
-                    <div
-                      className={
-                        isPrimary
-                          ? "flex items-center justify-between gap-3 border-b border-white/15 pb-4"
-                          : "border-line flex items-center justify-between gap-3 border-b pb-4"
-                      }
-                    >
-                      <div className="flex items-center gap-2.5">
+                  <article className="flex h-full flex-col justify-between">
+                    <div>
+                      {/* Index + Day + Kind strip */}
+                      <div
+                        className={
+                          isFeatured
+                            ? "flex items-center justify-between gap-3 border-b border-white/15 pb-4"
+                            : "border-line flex items-center justify-between gap-3 border-b pb-4"
+                        }
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={
+                              isFeatured
+                                ? "text-accent font-mono text-xs font-bold tracking-[0.18em]"
+                                : "text-primary font-mono text-xs font-bold tracking-[0.18em]"
+                            }
+                          >
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <span
+                            className={
+                              isFeatured
+                                ? "text-[11px] font-bold tracking-[0.18em] text-white/85 uppercase"
+                                : "text-foreground text-[11px] font-bold tracking-[0.18em] uppercase"
+                            }
+                          >
+                            {item.day}
+                          </span>
+                        </div>
+
                         <span
                           className={
-                            isPrimary
-                              ? "text-accent font-mono text-xs font-bold tracking-[0.18em]"
-                              : "text-primary font-mono text-xs font-bold tracking-[0.18em]"
+                            isFeatured
+                              ? "rounded-sm border border-white/20 bg-white/10 px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-white uppercase"
+                              : "border-line bg-muted text-muted-foreground rounded-sm border px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] uppercase"
                           }
                         >
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <span
-                          className={
-                            isPrimary
-                              ? "text-[11px] font-bold tracking-[0.18em] text-white/85 uppercase"
-                              : "text-foreground text-[11px] font-bold tracking-[0.18em] uppercase"
-                          }
-                        >
-                          {item.day}
+                          {item.kind === "weekly" ? "Weekly" : "Special event"}
                         </span>
                       </div>
 
-                      <span
-                        className={
-                          isPrimary
-                            ? "rounded-sm border border-white/20 bg-white/10 px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-white uppercase"
-                            : "border-line bg-muted text-muted-foreground rounded-sm border px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] uppercase"
-                        }
-                      >
-                        {item.kind === "weekly" ? "Weekly" : "Special event"}
-                      </span>
+                      <h3 className="mt-6 font-serif text-2xl leading-[1.08] font-extrabold tracking-[-0.03em] sm:text-3xl">
+                        {item.name}
+                      </h3>
+
+                      {item.description && (
+                        <p
+                          className={
+                            isFeatured
+                              ? "mt-3 text-sm leading-relaxed text-white/75"
+                              : "text-muted-foreground mt-3 text-sm leading-relaxed"
+                          }
+                        >
+                          {item.description}
+                        </p>
+                      )}
                     </div>
 
-                    <h3 className="mt-6 font-serif text-2xl leading-[1.08] font-extrabold tracking-[-0.03em] sm:text-3xl">
-                      {item.name}
-                    </h3>
-
-                    {item.description && (
-                      <p
-                        className={
-                          isPrimary
-                            ? "mt-3 text-sm leading-relaxed text-white/75"
-                            : "text-muted-foreground mt-3 text-sm leading-relaxed"
-                        }
-                      >
-                        {item.description}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Pinned time footer row */}
-                  <div
-                    className={
-                      isPrimary
-                        ? "text-accent mt-8 flex items-center gap-2 border-t border-white/15 pt-4 font-mono text-xs font-bold tracking-[0.06em] uppercase"
-                        : "border-line text-foreground mt-8 flex items-center gap-2 border-t pt-4 font-mono text-xs font-bold tracking-[0.06em] uppercase"
-                    }
-                  >
-                    <FiClock size={14} aria-hidden="true" />
-                    <span>{item.time}</span>
-                  </div>
-                </article>
+                    {/* Pinned time footer row */}
+                    <div
+                      className={
+                        isFeatured
+                          ? "text-accent mt-8 flex items-center gap-2 border-t border-white/15 pt-4 font-mono text-xs font-medium tracking-[0.06em] uppercase"
+                          : "border-line text-foreground mt-8 flex items-center gap-2 border-t pt-4 font-mono text-xs font-medium tracking-[0.06em] uppercase"
+                      }
+                    >
+                      <FiClock size={14} aria-hidden="true" />
+                      <span>{item.time}</span>
+                    </div>
+                  </article>
+                </Card>
               );
             })}
           </div>

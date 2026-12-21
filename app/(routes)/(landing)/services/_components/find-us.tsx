@@ -55,7 +55,7 @@ export const FindUs = () => {
               <MapEmbed />
             </div>
 
-            <div className="flex items-center justify-between border-b border-white/15 px-4 py-2.5">
+            <div className="flex items-center justify-between border-t border-white/15 px-4 py-2.5">
               <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-white/75 uppercase">
                 Map · Kudenda, Kaduna
               </span>
