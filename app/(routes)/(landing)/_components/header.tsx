@@ -53,9 +53,16 @@ type HeaderProps = {
 
 export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
   const pathname = usePathname();
-  const { isOpen: signOutOpen, toggle: setSignOutOpen } = useToggle("sign-out");
+  const [desktopSignOutOpen, setDesktopSignOutOpen] = React.useState<boolean>(false);
+  const [mobileSignOutOpen, setMobileSignOutOpen] = React.useState<boolean>(false);
   const [signingOut, setSigningOut] = React.useState<boolean>(false);
   const { toggle, isOpen, close } = useToggle("menu");
+
+  React.useEffect(() => {
+    if (!isOpen) {
+      setMobileSignOutOpen(false);
+    }
+  }, [isOpen]);
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -148,7 +155,7 @@ export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
                   >
                     Dashboard
                   </Button>
-                  <Popover open={signOutOpen} onOpenChange={setSignOutOpen}>
+                  <Popover open={desktopSignOutOpen} onOpenChange={setDesktopSignOutOpen}>
                     <PopoverTrigger
                       render={
                         <Button
@@ -176,7 +183,7 @@ export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
                           variant="outline"
                           size="sm"
                           disabled={signingOut}
-                          onClick={setSignOutOpen}
+                          onClick={() => setDesktopSignOutOpen(false)}
                         >
                           Cancel
                         </Button>
@@ -288,8 +295,8 @@ export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
                     </div>
                   </Show>
 
-                  <Show when="signed-in">
-                    <div className="space-y-3">
+                  <div className="space-y-3">
+                    <Show when="signed-in">
                       <div className="flex items-center gap-3">
                         <Button
                           size="lg"
@@ -298,48 +305,77 @@ export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
                           onClick={close}
                           className="flex-1"
                         >
-                          Dashboard
+                          Go to Dashboard
                         </Button>
-                        {canAccessStudio && (
-                          <Button
-                            variant="outline"
-                            size="lg"
-                            nativeButton={false}
-                            render={<Link href="/studio" />}
-                            onClick={close}
-                            className="flex-1"
+                        <Popover open={mobileSignOutOpen} onOpenChange={setMobileSignOutOpen}>
+                          <PopoverTrigger
+                            render={
+                              <Button type="button" variant="outline" size="lg" className="w-max" />
+                            }
                           >
-                            Studio
-                          </Button>
-                        )}
-                      </div>
+                            <LogOutIcon className="size-4" />
+                            <span>Sign out</span>
+                          </PopoverTrigger>
+                          <PopoverContent align="end" side="top" className="w-64 space-y-3 p-4">
+                            <div className="space-y-1">
+                              <p className="text-sm font-semibold">Sign out?</p>
+                              <p className="text-muted-foreground text-xs">
+                                You will need to sign back in to access your dashboard.
+                              </p>
+                            </div>
 
+                            <div className="flex items-center justify-end gap-2">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={signingOut}
+                                onClick={() => setMobileSignOutOpen(false)}
+                              >
+                                Cancel
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="red"
+                                size="sm"
+                                isLoading={signingOut}
+                                loadingTxt="Signing out.."
+                                className="flex-1"
+                                onClick={handleSignOut}
+                              >
+                                Sign me Out
+                              </Button>
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                    </Show>
+                    <div className="flex items-center gap-3">
+                      {canAccessStudio && (
+                        <Button
+                          variant="outline"
+                          size="lg"
+                          nativeButton={false}
+                          render={<Link href="/studio" />}
+                          onClick={close}
+                          className="w-max"
+                        >
+                          Open Studio
+                        </Button>
+                      )}
                       <Button
-                        type="button"
-                        variant="outline"
+                        render={<Link href="/install" onClick={close} />}
+                        nativeButton={false}
+                        variant="dark"
+                        className={cn("flex-1", canAccessStudio && "justify-between")}
                         size="lg"
-                        isLoading={signingOut}
-                        loadingTxt="Signing out.."
-                        onClick={handleSignOut}
-                        className="w-full"
                       >
-                        <LogOutIcon className="size-4" />
-                        Sign out
+                        <span>Install App</span>
+                        <ChevronRightIcon className="size-4" />
                       </Button>
                     </div>
-                  </Show>
+                  </div>
                 </Suspense>
-
-                <Button
-                  render={<Link href="/install" onClick={close} />}
-                  nativeButton={false}
-                  variant="dark"
-                  className="w-full justify-between"
-                  size="lg"
-                >
-                  <span>Install App</span>
-                  <ChevronRightIcon className="size-4" />
-                </Button>
               </motion.div>
             </Container>
           </motion.div>
