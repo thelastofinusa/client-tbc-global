@@ -109,7 +109,7 @@ export const Header: React.FC = () => {
             </nav>
 
             {/* Actions */}
-            <div className="flex shrink-0 items-center justify-end gap-2 lg:w-56">
+            <div className="flex shrink-0 items-center justify-end gap-3 lg:w-56">
               <Suspense>
                 <Show when="signed-out">
                   <div className="hidden items-center gap-2 md:flex">
@@ -141,6 +141,18 @@ export const Header: React.FC = () => {
                     className="hidden md:inline-flex"
                   >
                     Dashboard
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    isLoading={signingOut}
+                    loadingTxt="Signing out.."
+                    onClick={handleSignOut}
+                    className="hidden md:inline-flex size-9"
+                  >
+                    <LogOutIcon className="size-4" />
+                    <span className="sr-only">Sign out</span>
                   </Button>
                 </Show>
               </Suspense>
