@@ -1,5 +1,4 @@
 import { ArrowUpRightIcon } from "lucide-react";
-import React from "react";
 import { QuickHero } from "../_components/quick-hero";
 import { Expressions } from "./_components/expressions";
 import { FindUs } from "./_components/find-us";
@@ -11,7 +10,7 @@ export default function Services() {
       <QuickHero
         eyebrow="Services & Expressions"
         title="One house, many expressions."
-        description="Gather with us in Kudenda, Kaduna every week, then step into the expressions where the culture of the house is lived out: Christ, the Word, prayer, fellowship, commitment, service and growth."
+        description="Gather with us in Kudenda, Kaduna every week to live out the culture of the house: Christ, the Word, prayer, fellowship, service, and growth."
         primaryAction={{
           label: "See the schedule",
           href: "#services",

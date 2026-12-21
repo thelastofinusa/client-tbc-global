@@ -11,6 +11,7 @@ import { IoClose, IoMenuSharp } from "react-icons/io5";
 import { IconSwap, IconSwapItem } from "~/components/chanhdai/icon-swap";
 import { useToggle } from "~/components/providers/toggle";
 import { Button } from "~/components/shadcn/button";
+import { Popover, PopoverContent, PopoverTrigger } from "~/components/shadcn/popover";
 import { Container } from "~/components/shared/container";
 import { LogoComponent } from "~/components/shared/logo";
 import { Show } from "~/components/shared/show";
@@ -142,18 +143,24 @@ export const Header: React.FC = () => {
                   >
                     Dashboard
                   </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon-sm"
-                    isLoading={signingOut}
-                    loadingTxt="Signing out.."
-                    onClick={handleSignOut}
-                    className="hidden md:inline-flex size-9"
-                  >
-                    <LogOutIcon className="size-4" />
-                    <span className="sr-only">Sign out</span>
-                  </Button>
+                  <Popover>
+                    <PopoverTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon-sm"
+                          isLoading={signingOut}
+                          onClick={handleSignOut}
+                          className="hidden md:inline-flex size-9"
+                        />
+                      }
+                    >
+                      <LogOutIcon className="size-4" />
+                      <span className="sr-only">Sign out</span>
+                    </PopoverTrigger>
+                    <PopoverContent></PopoverContent>
+                  </Popover>
                 </Show>
               </Suspense>
 

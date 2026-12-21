@@ -216,7 +216,7 @@ export default function InstallPage() {
       <QuickHero
         eyebrow="Get the App"
         title={`Take ${siteConfig.slogan} to your home screen.`}
-        description={`Pin ${siteConfig.title} to your home screen or desktop for faster launches, offline access, and a clean full-screen experience — no app store required.`}
+        description={`Pin ${siteConfig.title} to your home screen for faster launches, and a clean full-screen experience—no app store required.`}
       />
 
       <div className="bg-secondary flex-1">
