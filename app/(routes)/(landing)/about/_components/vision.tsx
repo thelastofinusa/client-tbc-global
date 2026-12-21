@@ -23,14 +23,15 @@ export const AboutVisionComponent = () => {
 
             <CardContent className="px-6 py-8 sm:px-8 sm:py-10">
               <h2 className="font-serif text-4xl leading-[0.98] font-extrabold tracking-[-0.06em] sm:text-5xl md:text-6xl">
-                Rooted in faith,
+                Raising People.
                 <br />
-                <span className="text-primary">alive in love.</span>
+                <span className="text-primary">Revealing Christ.</span>
               </h2>
 
               <p className="text-muted-foreground mt-6 max-w-lg text-sm leading-[1.8] sm:text-base">
-                Our faith is more than what happens on Sunday. It shapes how we show up for one
-                another throughout the week.
+                We are committed to raising people through the teaching of the undiluted Word of
+                God, intentional discipleship and spiritual formation, equipping them to live out
+                the life of Christ and fulfil His purpose.
               </p>
             </CardContent>
 
@@ -42,7 +43,7 @@ export const AboutVisionComponent = () => {
 
           {/* Vision */}
           <Card variant="red" className="justify-between border-0 p-0 md:col-span-5">
-            <CardHeader className="border-white/15 border-b px-6 pt-6 pb-4 sm:px-8 sm:pt-7">
+            <CardHeader className="border-b border-white/15 px-6 pt-6 pb-4 sm:px-8 sm:pt-7">
               <div className="flex items-center justify-between gap-4">
                 <Eyebrow
                   label="02 · Our vision"
@@ -57,15 +58,16 @@ export const AboutVisionComponent = () => {
 
             <CardContent className="px-6 py-8 sm:px-8 sm:py-10">
               <h3 className="font-serif text-3xl leading-[1.04] font-extrabold tracking-[-0.05em] sm:text-4xl lg:text-[42px]">
-                A generation burning with purpose.
+                A Generation Aligned With Christ and Reflecting Him Everywhere.
               </h3>
               <p className="mt-5 text-sm leading-[1.8] text-white/85 sm:text-[15px]">
-                We see young people discovering their gifts, families finding support, and
-                neighbours becoming a stronger community together.
+                We envision a generation deeply rooted in Christ, shaped by His Word, aligned with
+                His nature and reflecting His life in every sphere of influence. A people whose
+                lives, character and expressions make Christ known everywhere.
               </p>
             </CardContent>
 
-            <CardFooter className="border-white/15 bg-black/15 justify-between px-6 py-3.5 text-[11px] font-semibold tracking-[0.12em] text-white/80 uppercase sm:px-8">
+            <CardFooter className="justify-between border-white/15 bg-black/15 px-6 py-3.5 text-[11px] font-semibold tracking-[0.12em] text-white/80 uppercase sm:px-8">
               <span>Shared Future</span>
               <span className="text-accent">On Fire</span>
             </CardFooter>

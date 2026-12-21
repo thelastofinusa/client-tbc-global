@@ -22,15 +22,13 @@ export default function About() {
   return (
     <div className="flex-1 overflow-x-clip">
       <QuickHero
-        eyebrow="About the church"
+        eyebrow="Living Flames"
         title={
           <>
-            Our roots run deep.
-            <br />
-            Our future is <em className="text-primary not-italic">on fire.</em>
+            A Generation Set Ablaze For <em className="text-primary not-italic">Christ.</em>
           </>
         }
-        description="The Burning Church began with a simple belief: the love we experience in church should be the love we carry into the world."
+        description="A Christ-centered family rooted in the Word, growing in purpose, and carrying His life beyond church walls."
         primaryAction={{
           label: "Service & visit times",
           href: "/services",

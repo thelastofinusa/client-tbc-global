@@ -14,9 +14,9 @@ type ServiceItem = {
 const services: ServiceItem[] = [
   {
     id: "sunday-worship",
-    day: "Sunday",
-    name: "Sunday Celebration Service",
-    time: "8:00 AM & 10:00 AM",
+    day: "Saturday",
+    name: "Saturday service",
+    time: "2:00 PM & 4:30 PM",
     kind: "weekly",
     description:
       "A vibrant corporate gathering for worship, the Word, prayer, and fellowship for the whole family.",
@@ -77,7 +77,7 @@ export const ServiceTime = async () => {
             </p>
           </div>
         ) : (
-          <div className="border-line bg-border mt-10 grid gap-px overflow-hidden rounded-sm border lg:grid-cols-3">
+          <div className="divide-x mt-10 grid gap-px overflow-hidden rounded-sm border lg:grid-cols-3">
             {services.map((item, index) => {
               const isPrimary = index === 0;
 

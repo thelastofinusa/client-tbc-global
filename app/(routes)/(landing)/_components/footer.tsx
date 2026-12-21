@@ -105,7 +105,8 @@ export const Footer = () => {
           <div className="col-span-2 flex flex-col gap-5 lg:col-span-4">
             <LogoComponent path="/" className="inline-flex" />
             <p className="text-secondary/80 max-w-sm text-sm leading-[1.75]">
-              {siteConfig.description}
+              A generation set on fire. Join Burning Church Global Ministries in Kudenda, Kaduna —
+              Aligned with Christ and reflecting him everywhere.
             </p>
             {/* <div className="flex flex-wrap items-center gap-2">
               {gatheringDays.map((day) => (
