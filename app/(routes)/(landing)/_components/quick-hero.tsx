@@ -50,7 +50,7 @@ export const QuickHero = ({
               {aside ? (
                 <div className="min-w-0 flex-1">{aside}</div>
               ) : (
-                <div className="min-w-0 max-w-2xl space-y-4">
+                <div className="min-w-0 max-w-xl space-y-4">
                   {description && (
                     <p className="text-muted-foreground text-sm leading-relaxed sm:text-base">
                       {description}
