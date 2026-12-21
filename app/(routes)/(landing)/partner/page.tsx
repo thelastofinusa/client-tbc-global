@@ -9,9 +9,7 @@ export default function Partner() {
         eyebrow="Partner With Us"
         title={
           <>
-            Together in faith,
-            <br />
-            <em className="text-primary not-italic">partners in grace.</em>
+            Together in faith, <em className="text-primary not-italic">partners in grace.</em>
           </>
         }
         description="Partnership is how we sustain weekly gatherings, serve families in Kudenda, Kaduna, and grow practical initiatives year-round."

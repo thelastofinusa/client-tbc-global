@@ -7,18 +7,21 @@ import { Eyebrow } from "~/components/shared/eyebrow";
 const practices = [
   {
     number: "01",
-    title: "Gather",
-    description: "Worship together and find a community where you can be yourself.",
+    title: "Encounter",
+    description:
+      "We gather to worship, encounter God’s presence, receive His Word and grow together as a family of believers.",
   },
   {
     number: "02",
-    title: "Grow",
-    description: "Build your faith, ask honest questions, and discover how you can contribute.",
+    title: "Establish",
+    description:
+      "We are committed to building lives through sound biblical teaching, intentional discipleship and spiritual growth, establishing people firmly in Christ.",
   },
   {
     number: "03",
-    title: "Give",
-    description: "Put compassion into action through projects that support our neighbours.",
+    title: "Express",
+    description:
+      "We take the life of Christ beyond our gatherings. Through our everyday lives, service, love and expressions of faith, we make Him known everywhere.",
   },
 ];
 
@@ -31,13 +34,13 @@ export const AboutPracticesComponent = () => {
           <div>
             <Eyebrow label="What this looks like" lineClass="bg-primary" />
             <h2 className="mt-5 font-serif text-4xl leading-[0.98] font-extrabold tracking-[-0.06em] sm:text-5xl md:text-6xl">
-              Gather. Grow. <em className="text-primary not-italic">Give.</em>
+              Encounter. Establish. <em className="text-primary not-italic">Express.</em>
             </h2>
           </div>
 
           <p className="text-muted-foreground max-w-md text-sm leading-[1.8] md:text-right">
-            Three simple rhythms that shape life at The Burning Church—worshipping together, growing
-            in faith, and caring for our neighbours.
+            The journey of becoming more like Christ is reflected in how we gather, how we grow and
+            how we live.
           </p>
         </div>
 
@@ -68,7 +71,15 @@ export const AboutPracticesComponent = () => {
                   )}
                 >
                   <CardContent className="p-0">
-                    <h3 className="mt-3 font-serif text-2xl leading-[1.08] font-extrabold tracking-[-0.04em] md:text-3xl">
+                    <span
+                      className={cn(
+                        "block font-serif text-xs font-extrabold tracking-[0.16em] uppercase",
+                        isMiddle ? "text-accent" : "text-primary",
+                      )}
+                    >
+                      {number}
+                    </span>
+                    <h3 className="mt-2 font-serif text-2xl leading-[1.08] font-extrabold tracking-[-0.04em] md:text-3xl">
                       {title}
                     </h3>
                     <p

@@ -122,7 +122,7 @@ export const InvolvedHeroComponent = () => {
                         ? "justify-between border-white/15 bg-black/15 px-6 py-4 text-sm font-medium text-white sm:px-7"
                         : isDark
                           ? "justify-between border-white/10 bg-black/20 px-6 py-4 text-sm font-medium text-white sm:px-7"
-                          : "text-primary justify-between bg-muted/40 px-6 py-4 text-sm font-medium sm:px-7"
+                          : "text-primary justify-between bg-muted px-6 py-4 text-sm font-medium sm:px-7"
                     }
                   >
                     <span>{cta}</span>

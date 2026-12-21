@@ -60,7 +60,7 @@ export function MapEmbed({ className, variant = "dark", compact = false }: MapEm
       className={`group relative flex size-full cursor-pointer items-center justify-center overflow-hidden transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset ${
         isDark
           ? "bg-navy text-white hover:bg-navy/95 focus-visible:ring-accent"
-          : "bg-card text-foreground hover:bg-muted/40 focus-visible:ring-primary"
+          : "bg-card text-foreground hover:bg-muted focus-visible:ring-primary"
       } ${compact ? "p-4" : "p-6"}`}
     >
       {/* Subtle dotted matrix backdrop */}

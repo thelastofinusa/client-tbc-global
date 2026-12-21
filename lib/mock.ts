@@ -12,10 +12,10 @@ export interface ServiceGathering {
 export const dummyServices: ServiceGathering[] = [
   {
     id: "sunday-celebration",
-    name: "Sunday Celebration Service",
-    weekday: "Sunday",
+    name: "Saturday service",
+    weekday: "Saturday",
     kind: "Worship",
-    time: "9:00 AM WAT",
+    time: "2pm AM WAT",
     location: "Main Sanctuary, Kudenda, Kaduna",
     featured: true,
   },

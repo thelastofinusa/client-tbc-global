@@ -170,93 +170,112 @@ export const Partners: React.FC<{ projects: { slug: string; title: string }[] }>
         <div className="mt-10 grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-14">
           {/* Left column: Editorial track accordion-list */}
           <div className="flex flex-col gap-8">
-            <div className="border-line divide-line divide-y border-y">
-              {tracks.map((track, index) => {
-                const isSelected = selectedTrack === track.id && requestType === "partner";
+            <Card variant="shadow" className="bg-background gap-0 overflow-hidden p-0">
+              <div
+                role="radiogroup"
+                aria-label="Partnership tracks"
+                className="divide-line divide-y"
+              >
+                {tracks.map((track, index) => {
+                  const isSelected = selectedTrack === track.id && requestType === "partner";
 
-                return (
-                  <button
-                    key={track.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedTrack(track.id);
-                      setRequestType("partner");
-                      setSubmitted(false);
-                    }}
-                    className={cn(
-                      "group w-full cursor-pointer py-6 text-left transition-colors focus-visible:outline-none",
-                      isSelected
-                        ? "bg-muted/30 -mx-4 w-[calc(100%+2rem)] px-4"
-                        : "hover:bg-muted/20",
-                    )}
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-baseline gap-3.5">
-                        <span
-                          className={cn(
-                            "font-mono text-xs font-bold",
-                            isSelected ? "text-primary" : "text-muted-foreground",
-                          )}
-                        >
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <div>
-                          <h3
-                            className={cn(
-                              "font-serif text-2xl font-extrabold tracking-[-0.03em] transition-colors",
-                              isSelected
-                                ? "text-primary"
-                                : "text-foreground group-hover:text-primary",
-                            )}
-                          >
-                            {track.name}
-                          </h3>
-                          <p className="text-muted-foreground mt-0.5 text-xs font-medium">
-                            {track.tagline}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Selection indicator dot */}
-                      <span
+                  return (
+                    <div
+                      key={track.id}
+                      role="radio"
+                      aria-checked={isSelected}
+                      tabIndex={0}
+                      onClick={() => {
+                        setSelectedTrack(track.id);
+                        setRequestType("partner");
+                        setSubmitted(false);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedTrack(track.id);
+                          setRequestType("partner");
+                          setSubmitted(false);
+                        }
+                      }}
+                      className={cn(
+                        "group cursor-pointer transition-colors focus-visible:ring-2 focus-visible:ring-foreground focus-visible:outline-none",
+                        isSelected ? "bg-background" : "hover:bg-secondary/60",
+                      )}
+                    >
+                      <div
                         className={cn(
-                          "mt-1.5 flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
-                          isSelected
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-line bg-background",
+                          "flex items-start justify-between gap-4 px-6 py-5 transition-colors",
+                          isSelected && "bg-foreground text-background",
                         )}
                       >
-                        {isSelected && <CheckIcon size={12} aria-hidden="true" />}
-                      </span>
-                    </div>
+                        <div className="flex items-baseline gap-4">
+                          <span
+                            className={cn(
+                              "font-mono text-xs font-bold tracking-[0.14em]",
+                              isSelected ? "text-background/70" : "text-muted-foreground",
+                            )}
+                          >
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <div>
+                            <h3 className="font-serif text-2xl font-extrabold tracking-[-0.03em]">
+                              {track.name}
+                            </h3>
+                            <p
+                              className={cn(
+                                "mt-0.5 text-xs font-medium",
+                                isSelected ? "text-background/75" : "text-muted-foreground",
+                              )}
+                            >
+                              {track.tagline}
+                            </p>
+                          </div>
+                        </div>
 
-                    {/* Expand description & perks only for the active track */}
-                    {isSelected && (
-                      <div className="mt-4 pl-7">
-                        <p className="text-muted-foreground text-sm leading-relaxed">
-                          {track.description}
-                        </p>
-                        <ul className="mt-3.5 space-y-2 text-sm">
-                          {track.perks.map((perk) => (
-                            <li key={perk} className="flex items-start gap-2">
-                              <CheckIcon
-                                size={14}
-                                className="text-primary mt-0.5 shrink-0"
-                                aria-hidden="true"
-                              />
-                              <span className="text-foreground/90">{perk}</span>
-                            </li>
-                          ))}
-                        </ul>
+                        <span
+                          className={cn(
+                            "border-line mt-1 inline-flex shrink-0 items-center gap-1.5 border px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] uppercase transition-colors",
+                            isSelected
+                              ? "border-background bg-background text-foreground"
+                              : "bg-secondary text-muted-foreground group-hover:text-foreground",
+                          )}
+                        >
+                          {isSelected && <CheckIcon size={12} aria-hidden="true" />}
+                          <span>{isSelected ? "Selected" : "Select"}</span>
+                        </span>
                       </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+
+                      {isSelected && (
+                        <div className="border-line grid grid-cols-1 gap-5 border-t bg-secondary/35 px-6 py-5 md:grid-cols-12">
+                          <p className="text-muted-foreground text-sm leading-relaxed md:col-span-7">
+                            {track.description}
+                          </p>
+                          <ul className="border-line space-y-2 border-t pt-4 text-xs md:col-span-5 md:border-t-0 md:border-l md:pt-0 md:pl-5">
+                            {track.perks.map((perk) => (
+                              <li key={perk} className="flex items-start gap-2">
+                                <CheckIcon
+                                  size={13}
+                                  className="mt-0.5 shrink-0"
+                                  aria-hidden="true"
+                                />
+                                <span className="text-foreground/90 leading-snug">{perk}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
 
             {/* Quiet secondary links */}
-            <div className="bg-secondary flex flex-col justify-between gap-4 rounded-xl p-5 sm:flex-row sm:items-center">
+            <Card
+              variant="shadow"
+              className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+            >
               <div>
                 <p className="text-sm font-semibold">Want to see active needs first?</p>
                 <p className="text-muted-foreground mt-0.5 text-xs">
@@ -265,7 +284,7 @@ export const Partners: React.FC<{ projects: { slug: string; title: string }[] }>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">
                 <Button
-                  variant="brand-outline"
+                  variant="outline"
                   size="sm"
                   nativeButton={false}
                   render={<Link href="/projects" />}
@@ -274,7 +293,7 @@ export const Partners: React.FC<{ projects: { slug: string; title: string }[] }>
                   <ArrowUpRightIcon size={13} aria-hidden="true" />
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant="link"
                   size="sm"
                   nativeButton={false}
                   render={<Link href="/sign-in" />}
@@ -282,7 +301,7 @@ export const Partners: React.FC<{ projects: { slug: string; title: string }[] }>
                   <span>Sign in</span>
                 </Button>
               </div>
-            </div>
+            </Card>
           </div>
 
           {/* Right column: Sticky form */}
@@ -351,7 +370,7 @@ export const Partners: React.FC<{ projects: { slug: string; title: string }[] }>
 
                   {/* Context badge showing selected track */}
                   {requestType === "partner" && (
-                    <div className="bg-muted/50 flex items-center justify-between rounded-lg px-3.5 py-2.5 text-xs">
+                    <div className="bg-muted flex items-center justify-between rounded-lg px-3.5 py-2.5 text-xs">
                       <span className="text-muted-foreground">Selected track</span>
                       <span className="text-foreground font-semibold">{activeTrack.name}</span>
                     </div>

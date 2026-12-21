@@ -98,7 +98,7 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
                 </p>
               </CardContent>
 
-              <CardFooter className="text-muted-foreground bg-muted/40 px-6 py-3 text-[11px] font-medium tracking-[0.12em] uppercase">
+              <CardFooter className="text-muted-foreground bg-muted px-6 py-3 text-[11px] font-medium tracking-[0.12em] uppercase">
                 <span>Direct project support</span>
               </CardFooter>
             </Card>

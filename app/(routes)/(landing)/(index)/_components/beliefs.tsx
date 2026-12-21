@@ -6,7 +6,6 @@ import { Button } from "~/components/shadcn/button";
 import { Card, CardContent, CardHeader } from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
-import { siteConfig } from "~/config/site.config";
 
 export const BeliefsHeroComponent = () => {
   return (
@@ -18,8 +17,8 @@ export const BeliefsHeroComponent = () => {
             <div>
               <Eyebrow lineClass="bg-primary" label="Who we are" />
               <h2 className="mt-4 font-serif text-4xl font-extrabold tracking-[-0.06em] sm:text-5xl md:text-6xl md:leading-[1.02]">
-                Not just a place to go.
-                <br />A place to <span className="text-primary">become.</span>
+                More Than A Gathering.
+                <br />A Generation <span className="text-primary">Becoming.</span>
               </h2>
             </div>
 
@@ -38,7 +37,7 @@ export const BeliefsHeroComponent = () => {
 
         {/* Full-width table photograph + docked caption strip */}
         <Container size="lg" className="mt-8 md:mt-10">
-          <div className="overflow-hidden border border-line bg-card">
+          <div className="bg-card border-line overflow-hidden border">
             <div className="relative aspect-16/9 max-h-130 w-full overflow-hidden">
               <Image
                 src="/belief.avif"
@@ -54,7 +53,8 @@ export const BeliefsHeroComponent = () => {
 
             <div className="border-line flex flex-col justify-between gap-4 border-t px-6 py-4 sm:flex-row sm:items-center sm:px-8">
               <p className="text-muted-foreground max-w-2xl text-sm leading-[1.7] sm:text-[15px]">
-                {siteConfig.description}
+                We are The Burning Church Global, a Christ centred family raising a generation
+                rooted in the Word, formed in Christ, and set ablaze to reflect Him everywhere.
               </p>
               <span className="text-foreground flex shrink-0 items-center gap-2 text-xs font-semibold tracking-[0.12em] uppercase">
                 <RiMapPinRangeLine size={14} className="text-primary" aria-hidden="true" />

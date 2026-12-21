@@ -33,65 +33,71 @@ export const QuickHero = ({
   others,
   footer,
 }: QuickHeroProps) => {
+  const hasActions = Boolean(primaryAction || secondaryAction);
+
   return (
     <section className="relative overflow-hidden">
-      <div className="py-16 md:py-24">
+      <div className="py-14 md:py-20">
         <Container>
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
-            {/* Main headline */}
-            <div className="lg:col-span-7">
-              <Eyebrow label={eyebrow} />
-              <h1 className="mt-6 max-w-xl font-serif text-[clamp(44px,7.2vw,76px)] leading-[0.88] font-extrabold tracking-[-0.065em]">
-                {title}
-              </h1>
-            </div>
+          <div className="border-line flex flex-col gap-5 sm:gap-6 sm:pb-10">
+            <Eyebrow label={eyebrow} />
 
-            {/* Right editorial rail: description + actions (or custom aside) */}
-            <div className="flex flex-col gap-4 border-t pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+            <h1 className="font-serif max-w-xl text-[clamp(36px,10.5vw,84px)] leading-[0.94] font-extrabold tracking-[-0.045em] sm:tracking-[-0.06em]">
+              {title}
+            </h1>
+
+            <div className="flex flex-col gap-5 pt-1 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
               {aside ? (
-                aside
+                <div className="min-w-0 flex-1">{aside}</div>
               ) : (
-                <>
-                  {description && <p className="max-w-md text-sm leading-[1.8]">{description}</p>}
-
-                  {others}
-
-                  {(primaryAction || secondaryAction) && (
-                    <div className="flex flex-wrap items-center gap-3 pt-1">
-                      {primaryAction && (
-                        <Button
-                          variant={primaryAction.variant ?? "red"}
-                          size="lg"
-                          nativeButton={false}
-                          render={<Link href={primaryAction.href} />}
-                        >
-                          <span>{primaryAction.label}</span>
-                          {primaryAction.icon}
-                        </Button>
-                      )}
-
-                      {secondaryAction && (
-                        <Button
-                          variant={secondaryAction.variant}
-                          size="lg"
-                          nativeButton={false}
-                          render={<Link href={secondaryAction.href} />}
-                        >
-                          <span>{secondaryAction.label}</span>
-                          {secondaryAction.icon}
-                        </Button>
-                      )}
-                    </div>
+                <div className="min-w-0 max-w-xl space-y-4">
+                  {description && (
+                    <p className="text-muted-foreground text-sm leading-relaxed sm:text-base">
+                      {description}
+                    </p>
                   )}
-                </>
+                  {others}
+                </div>
+              )}
+
+              {!aside && hasActions && (
+                <div className="flex shrink-0 gap-2.5 flex-row items-center">
+                  {primaryAction && (
+                    <Button
+                      variant={primaryAction.variant ?? "red"}
+                      size="lg"
+                      nativeButton={false}
+                      render={<Link href={primaryAction.href} />}
+                      className="flex-1 justify-center sm:flex-auto"
+                    >
+                      <span>{primaryAction.label}</span>
+                      {primaryAction.icon}
+                    </Button>
+                  )}
+
+                  {secondaryAction && (
+                    <Button
+                      variant={secondaryAction.variant}
+                      size="lg"
+                      nativeButton={false}
+                      render={<Link href={secondaryAction.href} />}
+                      className="w-max justify-center"
+                    >
+                      <span>{secondaryAction.label}</span>
+                      {secondaryAction.icon}
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
           </div>
         </Container>
 
-        <Container size="lg" className="mt-10 md:mt-14">
-          {footer && <div>{footer}</div>}
-        </Container>
+        {footer && (
+          <Container size="lg" className="mt-6 sm:mt-8">
+            {footer}
+          </Container>
+        )}
       </div>
     </section>
   );

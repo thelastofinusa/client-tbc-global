@@ -109,7 +109,7 @@ export const Header: React.FC = () => {
             </nav>
 
             {/* Actions */}
-            <div className="flex shrink-0 items-center justify-end gap-2 lg:w-56">
+            <div className="flex shrink-0 items-center justify-end gap-3 lg:w-56">
               <Suspense>
                 <Show when="signed-out">
                   <div className="hidden items-center gap-2 md:flex">
@@ -141,6 +141,18 @@ export const Header: React.FC = () => {
                     className="hidden md:inline-flex"
                   >
                     Dashboard
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    isLoading={signingOut}
+                    loadingTxt="Signing out.."
+                    onClick={handleSignOut}
+                    className="hidden md:inline-flex size-9"
+                  >
+                    <LogOutIcon className="size-4" />
+                    <span className="sr-only">Sign out</span>
                   </Button>
                 </Show>
               </Suspense>
@@ -204,12 +216,11 @@ export const Header: React.FC = () => {
                 })}
               </nav>
 
-              <motion.div variants={itemVariants} className="mt-auto py-8">
+              <motion.div variants={itemVariants} className="mt-auto space-y-3 py-8">
                 <Suspense>
                   <Show when="signed-out">
-                    <div className="flex items-cent gap-3">
+                    <div className="flex items-center gap-3">
                       <Button
-                        variant="red"
                         size="lg"
                         nativeButton={false}
                         render={<Link href="/sign-up" />}
@@ -232,9 +243,8 @@ export const Header: React.FC = () => {
                   </Show>
 
                   <Show when="signed-in">
-                    <div className="flex items-cent gap-3">
+                    <div className="flex items-center gap-3">
                       <Button
-                        variant="dark"
                         size="lg"
                         nativeButton={false}
                         render={<Link href="/dashboard" />}
@@ -258,6 +268,17 @@ export const Header: React.FC = () => {
                     </div>
                   </Show>
                 </Suspense>
+
+                <Button
+                  render={<Link href="/install" onClick={close} />}
+                  nativeButton={false}
+                  variant="dark"
+                  className="w-full justify-between"
+                  size="lg"
+                >
+                  <span>Install App</span>
+                  <ChevronRightIcon className="size-4" />
+                </Button>
               </motion.div>
             </Container>
           </motion.div>

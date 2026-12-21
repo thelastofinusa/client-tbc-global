@@ -11,26 +11,30 @@ const values = [
   {
     number: "01",
     icon: TiHeartOutline,
-    title: "Love that shows up",
-    description: "We choose kindness that moves beyond good intentions and into everyday life.",
+    title: "Christ At The Centre",
+    description:
+      "Jesus is our message, our model and our pursuit. Everything we believe, teach and do flows from our love for Him.",
   },
   {
     number: "02",
     icon: HiOutlineUsers,
-    title: "Everyone belongs",
-    description: "We make space for different stories, ages, questions, and ways to serve.",
+    title: "The Word Above All",
+    description:
+      "We are committed to the undiluted Word of God. It is our foundation, our guide and the truth by which we live.",
   },
   {
     number: "03",
     icon: GoFlame,
-    title: "Purpose in every person",
-    description: "We encourage people to discover their gifts and use them with confidence.",
+    title: "Growth Is Our Culture",
+    description:
+      "We believe every believer is called to grow. Through discipleship, fellowship and intentional spiritual formation, we help people become all God has called them to be.",
   },
   {
     number: "04",
     icon: RiMapPinRangeLine,
-    title: "Rooted in community",
-    description: "We are proud to call Kudenda home and committed to its people and future.",
+    title: "A Life That Reflects Christ",
+    description:
+      "Our faith must find expression in our everyday lives. We are called to carry the nature, love and character of Jesus into our homes, communities and everywhere we find ourselves.",
   },
 ];
 
@@ -41,9 +45,9 @@ export const AboutValuesComponent = () => {
         <div className="py-12 md:py-20">
           <Eyebrow label="What guides us" lineClass="bg-primary" />
           <h2 className="mt-5 mb-8 font-serif text-5xl font-bold tracking-[-0.06em] md:text-6xl md:leading-[1.05]">
-            Four things we keep
+            The convictions that
             <br />
-            coming back to.
+            shape who we are.
           </h2>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:grid-rows-2">
@@ -75,9 +79,14 @@ export const AboutValuesComponent = () => {
                       {title}
                     </h3>
                     <p
-                      className={`mt-2 max-w-sm text-sm leading-[1.7] ${
-                        isFeature ? "text-primary-foreground/85" : "text-muted-foreground"
-                      }`}
+                      className={cn(
+                        "mt-2 text-sm leading-[1.7]",
+                        isFeature
+                          ? "text-primary-foreground/85 max-w-sm"
+                          : isWide
+                            ? "text-muted-foreground max-w-2xl"
+                            : "text-muted-foreground max-w-sm",
+                      )}
                     >
                       {description}
                     </p>

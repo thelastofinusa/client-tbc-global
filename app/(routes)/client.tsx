@@ -7,8 +7,9 @@ import React, { Suspense } from "react";
 import { ToggleProvider } from "~/components/providers/toggle";
 import { Toaster } from "~/components/shadcn/toast";
 import { TooltipProvider } from "~/components/shadcn/tooltip";
-import { InstallAppFab } from "~/components/shared/install-app-fab";
+import { PwaPullToRefresh } from "~/components/shared/pwa-pull-to-refresh";
 import { PwaRegister } from "~/components/shared/pwa-register";
+import { PwaUpdateBanner } from "~/components/shared/pwa-update-banner";
 import { VerifyEmailDialog } from "~/components/shared/verify-email";
 
 const LenisSmoothScroll = dynamic(
@@ -27,9 +28,10 @@ export default function RoutesLayoutClient(props: { children: React.ReactNode })
         <Toaster />
         <NextJsToploader color="var(--primary)" showSpinner={false} />
         <PwaRegister />
+        <PwaUpdateBanner />
+        <PwaPullToRefresh />
         <Suspense fallback={null}>
           <VerifyEmailDialog />
-          <InstallAppFab />
         </Suspense>
         {process.env.NODE_ENV === "production" && (
           <React.Fragment>
