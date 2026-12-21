@@ -356,7 +356,7 @@ export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
                           variant="outline"
                           size="lg"
                           nativeButton={false}
-                          render={<Link href="/" />}
+                          render={<Link target="_blank" href={"/studio" as Route} />}
                           onClick={close}
                           className="w-max"
                         >

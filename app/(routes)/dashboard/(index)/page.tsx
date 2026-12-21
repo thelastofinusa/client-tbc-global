@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
-import { useToggle } from "~/components/providers/toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/shadcn/avatar";
 import { Button } from "~/components/shadcn/button";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/shadcn/popover";
@@ -52,7 +51,7 @@ export default function Dashboard() {
   const { data: session, isPending, refetch } = authClient.useSession();
   const [signingOut, setSigningOut] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
-  const { isOpen: signOutOpen, toggle: setSignOutOpen } = useToggle("sign-out");
+  const [signOutOpen, setSignOutOpen] = React.useState(false);
   const [committedImage, setCommittedImage] = React.useState<string | null>(null);
   // Draft preview URL from DiceBear (not saved until user clicks Save)
   const [draftAvatarUrl, setDraftAvatarUrl] = React.useState<string | null>(null);
@@ -434,7 +433,7 @@ export default function Dashboard() {
                     variant="outline"
                     size="sm"
                     disabled={signingOut}
-                    onClick={setSignOutOpen}
+                    onClick={() => setSignOutOpen(false)}
                   >
                     Cancel
                   </Button>
