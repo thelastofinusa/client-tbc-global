@@ -42,7 +42,7 @@ export const QuickHero = ({
           <div className="border-line flex flex-col gap-5 sm:gap-6 sm:pb-10">
             <Eyebrow label={eyebrow} />
 
-            <h1 className="font-serif max-w-xl text-[clamp(36px,10.5vw,84px)] leading-[0.94] font-extrabold tracking-[-0.045em] sm:tracking-[-0.06em]">
+            <h1 className="font-serif max-w-xl text-[clamp(36px,10.5vw,76px)] leading-[0.94] font-extrabold tracking-[-0.045em] sm:tracking-[-0.06em]">
               {title}
             </h1>
 

@@ -1,56 +1,245 @@
 import { cn } from "cn";
+import { ArrowUpRightIcon } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
 import { FiClock } from "react-icons/fi";
 import { Card } from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
+import type { ServiceRecord } from "~/sanity/data/services.data";
 
-type ServiceItem = {
-  id: string;
-  day: string;
-  name: string;
-  time: string;
-  kind: "weekly" | "special";
-  description?: string;
-  featured?: boolean;
-};
+const DISPLAY_TIME_ZONE = "Africa/Lagos";
 
-const services: ServiceItem[] = [
-  {
-    id: "sunday-worship",
-    day: "Saturday",
-    name: "Saturday service",
-    time: "2:00 PM & 4:30 PM",
-    kind: "weekly",
-    description:
-      "A vibrant corporate gathering for worship, the Word, prayer, and fellowship for the whole family.",
-    featured: true,
-  },
-  {
-    id: "wednesday-word",
-    day: "Wednesday",
-    name: "Midweek Word & Prayer",
-    time: "5:30 PM",
-    kind: "weekly",
-    description:
-      "An intimate evening of verse-by-verse teaching, intercession, and spiritual refreshment to anchor your week.",
-  },
-  {
-    id: "friday-mercy",
-    day: "Friday",
-    name: "3 Nights of Mercy",
-    time: "6:00 PM",
-    kind: "special",
-    description:
-      "Our monthly gathering dedicated to fervent prayer, the ministry of the Word, and encounters with God’s mercy.",
-  },
-];
+function formatClockTime(time?: string) {
+  if (!time) return "";
+  const [rawHour, rawMinute] = time.split(":");
+  const hour = Number(rawHour);
+  const minute = Number(rawMinute);
+  if (Number.isNaN(hour) || Number.isNaN(minute)) return time;
 
-export const ServiceTime = async () => {
+  const period = hour >= 12 ? "PM" : "AM";
+  const twelveHour = hour % 12 || 12;
+  return `${twelveHour}:${String(minute).padStart(2, "0")} ${period}`;
+}
+
+function formatEventDate(iso?: string) {
+  if (!iso) return "Special Date";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "Special Date";
+
+  return new Intl.DateTimeFormat("en-NG", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: DISPLAY_TIME_ZONE,
+  }).format(date);
+}
+
+function getCalendarDayKey(iso?: string) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+
+  return new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: DISPLAY_TIME_ZONE,
+  }).format(date);
+}
+
+function formatEventTime(iso?: string) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+
+  return new Intl.DateTimeFormat("en-NG", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: DISPLAY_TIME_ZONE,
+  }).format(date);
+}
+
+function getScheduleMeta(item: ServiceRecord) {
+  if (item.kind === "special") {
+    const startsAt = item.extraDetails?.duration?.startsAt;
+    const endsAt = item.extraDetails?.duration?.endsAt;
+
+    const startDayKey = getCalendarDayKey(startsAt);
+    const endDayKey = getCalendarDayKey(endsAt);
+    const isMultiDay = Boolean(startDayKey && endDayKey && startDayKey !== endDayKey);
+
+    const dayLabel = startsAt
+      ? isMultiDay
+        ? `${formatEventDate(startsAt)} – ${formatEventDate(endsAt)}`
+        : formatEventDate(startsAt)
+      : "Special Date";
+
+    const startLabel = formatEventTime(startsAt) || formatClockTime(item.startTime);
+    const endLabel = formatEventTime(endsAt) || formatClockTime(item.endTime);
+
+    return {
+      dayLabel,
+      timeLabel: [startLabel, endLabel].filter(Boolean).join(" – ") || "Time TBA",
+    };
+  }
+
+  const startLabel = formatClockTime(item.startTime);
+  const endLabel = formatClockTime(item.endTime);
+
+  return {
+    dayLabel: item.weekday ? `Every ${item.weekday}` : "Weekly",
+    timeLabel: [startLabel, endLabel].filter(Boolean).join(" – ") || "Time TBA",
+  };
+}
+
+function ServiceScheduleCard({ item, index }: { item: ServiceRecord; index: number }) {
+  const isFeatured = Boolean(item.featured);
+  const isSpecialEvent = item.kind === "special";
+  const slug = item.extraDetails?.slug;
+  const href = isSpecialEvent && slug ? (`/services/${slug}` as Route) : undefined;
+  const { dayLabel, timeLabel } = getScheduleMeta(item);
+
+  const cardBody = (
+    <Card
+      variant="shadow"
+      className={cn(
+        "group relative flex h-full flex-col justify-between p-6 transition-transform duration-200 sm:p-7",
+        isFeatured ? "bg-navy border-secondary text-white" : "bg-card text-foreground",
+        href && "hover:-translate-y-0.5",
+      )}
+    >
+      <div>
+        {/* Top masthead: index + type pill (never collides with long dates) */}
+        <div
+          className={cn(
+            "flex items-center justify-between gap-3 border-b pb-3",
+            isFeatured ? "border-white/15" : "border-line",
+          )}
+        >
+          <span
+            className={cn(
+              "font-mono text-xs font-bold tracking-[0.2em]",
+              isFeatured ? "text-accent" : "text-primary",
+            )}
+          >
+            {String(index + 1).padStart(2, "0")}
+          </span>
+
+          <span
+            className={cn(
+              "font-mono text-[10px] font-bold tracking-[0.16em] uppercase",
+              isFeatured ? "text-accent" : "text-muted-foreground",
+            )}
+          >
+            {isSpecialEvent ? "Special event" : "Weekly"}
+          </span>
+        </div>
+
+        {/* Title & overview */}
+        <h3 className="mt-5 font-serif text-2xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[1.7rem]">
+          {item.name}
+        </h3>
+
+        {item.overview && (
+          <p
+            className={cn(
+              "mt-2.5 text-sm leading-relaxed",
+              isFeatured ? "text-white/75" : "text-muted-foreground",
+            )}
+          >
+            {item.overview}
+          </p>
+        )}
+      </div>
+
+      {/* Stacked schedule block: date and time each get their own line */}
+      <div
+        className={cn(
+          "mt-6 space-y-2 border-t pt-4",
+          isFeatured ? "border-white/15" : "border-line",
+        )}
+      >
+        <p
+          className={cn(
+            "text-[11px] font-semibold uppercase",
+            isFeatured ? "text-white/90" : "text-foreground",
+          )}
+        >
+          {dayLabel}
+        </p>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 text-xs font-medium",
+              isFeatured ? "text-accent" : "text-muted-foreground",
+            )}
+          >
+            <FiClock size={13} className="shrink-0" aria-hidden="true" />
+            <span>{timeLabel}</span>
+          </span>
+
+          {href && (
+            <span
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1 text-[11px] font-bold tracking-[0.12em] uppercase",
+                isFeatured ? "text-white" : "text-primary",
+              )}
+            >
+              <span>View details</span>
+              <ArrowUpRightIcon
+                className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </span>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+
+  if (href) {
+    return (
+      <Link
+        href={href}
+        className="block h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        {cardBody}
+      </Link>
+    );
+  }
+
+  return cardBody;
+}
+
+export const ServiceTime = ({ services }: { services: ServiceRecord[] }) => {
+  const events = services.filter((item) => item.kind === "special");
+  const weeklyServices = services.filter((item) => item.kind === "weekly");
+
   return (
     <section id="services" className="bg-secondary scroll-mt-20 py-14 md:py-20">
-      <Container>
-        {/* Editorial masthead header */}
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+      <Container className="space-y-14">
+        {/* Special Events */}
+        {events.length > 0 && (
+          <div>
+            <div>
+              <Eyebrow label="Upcoming Gatherings" className="text-primary" />
+              <h2 className="mt-4 font-serif text-4xl leading-[1.02] font-extrabold tracking-[-0.055em] sm:text-5xl md:text-6xl">
+                Special Events
+              </h2>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {events.map((item, index) => (
+                <ServiceScheduleCard key={item._id} item={item} index={index} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Service Schedule */}
+        <div>
           <div>
             <Eyebrow label="Weekly Rhythm" className="text-primary" />
             <h2 className="mt-4 font-serif text-4xl leading-[1.02] font-extrabold tracking-[-0.055em] sm:text-5xl md:text-6xl">
@@ -58,124 +247,20 @@ export const ServiceTime = async () => {
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {services.map((s) => (
-              <span
-                key={s.id}
-                className={
-                  s.featured
-                    ? "border-navy bg-navy text-accent rounded-sm border px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.18em] uppercase"
-                    : "border-line bg-card text-muted-foreground rounded-sm border px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.18em] uppercase"
-                }
-              >
-                {s.day.slice(0, 3)}
-              </span>
-            ))}
-          </div>
+          {weeklyServices.length === 0 ? (
+            <div className="border-line bg-card mt-10 rounded-sm border border-dashed p-8">
+              <p className="text-muted-foreground text-sm">
+                Our schedule is being updated. Check back shortly.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {weeklyServices.map((item, index) => (
+                <ServiceScheduleCard key={item._id} item={item} index={index} />
+              ))}
+            </div>
+          )}
         </div>
-
-        {services.length === 0 ? (
-          <div className="border-line bg-card mt-10 rounded-sm border border-dashed p-8">
-            <p className="text-muted-foreground text-sm">
-              Our schedule is being updated. Check back shortly.
-            </p>
-          </div>
-        ) : (
-          <div
-            className={cn(
-              "mt-10 grid grid-cols-1 gap-5",
-              services.length > 1 && "md:grid-cols-2 lg:grid-cols-3",
-            )}
-          >
-            {services.map((item, index) => {
-              const isFeatured = Boolean(item.featured);
-
-              return (
-                <Card
-                  variant="shadow"
-                  key={item.id}
-                  className={cn("h-full p-6 sm:p-8", {
-                    "bg-navy border-navy text-white border-r-secondary border-b-secondary":
-                      isFeatured,
-                    "bg-card hover:bg-muted transition-colors": !isFeatured,
-                  })}
-                >
-                  <article className="flex h-full flex-col justify-between">
-                    <div>
-                      {/* Index + Day + Kind strip */}
-                      <div
-                        className={
-                          isFeatured
-                            ? "flex items-center justify-between gap-3 border-b border-white/15 pb-4"
-                            : "border-line flex items-center justify-between gap-3 border-b pb-4"
-                        }
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            className={
-                              isFeatured
-                                ? "text-accent font-mono text-xs font-bold tracking-[0.18em]"
-                                : "text-primary font-mono text-xs font-bold tracking-[0.18em]"
-                            }
-                          >
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
-                          <span
-                            className={
-                              isFeatured
-                                ? "text-[11px] font-bold tracking-[0.18em] text-white/85 uppercase"
-                                : "text-foreground text-[11px] font-bold tracking-[0.18em] uppercase"
-                            }
-                          >
-                            {item.day}
-                          </span>
-                        </div>
-
-                        <span
-                          className={
-                            isFeatured
-                              ? "rounded-sm border border-white/20 bg-white/10 px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-white uppercase"
-                              : "border-line bg-muted text-muted-foreground rounded-sm border px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] uppercase"
-                          }
-                        >
-                          {item.kind === "weekly" ? "Weekly" : "Special event"}
-                        </span>
-                      </div>
-
-                      <h3 className="mt-6 font-serif text-2xl leading-[1.08] font-extrabold tracking-[-0.03em] sm:text-3xl">
-                        {item.name}
-                      </h3>
-
-                      {item.description && (
-                        <p
-                          className={
-                            isFeatured
-                              ? "mt-3 text-sm leading-relaxed text-white/75"
-                              : "text-muted-foreground mt-3 text-sm leading-relaxed"
-                          }
-                        >
-                          {item.description}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Pinned time footer row */}
-                    <div
-                      className={
-                        isFeatured
-                          ? "text-accent mt-8 flex items-center gap-2 border-t border-white/15 pt-4 font-mono text-xs font-medium tracking-[0.06em] uppercase"
-                          : "border-line text-foreground mt-8 flex items-center gap-2 border-t pt-4 font-mono text-xs font-medium tracking-[0.06em] uppercase"
-                      }
-                    >
-                      <FiClock size={14} aria-hidden="true" />
-                      <span>{item.time}</span>
-                    </div>
-                  </article>
-                </Card>
-              );
-            })}
-          </div>
-        )}
       </Container>
     </section>
   );

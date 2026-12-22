@@ -7,7 +7,6 @@ import { GoFlame } from "react-icons/go";
 import { RiMapPinRangeLine } from "react-icons/ri";
 import { QuickHero } from "~/app/(routes)/(landing)/_components/quick-hero";
 import { Card } from "~/components/shadcn/card";
-import { Container } from "~/components/shared/container";
 import { mockProjects, type ProjectItem } from "~/lib/mock";
 import { MainContent } from "../_components/content";
 
@@ -58,29 +57,37 @@ async function ProjectDetailsContent(props: { params: PageProps<"/projects/[slug
         title={project.title}
         description={project.summary}
         others={
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-5 text-xs font-medium sm:text-sm">
-              <span className="flex items-center gap-2">
-                <RiMapPinRangeLine className="text-primary size-4" />
-                {project.location}
-              </span>
-              <span className="flex items-center gap-2">
-                <CalendarDaysIcon className="text-primary size-4" />
-                {project.timeline}
-              </span>
-            </div>
+          <Card
+            variant="surface"
+            className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+          >
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium sm:text-sm">
+                <span className="flex items-center gap-2">
+                  <RiMapPinRangeLine className="text-primary size-4" />
+                  {project.location}
+                </span>
+                <span>-</span>
+                {project.timeline && (
+                  <span className="flex items-center gap-2">
+                    <CalendarDaysIcon className="text-primary size-4" />
+                    {project.timeline}
+                  </span>
+                )}
+              </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-              <span>
-                <strong className="text-foreground font-semibold">
-                  {project.progress.raisedLabel}
-                </strong>{" "}
-                of {project.progress.goalLabel} ({project.progress.percentage}%)
-              </span>
-              <span>·</span>
-              <span>{project.progress.supportersCount} partners</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <span className="flex items-center gap-1.5">
+                  <strong className="text-foreground font-semibold">
+                    {project.progress.raisedLabel}
+                  </strong>{" "}
+                  of {project.progress.goalLabel} ({project.progress.percentage}%)
+                </span>
+                <span>-</span>
+                <span>{project.progress.supportersCount} partners</span>
+              </div>
             </div>
-          </div>
+          </Card>
         }
         footer={
           project.bannerImage && (

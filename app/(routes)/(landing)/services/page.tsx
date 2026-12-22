@@ -1,8 +1,27 @@
 import { ArrowUpRightIcon } from "lucide-react";
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { navItemsData } from "~/constants/navigation";
+import { getAllServices } from "~/sanity/data/services.data";
 import { QuickHero } from "../_components/quick-hero";
 import { Expressions } from "./_components/expressions";
 import { FindUs } from "./_components/find-us";
 import { ServiceTime } from "./_components/service-time";
+
+const navItem = navItemsData("/services");
+
+export const metadata: Metadata = {
+  title: navItem?.mobileLabel,
+  description: navItem?.description,
+  alternates: navItem?.alternates,
+};
+
+async function ServicesScheduleSection() {
+  await connection();
+  const services = await getAllServices();
+  return <ServiceTime services={services} />;
+}
 
 export default function Services() {
   return (
@@ -23,7 +42,9 @@ export default function Services() {
           variant: "outline",
         }}
       />
-      <ServiceTime />
+      <Suspense fallback={null}>
+        <ServicesScheduleSection />
+      </Suspense>
       <Expressions />
       <FindUs />
     </div>

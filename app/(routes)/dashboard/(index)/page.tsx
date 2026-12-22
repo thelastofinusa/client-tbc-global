@@ -274,7 +274,7 @@ export default function Dashboard() {
   }
 
   return (
-    <Container size="sm">
+    <Container size="sm" className="py-4">
       <div className="flex flex-col gap-6">
         <Button nativeButton={false} render={<Link href="/" />} className="w-max">
           Bact to home
@@ -457,50 +457,51 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <Separator />
-
         {/* Dev-only toast preview (remove before shipping) */}
         {process.env.NODE_ENV === "development" && (
-          <div className="border-line bg-muted flex flex-col gap-3 rounded-xl border p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold tracking-wide uppercase">
-                Toast Preview Controls
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {(["success", "info", "warning", "error", "loading"] as const).map((type) => (
+          <>
+            <Separator />
+            <div className="border-line bg-muted flex flex-col gap-3 rounded-xl border p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold tracking-wide uppercase">
+                  Toast Preview Controls
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(["success", "info", "warning", "error", "loading"] as const).map((type) => (
+                    <Button
+                      key={type}
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        toast.add({
+                          type,
+                          title: `${type[0].toUpperCase()}${type.slice(1)} toast`,
+                          description: "Sample notification from Dashboard.",
+                        })
+                      }
+                    >
+                      {type}
+                    </Button>
+                  ))}
                   <Button
-                    key={type}
                     type="button"
                     size="sm"
-                    variant="outline"
+                    variant="secondary"
                     onClick={() =>
-                      toast.add({
-                        type,
-                        title: `${type[0].toUpperCase()}${type.slice(1)} toast`,
-                        description: "Sample notification from Dashboard.",
+                      previewToastManager.add({
+                        type: "success",
+                        title: "Avatar saved",
+                        description: "Your animated Gaze 3D avatar is live.",
                       })
                     }
                   >
-                    {type}
+                    Re-show sample
                   </Button>
-                ))}
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="secondary"
-                  onClick={() =>
-                    previewToastManager.add({
-                      type: "success",
-                      title: "Avatar saved",
-                      description: "Your animated Gaze 3D avatar is live.",
-                    })
-                  }
-                >
-                  Re-show sample
-                </Button>
+                </div>
               </div>
             </div>
-          </div>
+          </>
         )}
 
         <Separator />
