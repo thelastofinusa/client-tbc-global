@@ -9,7 +9,9 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   experimental: { typedEnv: true },
   // Product images uploaded from the admin editor are served by ImageKit.
-  images: { remotePatterns: [new URL("https://ik.imagekit.io/**")] },
+  images: {
+    remotePatterns: [new URL("https://ik.imagekit.io/**"), { hostname: "cdn.sanity.io" }],
+  },
   allowedDevOrigins: [process.env.NODE_ENV === "development" ? "192.168.18.*" : ""],
   turbopack: {
     rules: {
@@ -30,7 +32,12 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/release.json",
-        headers: [{ key: "Cache-Control", value: "no-store, max-age=0, must-revalidate" }],
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-store, max-age=0, must-revalidate",
+          },
+        ],
       },
     ];
   },

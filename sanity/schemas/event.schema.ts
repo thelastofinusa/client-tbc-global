@@ -64,13 +64,30 @@ export const eventSchema = defineType({
     }),
     defineField({
       name: "location",
-      title: "Location Details",
+      title: "Location",
       type: "object",
+      description: "Where this project is taking place, plus an optional map link for directions.",
+      initialValue: {
+        name: "Kudenda, Kaduna",
+        mapProvider: "google-maps",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
+      },
       fields: [
+        defineField({
+          name: "name",
+          title: "Location Name",
+          type: "string",
+          description:
+            "City, town, or community name displayed on the project page (e.g., Kudenda, Kaduna).",
+          initialValue: "Kudenda, Kaduna",
+          validation: (Rule) => Rule.required(),
+        }),
         defineField({
           name: "mapProvider",
           title: "Map Provider",
           type: "string",
+          description:
+            "Choose which map service the link opens, or select None to hide the map link (e.g., Google Maps).",
           options: {
             list: [
               { title: "None", value: "none" },
@@ -86,6 +103,9 @@ export const eventSchema = defineType({
           name: "mapUrl",
           title: "Map Link",
           type: "url",
+          description:
+            "Full share link to the pin or location (e.g., https://www.google.com/maps/search/?api=1&query=10.47837,7.368477).",
+          initialValue: "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
           hidden: ({ parent }) => !parent?.mapProvider || parent?.mapProvider === "none",
           validation: (Rule) => Rule.uri({ scheme: ["https", "http"] }),
         }),
