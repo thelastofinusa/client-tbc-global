@@ -1,8 +1,9 @@
 import type { SchemaTypeDefinition } from "sanity";
 import { blockContentType } from "./schemas/blockContentType";
-import { serviceEventDetailsSchema } from "./schemas/documents/service.document";
-import { serviceSchema } from "./schemas/service.schema";
+import { partnershipTrackSchema } from "./schemas/partnershipTrack.schema";
+import { projectSchema } from "./schemas/project.schema";
+import { projectCategorySchema } from "./schemas/projectCategory.schema";
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [blockContentType, serviceSchema, serviceEventDetailsSchema],
+  types: [blockContentType, projectSchema, projectCategorySchema, partnershipTrackSchema],
 };

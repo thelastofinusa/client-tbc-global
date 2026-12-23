@@ -6,4 +6,9 @@ import { getInitials } from "~/lib/utils";
 export const structure: StructureResolver = (S) =>
   S.list()
     .title(`${getInitials(siteConfig.title)}'s Content Studio`)
-    .items([S.documentTypeListItem("service")]);
+    .items([
+      S.documentTypeListItem("partnershipTrack"),
+      S.divider(),
+      S.documentTypeListItem("project"),
+      S.documentTypeListItem("projectCategory"),
+    ]);

@@ -1,9 +1,7 @@
 import { ArrowUpRightIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { connection } from "next/server";
-import { Suspense } from "react";
 import { navItemsData } from "~/constants/navigation";
-import { getAllServices } from "~/sanity/data/services.data";
+import { mockServices } from "~/lib/mock";
 import { QuickHero } from "../_components/quick-hero";
 import { Expressions } from "./_components/expressions";
 import { FindUs } from "./_components/find-us";
@@ -17,13 +15,9 @@ export const metadata: Metadata = {
   alternates: navItem?.alternates,
 };
 
-async function ServicesScheduleSection() {
-  await connection();
-  const services = await getAllServices();
-  return <ServiceTime services={services} />;
-}
-
 export default function Services() {
+  const services = mockServices;
+
   return (
     <div className="flex-1 overflow-x-clip">
       <QuickHero
@@ -42,9 +36,7 @@ export default function Services() {
           variant: "outline",
         }}
       />
-      <Suspense fallback={null}>
-        <ServicesScheduleSection />
-      </Suspense>
+      <ServiceTime services={services} />
       <Expressions />
       <FindUs />
     </div>

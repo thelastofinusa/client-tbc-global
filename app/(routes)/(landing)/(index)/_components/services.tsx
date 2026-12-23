@@ -6,72 +6,32 @@ import { Button } from "~/components/shadcn/button";
 import { Card } from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
-import type { ServiceRecord } from "~/sanity/data/services.data";
+import type { ServiceItem } from "~/lib/mock";
 
 const DEFAULT_LOCATION = "Kudenda, Kaduna";
 
-function formatClockTime(time?: string) {
-  if (!time) return "";
-  const [rawHour, rawMinute] = time.split(":");
-  const hour = Number(rawHour);
-  const minute = Number(rawMinute);
-  if (Number.isNaN(hour) || Number.isNaN(minute)) return time;
-
-  const period = hour >= 12 ? "PM" : "AM";
-  const twelveHour = hour % 12 || 12;
-  return `${twelveHour}:${String(minute).padStart(2, "0")} ${period}`;
-}
-
-function formatEventTime(iso?: string) {
-  if (!iso) return "";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-
-  return new Intl.DateTimeFormat("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
-}
-
-function getBadgeLabel(service: ServiceRecord) {
-  if (service.kind === "weekly" && service.weekday) {
-    return service.weekday.slice(0, 3);
+function getBadgeLabel(service: ServiceItem) {
+  if (service.day) {
+    return service.day.slice(0, 3);
   }
-
-  const startsAt = service.extraDetails?.duration?.startsAt;
-  if (startsAt) {
-    const date = new Date(startsAt);
-    if (!Number.isNaN(date.getTime())) {
-      return new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(date);
-    }
-  }
-
   return service.kind === "special" ? "EVT" : "WK";
 }
 
-function getTimeLabel(service: ServiceRecord) {
-  if (service.kind === "special") {
-    const startLabel = formatEventTime(service.extraDetails?.duration?.startsAt);
-    const endLabel = formatEventTime(service.extraDetails?.duration?.endsAt);
-    return [startLabel, endLabel].filter(Boolean).join(" – ") || "Time TBA";
-  }
-
-  const startLabel = formatClockTime(service.startTime);
-  const endLabel = formatClockTime(service.endTime);
-  return [startLabel, endLabel].filter(Boolean).join(" – ") || "Time TBA";
+function getTimeLabel(service: ServiceItem) {
+  return service.time || "Time TBA";
 }
 
-export const ServicesHeroComponent = ({ services }: { services: ServiceRecord[] }) => {
+export const ServicesHeroComponent = ({ services }: { services: ServiceItem[] }) => {
   const hasFeatured = services.some((s) => s.featured);
 
   const gatherings = services.map((s, index) => ({
-    id: s._id,
-    slug: s.kind === "special" ? s.extraDetails?.slug : undefined,
+    id: s.id,
+    slug: s.kind === "special" ? s.slug : undefined,
     kind: s.kind,
     badge: getBadgeLabel(s),
     title: s.name,
     time: getTimeLabel(s),
-    location: s.extraDetails?.location?.name || DEFAULT_LOCATION,
+    location: s.location || DEFAULT_LOCATION,
     highlight: Boolean(s.featured) || (index === 0 && !hasFeatured),
   }));
 

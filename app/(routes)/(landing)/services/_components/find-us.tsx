@@ -37,7 +37,7 @@ export const FindUs = () => {
               <Button
                 variant="red"
                 size="lg"
-                className="mt-5 w-full rounded-sm sm:w-auto"
+                className="mt-5 w-full sm:w-auto"
                 nativeButton={false}
                 render={
                   <a href={siteConfig.map.direction} target="_blank" rel="noopener noreferrer" />

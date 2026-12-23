@@ -6,98 +6,26 @@ import { FiClock } from "react-icons/fi";
 import { Card } from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
-import type { ServiceRecord } from "~/sanity/data/services.data";
+import type { ServiceItem } from "~/lib/mock";
 
-const DISPLAY_TIME_ZONE = "Africa/Lagos";
-
-function formatClockTime(time?: string) {
-  if (!time) return "";
-  const [rawHour, rawMinute] = time.split(":");
-  const hour = Number(rawHour);
-  const minute = Number(rawMinute);
-  if (Number.isNaN(hour) || Number.isNaN(minute)) return time;
-
-  const period = hour >= 12 ? "PM" : "AM";
-  const twelveHour = hour % 12 || 12;
-  return `${twelveHour}:${String(minute).padStart(2, "0")} ${period}`;
-}
-
-function formatEventDate(iso?: string) {
-  if (!iso) return "Special Date";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "Special Date";
-
-  return new Intl.DateTimeFormat("en-NG", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: DISPLAY_TIME_ZONE,
-  }).format(date);
-}
-
-function getCalendarDayKey(iso?: string) {
-  if (!iso) return "";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-
-  return new Intl.DateTimeFormat("en-CA", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    timeZone: DISPLAY_TIME_ZONE,
-  }).format(date);
-}
-
-function formatEventTime(iso?: string) {
-  if (!iso) return "";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-
-  return new Intl.DateTimeFormat("en-NG", {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: DISPLAY_TIME_ZONE,
-  }).format(date);
-}
-
-function getScheduleMeta(item: ServiceRecord) {
+function getScheduleMeta(item: ServiceItem) {
   if (item.kind === "special") {
-    const startsAt = item.extraDetails?.duration?.startsAt;
-    const endsAt = item.extraDetails?.duration?.endsAt;
-
-    const startDayKey = getCalendarDayKey(startsAt);
-    const endDayKey = getCalendarDayKey(endsAt);
-    const isMultiDay = Boolean(startDayKey && endDayKey && startDayKey !== endDayKey);
-
-    const dayLabel = startsAt
-      ? isMultiDay
-        ? `${formatEventDate(startsAt)} – ${formatEventDate(endsAt)}`
-        : formatEventDate(startsAt)
-      : "Special Date";
-
-    const startLabel = formatEventTime(startsAt) || formatClockTime(item.startTime);
-    const endLabel = formatEventTime(endsAt) || formatClockTime(item.endTime);
-
     return {
-      dayLabel,
-      timeLabel: [startLabel, endLabel].filter(Boolean).join(" – ") || "Time TBA",
+      dayLabel: item.dateLabel || item.day || "Special Date",
+      timeLabel: item.time || "Time TBA",
     };
   }
 
-  const startLabel = formatClockTime(item.startTime);
-  const endLabel = formatClockTime(item.endTime);
-
   return {
-    dayLabel: item.weekday ? `Every ${item.weekday}` : "Weekly",
-    timeLabel: [startLabel, endLabel].filter(Boolean).join(" – ") || "Time TBA",
+    dayLabel: item.day ? `Every ${item.day}` : "Weekly",
+    timeLabel: item.time || "Time TBA",
   };
 }
 
-function ServiceScheduleCard({ item, index }: { item: ServiceRecord; index: number }) {
+function ServiceScheduleCard({ item, index }: { item: ServiceItem; index: number }) {
   const isFeatured = Boolean(item.featured);
   const isSpecialEvent = item.kind === "special";
-  const slug = item.extraDetails?.slug;
-  const href = isSpecialEvent && slug ? (`/services/${slug}` as Route) : undefined;
+  const href = isSpecialEvent && item.slug ? (`/services/${item.slug}` as Route) : undefined;
   const { dayLabel, timeLabel } = getScheduleMeta(item);
 
   const cardBody = (
@@ -141,14 +69,14 @@ function ServiceScheduleCard({ item, index }: { item: ServiceRecord; index: numb
           {item.name}
         </h3>
 
-        {item.overview && (
+        {item.description && (
           <p
             className={cn(
               "mt-2.5 text-sm leading-relaxed",
               isFeatured ? "text-white/75" : "text-muted-foreground",
             )}
           >
-            {item.overview}
+            {item.description}
           </p>
         )}
       </div>
@@ -213,7 +141,7 @@ function ServiceScheduleCard({ item, index }: { item: ServiceRecord; index: numb
   return cardBody;
 }
 
-export const ServiceTime = ({ services }: { services: ServiceRecord[] }) => {
+export const ServiceTime = ({ services }: { services: ServiceItem[] }) => {
   const events = services.filter((item) => item.kind === "special");
   const weeklyServices = services.filter((item) => item.kind === "weekly");
 
@@ -232,7 +160,7 @@ export const ServiceTime = ({ services }: { services: ServiceRecord[] }) => {
 
             <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
               {events.map((item, index) => (
-                <ServiceScheduleCard key={item._id} item={item} index={index} />
+                <ServiceScheduleCard key={item.id} item={item} index={index} />
               ))}
             </div>
           </div>
@@ -256,7 +184,7 @@ export const ServiceTime = ({ services }: { services: ServiceRecord[] }) => {
           ) : (
             <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
               {weeklyServices.map((item, index) => (
-                <ServiceScheduleCard key={item._id} item={item} index={index} />
+                <ServiceScheduleCard key={item.id} item={item} index={index} />
               ))}
             </div>
           )}

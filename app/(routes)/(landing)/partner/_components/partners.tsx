@@ -1,11 +1,15 @@
-/** biome-ignore-all lint/a11y/useSemanticElements: <explanation> */
-
 "use client";
 
 import { cn } from "cn";
 import { ArrowUpRightIcon, CheckIcon, HeartHandshakeIcon } from "lucide-react";
 import Link from "next/link";
 import React from "react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "~/components/shadcn/accordion";
 import { Button } from "~/components/shadcn/button";
 import { Card } from "~/components/shadcn/card";
 import {
@@ -24,56 +28,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/shadcn/select";
+import { Skeleton } from "~/components/shadcn/skeleton";
 import { Textarea } from "~/components/shadcn/textarea";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
-
-interface PartnershipTrack {
-  id: string;
-  name: string;
-  tagline: string;
-  description: string;
-  perks: string[];
-}
-
-const tracks: PartnershipTrack[] = [
-  {
-    id: "monthly-partner",
-    name: "Monthly Partner",
-    tagline: "Steady, ongoing commitment",
-    description:
-      "Provide dependable monthly backing for weekly gatherings, ministry operations, and ongoing care in Kudenda.",
-    perks: [
-      "Consistent support for weekly services",
-      "Quarterly partnership & impact updates",
-      "Prayer covering for our leadership & team",
-    ],
-  },
-  {
-    id: "project-partner",
-    name: "Project & Outreach Partner",
-    tagline: "Targeted community impact",
-    description:
-      "Direct your support toward specific outreach drives, relief packages, or facility and media readiness projects.",
-    perks: [
-      "Focused backing for active initiatives",
-      "Milestone progress reports from the field",
-      "Option to join outreach days in person",
-    ],
-  },
-  {
-    id: "volunteer-partner",
-    name: "Volunteer & Team Partner",
-    tagline: "Time, skills & presence",
-    description:
-      "Serve alongside our team at our weekly gatherings, outreach days and community initiatives.",
-    perks: [
-      "Hands-on involvement in local ministry",
-      "Onboarding with team leads",
-      "Flexible scheduling across our weekly gatherings",
-    ],
-  },
-];
+import { siteConfig } from "~/config/site.config";
+import { getInitials, sleep } from "~/lib/utils";
+import type { PartnershipTrack } from "~/sanity/queries/partnershipTrack.query";
+import type { ProjectOption } from "~/sanity/queries/project.query";
 
 const cadenceOptions = [
   "Monthly",
@@ -82,10 +44,14 @@ const cadenceOptions = [
   "Weekly / Volunteer",
 ] as const;
 
-export const Partners: React.FC<{ projects: { slug: string; title: string }[] }> = ({
-  projects,
+export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> = ({
+  projectsPromise,
 }) => {
-  const [selectedTrack, setSelectedTrack] = React.useState<string>("monthly-partner");
+  const [tracks, setTracks] = React.useState<PartnershipTrack[]>([]);
+  const [loadingTracks, setLoadingTracks] = React.useState(true);
+  const [projects, setProjects] = React.useState<ProjectOption[]>([]);
+  const [loadingProjects, setLoadingProjects] = React.useState(true);
+  const [selectedTrack, setSelectedTrack] = React.useState<string>("");
   const [requestType, setRequestType] = React.useState<"partner" | "sponsor">("partner");
   const [projectSlug, setProjectSlug] = React.useState("");
   const [fullName, setFullName] = React.useState("");
@@ -98,55 +64,96 @@ export const Partners: React.FC<{ projects: { slug: string; title: string }[] }>
   const [submitted, setSubmitted] = React.useState(false);
   const [pending, startTransition] = React.useTransition();
 
-  // Project pages link here with ?project=<slug> to sponsor that project.
-  React.useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const slug = params.get("project");
-    if (slug && projects.some((p) => p.slug === slug)) {
-      setRequestType("sponsor");
-      setProjectSlug(slug);
-    } else if (params.get("type") === "sponsor") {
-      setRequestType("sponsor");
-    }
-  }, [projects]);
-
   const activeTrack = tracks.find((t) => t.id === selectedTrack) ?? tracks[0];
+
+  React.useEffect(() => {
+    let active = true;
+
+    const loadTracks = async () => {
+      try {
+        const res = await fetch("/api/partnership", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as { tracks?: PartnershipTrack[] };
+        if (!active) return;
+
+        const items = data.tracks ?? [];
+        setTracks(items);
+        if (items.length > 0) {
+          setSelectedTrack((prev) =>
+            prev && items.some((t) => t.id === prev) ? prev : items[0].id,
+          );
+        }
+      } catch {
+        if (active) setTracks([]);
+      } finally {
+        if (active) setLoadingTracks(false);
+      }
+    };
+
+    void loadTracks();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  React.useEffect(() => {
+    let active = true;
+
+    const applyProjects = (items: ProjectOption[]) => {
+      if (!active) return;
+      setProjects(items);
+
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get("project");
+      if (slug && items.some((p) => p.slug === slug)) {
+        setRequestType("sponsor");
+        setProjectSlug(slug);
+      } else if (params.get("type") === "sponsor") {
+        setRequestType("sponsor");
+      }
+    };
+
+    const loadProjects = async () => {
+      try {
+        if (projectsPromise && typeof projectsPromise.then === "function") {
+          const items = await projectsPromise;
+          applyProjects(items ?? []);
+          return;
+        }
+
+        const res = await fetch("/api/projects/options", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as { projects?: ProjectOption[] };
+        applyProjects(data.projects ?? []);
+      } catch {
+        if (active) setProjects([]);
+      } finally {
+        if (active) setLoadingProjects(false);
+      }
+    };
+
+    void loadProjects();
+
+    return () => {
+      active = false;
+    };
+  }, [projectsPromise]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
 
-    // startTransition(async () => {
-    //   try {
-    //     const result = await submitRequest(
-    //       requestType === "sponsor"
-    //         ? {
-    //             type: "sponsor",
-    //             name: fullName,
-    //             email,
-    //             phone,
-    //             note: notes,
-    //             company,
-    //             projectSlug: projectSlug || undefined,
-    //           }
-    //         : {
-    //             type: "partner",
-    //             name: fullName,
-    //             email,
-    //             phone,
-    //             note: notes,
-    //             company,
-    //             track: selectedTrack as keyof typeof trackNames,
-    //             cadence: frequency,
-    //           },
-    //     );
-    //
-    //     if (result.ok) setSubmitted(true);
-    //     else setError(result.message);
-    //   } catch {
-    //     setError("Something went wrong. Please try again.");
-    //   }
-    // });
+    startTransition(async () => {
+      try {
+        await sleep(1200);
+        // Replace with your server action call once wired up:
+        // const result = await submitRequest(...);
+        setSubmitted(true);
+      } catch {
+        setError("Something went wrong. Please try again.");
+      }
+    });
   };
 
   return (
@@ -171,104 +178,118 @@ export const Partners: React.FC<{ projects: { slug: string; title: string }[] }>
           {/* Left column: Editorial track accordion-list */}
           <div className="flex flex-col gap-8">
             <Card variant="shadow" className="bg-background gap-0 overflow-hidden p-0">
-              <div
-                role="radiogroup"
-                aria-label="Partnership tracks"
-                className="divide-line divide-y"
-              >
-                {tracks.map((track, index) => {
-                  const isSelected = selectedTrack === track.id && requestType === "partner";
+              {loadingTracks ? (
+                <div className="divide-line divide-y" aria-busy="true">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="flex items-start justify-between gap-4 px-6 py-5">
+                      <div className="flex flex-1 items-baseline gap-4">
+                        <Skeleton noPulse className="bg-secondary h-3.5 w-6" />
+                        <div className="flex-1 space-y-2">
+                          <Skeleton noPulse className="bg-secondary h-6 w-48" />
+                          <Skeleton noPulse className="bg-secondary h-3.5 w-36" />
+                        </div>
+                      </div>
+                      <Skeleton noPulse className="bg-secondary h-6 w-16" />
+                    </div>
+                  ))}
+                </div>
+              ) : tracks.length === 0 ? (
+                <div className="px-6 py-8 text-sm text-muted-foreground">
+                  Partnership tracks are currently being updated. You can still reach out using the
+                  form.
+                </div>
+              ) : (
+                <Accordion
+                  value={requestType === "partner" && activeTrack ? [activeTrack.id] : []}
+                  onValueChange={(values) => {
+                    const nextValue = values[values.length - 1] ?? values[0];
+                    if (!nextValue) return;
+                    setSelectedTrack(nextValue);
+                    setRequestType("partner");
+                    setSubmitted(false);
+                  }}
+                  className="divide-line divide-y"
+                >
+                  {tracks.map((track, index) => {
+                    const isSelected = activeTrack?.id === track.id && requestType === "partner";
 
-                  return (
-                    <div
-                      key={track.id}
-                      role="radio"
-                      aria-checked={isSelected}
-                      tabIndex={0}
-                      onClick={() => {
-                        setSelectedTrack(track.id);
-                        setRequestType("partner");
-                        setSubmitted(false);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setSelectedTrack(track.id);
-                          setRequestType("partner");
-                          setSubmitted(false);
-                        }
-                      }}
-                      className={cn(
-                        "group cursor-pointer transition-colors focus-visible:ring-2 focus-visible:ring-foreground focus-visible:outline-none",
-                        isSelected ? "bg-background" : "hover:bg-secondary/60",
-                      )}
-                    >
-                      <div
+                    return (
+                      <AccordionItem
+                        key={track.id}
+                        value={track.id}
                         className={cn(
-                          "flex items-start justify-between gap-4 px-6 py-5 transition-colors",
-                          isSelected && "bg-foreground text-background",
+                          "border-b-0 transition-colors",
+                          isSelected ? "bg-background" : "hover:bg-secondary/60",
                         )}
                       >
-                        <div className="flex items-baseline gap-4">
-                          <span
-                            className={cn(
-                              "font-mono text-xs font-bold tracking-[0.14em]",
-                              isSelected ? "text-background/70" : "text-muted-foreground",
-                            )}
-                          >
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
-                          <div>
-                            <h3 className="font-serif text-2xl font-extrabold tracking-[-0.03em]">
-                              {track.name}
-                            </h3>
-                            <p
+                        <AccordionTrigger
+                          className={cn(
+                            "group w-full cursor-pointer items-start justify-between gap-4 rounded-none px-6 py-5 text-left transition-colors hover:no-underline focus-visible:ring-2 focus-visible:ring-foreground focus-visible:outline-none [&>svg]:hidden",
+                            isSelected && "bg-foreground text-background",
+                          )}
+                          hideChevrons
+                        >
+                          <div className="flex items-baseline gap-4">
+                            <span
                               className={cn(
-                                "mt-0.5 text-xs font-medium",
-                                isSelected ? "text-background/75" : "text-muted-foreground",
+                                "font-mono text-xs font-bold tracking-[0.14em]",
+                                isSelected ? "text-background/70" : "text-muted-foreground",
                               )}
                             >
-                              {track.tagline}
-                            </p>
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
+                            <div>
+                              <h3 className="font-serif text-2xl font-extrabold tracking-[-0.03em]">
+                                {track.name}
+                              </h3>
+                              <p
+                                className={cn(
+                                  "mt-0.5 text-xs font-medium",
+                                  isSelected ? "text-background/75" : "text-muted-foreground",
+                                )}
+                              >
+                                {track.tagline}
+                              </p>
+                            </div>
                           </div>
-                        </div>
 
-                        <span
-                          className={cn(
-                            "border-line mt-1 inline-flex shrink-0 items-center gap-1.5 border px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] uppercase transition-colors",
-                            isSelected
-                              ? "border-background bg-background text-foreground"
-                              : "bg-secondary text-muted-foreground group-hover:text-foreground",
-                          )}
-                        >
-                          {isSelected && <CheckIcon size={12} aria-hidden="true" />}
-                          <span>{isSelected ? "Selected" : "Select"}</span>
-                        </span>
-                      </div>
+                          <span
+                            className={cn(
+                              "border-line mt-1 inline-flex shrink-0 items-center gap-1.5 border px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] uppercase transition-colors",
+                              isSelected
+                                ? "border-background bg-background text-foreground"
+                                : "bg-secondary text-muted-foreground group-hover:text-foreground",
+                            )}
+                          >
+                            {isSelected && <CheckIcon size={12} aria-hidden="true" />}
+                            <span>{isSelected ? "Selected" : "Select"}</span>
+                          </span>
+                        </AccordionTrigger>
 
-                      {isSelected && (
-                        <div className="border-line grid grid-cols-1 gap-5 border-t bg-secondary/35 px-6 py-5 md:grid-cols-12">
-                          <p className="text-muted-foreground text-sm leading-relaxed md:col-span-7">
-                            {track.description}
-                          </p>
-                          <ul className="border-line space-y-2 border-t pt-4 text-xs md:col-span-5 md:border-t-0 md:border-l md:pt-0 md:pl-5">
-                            {track.perks.map((perk) => (
-                              <li key={perk} className="flex items-start gap-2">
-                                <CheckIcon
-                                  size={13}
-                                  className="mt-0.5 shrink-0"
-                                  aria-hidden="true"
-                                />
-                                <span className="text-foreground/90 leading-snug">{perk}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                        <AccordionContent className="border-line border-t bg-secondary/35 p-0">
+                          <div className="grid grid-cols-1 gap-5 px-6 py-5 md:grid-cols-12">
+                            <p className="text-muted-foreground text-sm leading-relaxed md:col-span-7">
+                              {track.description}
+                            </p>
+                            <ul className="border-line space-y-2 border-t pt-4 text-xs md:col-span-5 md:border-t-0 md:border-l md:pt-0 md:pl-5">
+                              {track.perks.map((perk) => (
+                                <li key={perk} className="flex items-start gap-2">
+                                  <CheckIcon
+                                    size={13}
+                                    className="mt-0.5 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="text-foreground/90 leading-snug">{perk}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    );
+                  })}
+                </Accordion>
+              )}
             </Card>
 
             {/* Quiet secondary links */}
@@ -307,7 +328,7 @@ export const Partners: React.FC<{ projects: { slug: string; title: string }[] }>
           {/* Right column: Sticky form */}
           <Card variant="shadow" className="p-6 sm:p-8 lg:sticky lg:top-24">
             {submitted ? (
-              <div className="flex flex-col items-start gap-4 py-8" role="status">
+              <div className="flex flex-col items-start gap-4 py-8">
                 <span className="bg-primary/10 text-primary flex size-11 items-center justify-center rounded-full">
                   <HeartHandshakeIcon size={20} aria-hidden="true" />
                 </span>
@@ -344,7 +365,7 @@ export const Partners: React.FC<{ projects: { slug: string; title: string }[] }>
                     <div className="grid grid-cols-2 gap-2">
                       {(
                         [
-                          ["partner", "Partner with us"],
+                          ["partner", `Partner with ${getInitials(siteConfig.title)}`],
                           ["sponsor", "Sponsor a project"],
                         ] as const
                       ).map(([value, label]) => {
@@ -369,7 +390,7 @@ export const Partners: React.FC<{ projects: { slug: string; title: string }[] }>
                   </FieldSet>
 
                   {/* Context badge showing selected track */}
-                  {requestType === "partner" && (
+                  {requestType === "partner" && activeTrack && (
                     <div className="bg-muted flex items-center justify-between rounded-lg px-3.5 py-2.5 text-xs">
                       <span className="text-muted-foreground">Selected track</span>
                       <span className="text-foreground font-semibold">{activeTrack.name}</span>
@@ -420,26 +441,28 @@ export const Partners: React.FC<{ projects: { slug: string; title: string }[] }>
                     {requestType === "sponsor" ? (
                       <Field>
                         <FieldLabel htmlFor="sponsor-project">Sponsor</FieldLabel>
-                        <Select
-                          value={projectSlug || "__general__"}
-                          onValueChange={(val) =>
-                            setProjectSlug(!val || val === "__general__" ? "" : val)
-                          }
-                        >
-                          <SelectTrigger id="sponsor-project" className="w-full">
-                            <SelectValue placeholder="A student (general)" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="__general__">
-                              A student (general sponsorship)
-                            </SelectItem>
-                            {projects.map((project) => (
-                              <SelectItem key={project.slug} value={project.slug}>
-                                {project.title}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        {loadingProjects ? (
+                          <Skeleton noPulse className="h-12 w-full" aria-busy="true" />
+                        ) : (
+                          <Select
+                            value={projectSlug}
+                            onValueChange={(val) => setProjectSlug(val ?? "")}
+                            disabled={projects.length === 0}
+                          >
+                            <SelectTrigger id="sponsor-project" className="w-full">
+                              <SelectValue
+                                placeholder={projects[0]?.title ?? "No active projects"}
+                              />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {projects.map((project) => (
+                                <SelectItem key={project.slug} value={project.slug}>
+                                  {project.title}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
                       </Field>
                     ) : (
                       <Field>

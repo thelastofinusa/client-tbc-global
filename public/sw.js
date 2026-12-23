@@ -1,9 +1,39 @@
-const CACHE_NAME = "tbcg-pwa-v2"; // Bump this on every release
-const STATIC_ASSETS = ["/", "/logo.png", "/manifest.webmanifest"];
+const CACHE_NAME = "tbcg-pwa-v3"; // Bump this on every release
+
+const STATIC_ASSETS = [
+  "/",
+  "/manifest.webmanifest",
+  "/icons/icon-192x192.png",
+  "/icons/icon-512x512.png",
+];
+
+const CACHEABLE_PATHS = new Set([
+  "/icons/favicon-32x32.png",
+  "/icons/icon-192x192.png",
+  "/icons/icon-512x512.png",
+  "/icons/apple-touch-icon.png",
+  "/hero.avif",
+  "/about.avif",
+  "/belief.avif",
+  "/opengraph.webp",
+  "/manifest.webmanifest",
+]);
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)));
-  // Removed self.skipWaiting() so the new SW waits until the user clicks "Update"
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await Promise.allSettled(
+        STATIC_ASSETS.map(async (asset) => {
+          const response = await fetch(asset, { cache: "no-cache" });
+          if (!response.ok) {
+            throw new Error(`Failed to cache ${asset}: ${response.status}`);
+          }
+          await cache.put(asset, response);
+        }),
+      );
+    }),
+  );
+  // Waits until the user clicks "Update" (via SKIP_WAITING message)
 });
 
 self.addEventListener("message", (event) => {
@@ -34,8 +64,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
           return response;
         })
         .catch(() => caches.match(event.request).then((res) => res || caches.match("/"))),
@@ -44,28 +76,16 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Cache-first for static assets
-  if (
-    url.pathname.startsWith("/_next/static/") ||
-    [
-      "/icons/favicon-32x32.png",
-      "/icons/icon-192x192.png",
-      "/icons/icon-512x512.png",
-      "/icons/apple-touch-icon.png",
-      "/icons/favicon-32x32.png",
-      "/hero.avif",
-      "/about.avif",
-      "/belief.avif",
-      "/opengraph.webp",
-      "/manifest.webmanifest",
-    ].includes(url.pathname)
-  ) {
+  if (url.pathname.startsWith("/_next/static/") || CACHEABLE_PATHS.has(url.pathname)) {
     event.respondWith(
       caches.match(event.request).then(
         (cached) =>
           cached ||
           fetch(event.request).then((response) => {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            if (response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            }
             return response;
           }),
       ),
