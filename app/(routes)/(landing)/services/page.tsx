@@ -5,7 +5,7 @@ import { mockServices } from "~/lib/mock";
 import { QuickHero } from "../_components/quick-hero";
 import { Expressions } from "./_components/expressions";
 import { FindUs } from "./_components/find-us";
-import { ServiceTime } from "./_components/service-time";
+import { ServiceSchedule } from "./_components/schedule";
 
 const navItem = navItemsData("/services");
 
@@ -36,7 +36,7 @@ export default function Services() {
           variant: "outline",
         }}
       />
-      <ServiceTime services={services} />
+      <ServiceSchedule services={services} />
       <Expressions />
       <FindUs />
     </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { queryAllProjects, queryProjectBySlug } from "~/sanity/queries/project.query";
-import { ProjectDetailsFeed } from "./_components/project-details-feed";
+import { ProjectDetailsClient } from "./client";
 
 export async function generateStaticParams() {
   try {
@@ -38,9 +38,5 @@ export const instant = false;
 export default async function ProjectDetailsPage(props: PageProps<"/projects/[slug]">) {
   const { slug } = await props.params;
 
-  return (
-    <main className="bg-background text-foreground">
-      <ProjectDetailsFeed slug={slug} />
-    </main>
-  );
+  return <ProjectDetailsClient slug={slug} />;
 }

@@ -9,7 +9,7 @@ import { QuickHero, QuickHeroSkeleton } from "~/app/(routes)/(landing)/_componen
 import { Card } from "~/components/shadcn/card";
 import { urlFor } from "~/sanity/lib/image";
 import type { ProjectQueryResult } from "~/sanity/queries/project.query";
-import { MainContent } from "./content";
+import { MainContent } from "../_components/content";
 
 const STATUS_LABELS: Record<NonNullable<ProjectQueryResult["status"]>, string> = {
   planned: "Planned",
@@ -40,7 +40,7 @@ function formatTimeline(timeline?: ProjectQueryResult["timeline"]): string | nul
   return null;
 }
 
-export function ProjectDetailsFeed({ slug }: { slug: string }) {
+export function ProjectDetailsClient({ slug }: { slug: string }) {
   const [project, setProject] = React.useState<ProjectQueryResult | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [notFoundState, setNotFoundState] = React.useState(false);
@@ -112,79 +112,61 @@ export function ProjectDetailsFeed({ slug }: { slug: string }) {
   const supportersCount = project.progress?.supportersCount ?? 0;
 
   return (
-    <>
+    <main className="bg-background text-foreground">
       <QuickHero
         eyebrow={`${project.category ?? "Project"} · ${statusLabel}`}
         title={project.title ?? "Untitled Project"}
         description={project.summary ?? ""}
-        others={
-          <Card
-            variant="surface"
-            className="flex flex-col gap-4 w-full p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
-          >
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium sm:text-sm">
-                {project.location?.name && (
-                  <span className="flex items-center gap-2">
-                    <RiMapPinRangeLine className="text-primary size-4" />
-                    {project.location.name}
-                  </span>
-                )}
-                {project.location?.name && timelineLabel && <span>-</span>}
-                {timelineLabel && (
-                  <span className="flex items-center gap-2">
-                    <CalendarDaysIcon className="text-primary size-4" />
-                    {timelineLabel}
-                  </span>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-                <span className="flex items-center gap-1.5">
+        metaCard={{
+          variant: "surface",
+          items: [
+            ...(project.location?.name
+              ? [
+                  {
+                    icon: <RiMapPinRangeLine className="size-4" />,
+                    label: project.location.name,
+                    emphasis: true,
+                  },
+                ]
+              : []),
+            ...(timelineLabel
+              ? [{ icon: <CalendarDaysIcon className="size-4" />, label: timelineLabel }]
+              : []),
+          ],
+          secondaryItems: [
+            {
+              label: (
+                <>
                   <strong className="text-foreground font-semibold">{raisedLabel}</strong> of{" "}
                   {goalLabel} ({percentage}%)
-                </span>
-                <span>-</span>
-                <span>
-                  {supportersCount} {supportersCount === 1 ? "partner" : "partners"}
-                </span>
-              </div>
-            </div>
-          </Card>
-        }
+                </>
+              ),
+              icon: null,
+            },
+            {
+              label: `${supportersCount} ${supportersCount === 1 ? "partner" : "partners"}`,
+              icon: null,
+            },
+          ],
+        }}
         footer={
-          bannerUrl && (
-            <Card
-              variant="shadow"
-              className="relative aspect-[4/3] w-full overflow-hidden p-0 sm:aspect-[21/10]"
-            >
-              <Image
-                src={bannerUrl}
-                alt={bannerAlt}
-                className="pointer-events-none absolute inset-0 size-full object-cover object-[center_42%] max-md:object-[57%_center]"
-                fill
-                loading="eager"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/15 to-transparent"
-              />
-
-              <span className="bg-navy absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-white uppercase sm:top-5 sm:left-5">
-                <GoFlame size={13} className="text-accent" />
-                {project.code ?? "PRJ"} · {project.category ?? "Project"}
-              </span>
-
-              <div className="absolute inset-x-4 bottom-4 flex flex-col justify-between gap-2 text-white sm:inset-x-6 sm:bottom-5 sm:flex-row sm:items-end">
-                <p className="font-serif text-lg leading-tight font-bold tracking-[-0.02em] sm:text-xl">
-                  {bannerAlt}
-                </p>
-              </div>
-            </Card>
-          )
+          bannerUrl
+            ? {
+                src: bannerUrl,
+                alt: bannerAlt,
+                badge: (
+                  <>
+                    <GoFlame size={13} className="text-accent" />
+                    {project.code ?? "PRJ"} · {project.category ?? "Project"}
+                  </>
+                ),
+                title: bannerAlt,
+              }
+            : undefined
         }
       />
+
       <MainContent project={project} />
-    </>
+    </main>
   );
 }

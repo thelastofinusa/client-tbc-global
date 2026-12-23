@@ -19,10 +19,21 @@ function createRandomSeed(): string {
   return `${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`;
 }
 
+const DICEBEAR_STYLES = ["clay", "gaze-3d", "moods", "critters", "sprouts"] as const;
+
+function pickStyleFromSeed(seed: string) {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return DICEBEAR_STYLES[hash % DICEBEAR_STYLES.length];
+}
+
 export function getDiceBearAvatarUrl(seed?: string) {
   const resolvedSeed = (seed?.trim() || createRandomSeed()).toLowerCase();
   const safeSeed = encodeURIComponent(resolvedSeed);
-  return `https://api.dicebear.com/11.x/gaze-3d/svg?seed=${safeSeed}&animation=true`;
+  const style = pickStyleFromSeed(resolvedSeed);
+  return `https://api.dicebear.com/11.x/${style}/svg?seed=${safeSeed}&animation=true`;
 }
 
 export function baseUrl() {
