@@ -9,6 +9,7 @@ import { QuickHero } from "~/app/(routes)/(landing)/_components/quick-hero";
 import { Button } from "~/components/shadcn/button";
 import { Card } from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
+import { Counter } from "~/components/shared/counter";
 import { Eyebrow } from "~/components/shared/eyebrow";
 import { getServiceBySlug, mockServices, type ServiceItem } from "~/lib/mock";
 
@@ -44,6 +45,8 @@ export async function generateMetadata(props: PageProps<"/services/[slug]">): Pr
   };
 }
 
+export const instant = false;
+
 export default async function ServiceDetailsPage(props: PageProps<"/services/[slug]">) {
   const { slug } = await props.params;
   const service = getServiceBySlug(slug);
@@ -52,6 +55,8 @@ export default async function ServiceDetailsPage(props: PageProps<"/services/[sl
   const { dateLabel, timeLabel } = getEventSchedule(service);
   const locationName = service.location || DEFAULT_LOCATION;
   const registerHref = `/services/${service.slug ?? slug}/register` as Route;
+  const registeredCount = service.registeredCount ?? 0;
+  const goingCount = service.goingCount ?? 0;
 
   return (
     <main className="bg-background text-foreground">
@@ -59,45 +64,25 @@ export default async function ServiceDetailsPage(props: PageProps<"/services/[sl
         eyebrow={`${service.kind === "special" ? "Special Event" : "Service"} · ${dateLabel}`}
         title={service.name}
         description={service.description}
-        others={
-          <Card
-            variant="shadow"
-            className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
-          >
-            <div className="min-w-0 space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium sm:text-sm">
-                  <RiMapPinRangeLine className="text-primary size-4 shrink-0" />
-                  <span>{locationName}</span>
-                </span>
-              </div>
-
-              <div className="text-muted-foreground flex flex-col gap-1.5 text-xs font-medium sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1 sm:text-sm">
-                <span className="inline-flex items-center gap-2">
-                  <CalendarDaysIcon className="text-primary size-4 shrink-0" />
-                  <span>{dateLabel}</span>
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <ClockIcon className="text-primary size-4 shrink-0" />
-                  <span>{timeLabel}</span>
-                </span>
-              </div>
-            </div>
-
-            {service.kind === "special" && (
-              <Button
-                variant="red"
-                size="lg"
-                nativeButton={false}
-                render={<Link href={registerHref} />}
-                className="shrink-0"
-              >
-                <TicketIcon className="size-4" />
-                <span>Register</span>
-              </Button>
-            )}
-          </Card>
-        }
+        metaCard={{
+          variant: "shadow",
+          items: [
+            { icon: <RiMapPinRangeLine className="size-4" />, label: locationName, emphasis: true },
+          ],
+          secondaryItems: [
+            { icon: <CalendarDaysIcon className="size-4" />, label: dateLabel },
+            { icon: <ClockIcon className="size-4" />, label: timeLabel },
+          ],
+          action:
+            service.kind === "special"
+              ? {
+                  label: "Register",
+                  href: registerHref,
+                  variant: "red",
+                  icon: <TicketIcon className="size-4" />,
+                }
+              : undefined,
+        }}
       />
 
       <section className="bg-secondary py-12 md:py-16">
@@ -115,49 +100,75 @@ export default async function ServiceDetailsPage(props: PageProps<"/services/[sl
                   <p>{service.description}</p>
                 )}
               </div>
+
+              {service.kind === "special" && (
+                <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+                  <Card variant="border" className="gap-0 px-4 py-3.5 sm:px-5">
+                    <p className="text-sm text-muted-foreground">Registered</p>
+                    <Counter
+                      fromNumber={0}
+                      number={registeredCount}
+                      thousandSeparator=","
+                      className="text-2xl mt-2 sm:text-3xl font-semibold"
+                      padStart
+                      padLength={3}
+                    />
+                  </Card>
+
+                  <Card variant="border" className="gap-0 px-4 py-3.5 sm:px-5">
+                    <p className="text-sm text-muted-foreground">Going</p>
+                    <Counter
+                      fromNumber={0}
+                      number={goingCount}
+                      thousandSeparator=","
+                      className="text-2xl mt-2 sm:text-3xl font-semibold"
+                      padStart
+                      padLength={3}
+                    />
+                  </Card>
+                </div>
+              )}
             </div>
           </div>
 
-          <aside className="bg-navy border-navy space-y-5 rounded-none border p-6 text-white">
-            <p className="text-accent font-mono text-xs font-bold tracking-[0.16em] uppercase">
-              Event Details
-            </p>
+          <aside className="space-y-6 lg:sticky lg:top-32">
+            <Card variant="shadow" className="p-6 gap-0">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-primary uppercase">
+                  {service.kind === "special" ? "Admission Pass" : "Weekly Gathering"}
+                </span>
+                <span className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
+                  #{service.slug?.slice(0, 6) ?? "LIVE"}
+                </span>
+              </div>
 
-            <dl className="divide-y divide-white/15 border-y border-white/15 text-sm">
-              <div className="py-3">
-                <dt className="font-mono text-[10px] tracking-[0.14em] text-white/60 uppercase">
-                  Schedule
-                </dt>
-                <dd className="mt-1 font-medium">{dateLabel}</dd>
+              <div className="mt-5 flex items-baseline justify-between gap-4">
+                <p className="text-xl leading-none font-semibold">{timeLabel}</p>
+                <p className="text-right text-sm font-medium">{dateLabel}</p>
               </div>
-              <div className="py-3">
-                <dt className="font-mono text-[10px] tracking-[0.14em] text-white/60 uppercase">
-                  Time
-                </dt>
-                <dd className="mt-1 font-medium">{timeLabel}</dd>
-              </div>
-              <div className="py-3">
-                <dt className="font-mono text-[10px] tracking-[0.14em] text-white/60 uppercase">
-                  Location
-                </dt>
-                <dd className="mt-1 flex items-start gap-2 font-medium">
-                  <MapPinIcon className="text-accent mt-0.5 size-4 shrink-0" />
-                  <span>{locationName}</span>
-                </dd>
-              </div>
-            </dl>
 
-            {service.kind === "special" && (
-              <Button
-                variant="red"
-                size="lg"
-                nativeButton={false}
-                render={<Link href={registerHref} />}
-                className="w-full"
-              >
-                <span>Register for {service.name}</span>
-              </Button>
-            )}
+              <div className="border-line my-5 flex items-start gap-2.5 border-t border-dashed pt-4">
+                <MapPinIcon className="text-primary mt-0.5 size-4 shrink-0" />
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
+                    Venue
+                  </p>
+                  <p className="mt-0.5 text-sm font-medium">{locationName}</p>
+                </div>
+              </div>
+
+              {service.kind === "special" && (
+                <Button
+                  variant="red"
+                  size="lg"
+                  nativeButton={false}
+                  render={<Link href={registerHref} />}
+                  className="w-full"
+                >
+                  <span>Claim Spot — {service.name}</span>
+                </Button>
+              )}
+            </Card>
           </aside>
         </Container>
       </section>

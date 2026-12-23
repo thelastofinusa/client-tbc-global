@@ -40,32 +40,12 @@ export default function About() {
           href: "/projects",
           variant: "outline",
         }}
-        footer={
-          <Card
-            variant="shadow"
-            className="relative aspect-[4/3] w-full overflow-hidden p-0 sm:aspect-[21/10]"
-          >
-            <Image
-              src="/about.avif"
-              alt="Faith that moves forward."
-              className="pointer-events-none absolute inset-0 size-full object-cover object-[center_42%] max-md:object-[57%_center]"
-              fill
-              loading="eager"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/15 to-transparent"
-            />
-            <div className="absolute inset-x-4 bottom-4 flex flex-col justify-between gap-1 text-white sm:inset-x-6 sm:bottom-5 sm:flex-row sm:items-end">
-              <p className="font-serif text-lg font-bold tracking-[-0.02em] sm:text-xl">
-                Faith that moves forward.
-              </p>
-              <p className="text-[11px] tracking-[0.14em] text-white/80 uppercase">
-                Est. in Kudenda, Kaduna
-              </p>
-            </div>
-          </Card>
-        }
+        footer={{
+          src: "/about.avif",
+          alt: "Faith that moves forward.",
+          title: "Faith that moves forward.",
+          caption: "Est. in Kudenda, Kaduna",
+        }}
       />
 
       <AboutVisionComponent />

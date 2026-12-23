@@ -77,7 +77,7 @@ export const ServicesHeroComponent = ({ services }: { services: ServiceItem[] })
             {gatherings.map(({ id, slug, kind, badge, title, time, location, highlight }) => {
               const cardContent = (
                 <Card
-                  variant={highlight ? "red" : "border"}
+                  variant={highlight ? "dark" : "border"}
                   className="grid grid-cols-[64px_1fr] items-center gap-x-5 gap-y-2 px-6 py-5 sm:grid-cols-[76px_1fr_auto] sm:px-7 sm:py-6"
                 >
                   <div className="border-current/20 flex flex-col border-r pr-4">

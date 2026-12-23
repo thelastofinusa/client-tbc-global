@@ -31,6 +31,8 @@ export const mockServices: ServiceItem[] = [
     description:
       "A vibrant corporate gathering for worship, the Word, prayer, and fellowship for the whole family.",
     featured: true,
+    registeredCount: 418,
+    goingCount: 364,
   },
   {
     id: "friday-mercy",
@@ -45,8 +47,9 @@ export const mockServices: ServiceItem[] = [
     description:
       "Our gathering dedicated to fervent prayer, the ministry of the Word, and encounters with God’s mercy.",
     about: [
-      "Three evenings set apart for corporate intercession, prophetic worship, and unhurried ministry of the Word.",
-      "Whether you are coming for healing, clarity, or fresh fire, reserve a seat so our hospitality and seating teams can prepare.",
+      "Financial pressure keeps too many bright, determined students out of the classroom each term—often forcing families to choose between basic household needs and a child’s future. The Scholars Drive steps in early before those gaps become permanent, covering essential school fees, textbooks, writing materials, and uniforms so students can walk into class prepared and stay enrolled without interruption.",
+      "Beyond financial support, we believe lasting progress requires steady mentorship and a community that refuses to let any student fall behind. Each Saturday, our education team hosts guided reading clubs, homework clinics, and exam-prep sessions designed to strengthen core subjects and build real academic confidence. Throughout the year, volunteers also check in with parents and teachers to track attendance, celebrate milestones, and step in quickly whenever a student needs extra help.",
+      "By combining practical relief with consistent encouragement, The Scholars Drive gives young learners more than a seat in a classroom—it gives them the stability, tools, and belief they need to finish school strong and pursue their goals.",
     ],
     bannerImage: "/hero.avif",
     bannerAlt: "Congregation gathered for worship and prayer at The Burning Church Global",
@@ -62,6 +65,8 @@ export const mockServices: ServiceItem[] = [
     kind: "weekly",
     description:
       "An intimate evening of verse-by-verse teaching, intercession, and spiritual refreshment to anchor your week.",
+    registeredCount: 164,
+    goingCount: 141,
   },
 ];
 
