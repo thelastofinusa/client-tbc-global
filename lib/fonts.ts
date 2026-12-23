@@ -71,7 +71,7 @@ const fontSerif = localFont({
 });
 
 const fontMono = localFont({
-  src: "../public/fonts/JetBrainsMono/JetBrainsMono-VariableFont_wght.ttf",
+  src: "../public/fonts/GoogleSansCode/GoogleSansCode-VariableFont_MONO,wght.ttf",
   variable: "--font-mono",
   display: "swap",
   style: "normal",
