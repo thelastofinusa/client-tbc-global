@@ -23,7 +23,7 @@ const paths = [
     number: "02",
     tag: "Sponsorship",
     icon: GoSponsorTiers,
-    title: "Sponsor",
+    title: "Sponsor a project",
     description:
       "Support the initiatives, outreach drives, and needs that keep our community moving forward.",
     cta: "Become a sponsor",

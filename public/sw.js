@@ -1,5 +1,10 @@
 const CACHE_NAME = "tbcg-pwa-v3"; // Bump this on every release
 
+const IS_LOCALHOST =
+  self.location.hostname === "localhost" ||
+  self.location.hostname === "127.0.0.1" ||
+  self.location.hostname === "[::1]";
+
 const STATIC_ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -19,7 +24,13 @@ const CACHEABLE_PATHS = new Set([
   "/manifest.webmanifest",
 ]);
 
+function isBypassedPath(pathname) {
+  return pathname.startsWith("/studio") || pathname.startsWith("/api/");
+}
+
 self.addEventListener("install", (event) => {
+  if (IS_LOCALHOST) return;
+
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await Promise.allSettled(
@@ -43,6 +54,20 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
+  if (IS_LOCALHOST) {
+    event.waitUntil(
+      caches
+        .keys()
+        .then((keys) =>
+          Promise.all(
+            keys.filter((key) => key.startsWith("tbcg-pwa-")).map((key) => caches.delete(key)),
+          ),
+        )
+        .then(() => self.registration.unregister()),
+    );
+    return;
+  }
+
   event.waitUntil(
     caches
       .keys()
@@ -54,10 +79,12 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  if (IS_LOCALHOST) return;
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (isBypassedPath(url.pathname)) return;
 
   // Network-first for navigation/HTML so users get fresh pages when online
   if (event.request.mode === "navigate") {

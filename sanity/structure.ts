@@ -7,8 +7,10 @@ export const structure: StructureResolver = (S) =>
   S.list()
     .title(`${getInitials(siteConfig.title)}'s Content Studio`)
     .items([
+      S.documentTypeListItem("service"),
       S.documentTypeListItem("partnershipTrack"),
-      S.divider(),
       S.documentTypeListItem("project"),
       S.documentTypeListItem("projectCategory"),
+      S.documentTypeListItem("expression"),
+      S.documentTypeListItem("event"),
     ]);

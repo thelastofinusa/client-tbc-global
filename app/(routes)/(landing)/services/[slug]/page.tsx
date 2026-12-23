@@ -4,66 +4,85 @@ import { CalendarDaysIcon, ClockIcon, MapPinIcon, TicketIcon } from "lucide-reac
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import React from "react";
 import { RiMapPinRangeLine } from "react-icons/ri";
 import { QuickHero } from "~/app/(routes)/(landing)/_components/quick-hero";
 import { Button } from "~/components/shadcn/button";
 import { Card } from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
-import { Counter } from "~/components/shared/counter";
 import { Eyebrow } from "~/components/shared/eyebrow";
-import { getServiceBySlug, mockServices, type ServiceItem } from "~/lib/mock";
+import { queryEventBySlug } from "~/sanity/queries/event.query";
+import { getEventDate, getEventTime, getRegistrationState } from "../event";
 
 const DEFAULT_LOCATION = "Kudenda, Kaduna";
 
-function getEventSchedule(service: ServiceItem) {
-  return {
-    dateLabel:
-      service.kind === "special"
-        ? service.dateLabel || service.day || "Special Date"
-        : service.day
-          ? `Every ${service.day}`
-          : "Schedule TBA",
-    timeLabel: service.time || "Time TBA",
-  };
-}
-
-export async function generateStaticParams() {
-  return mockServices
-    .filter((service): service is ServiceItem & { slug: string } => Boolean(service.slug))
-    .map((service) => ({ slug: service.slug }));
-}
+export const instant = false;
 
 export async function generateMetadata(props: PageProps<"/services/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const service = getServiceBySlug(slug);
-  if (!service) return { title: "Service Not Found" };
+  const event = await queryEventBySlug(slug);
+  if (!event) return { title: "Event Not Found" };
 
   return {
-    title: service.name,
-    description: service.description,
+    title: event.title,
+    description: event.summary,
     alternates: { canonical: `/services/${slug}` },
   };
 }
 
-export const instant = false;
+function ServiceDetailsSkeleton() {
+  return (
+    <main className="bg-background text-foreground" aria-busy="true">
+      <section className="py-16 md:py-24">
+        <Container className="grid gap-10 lg:grid-cols-[1fr_360px] lg:items-start">
+          <div className="space-y-4">
+            <div className="bg-secondary h-4 w-36 rounded-xs motion-safe:animate-pulse" />
+            <div className="bg-secondary h-12 w-3/4 rounded-xs motion-safe:animate-pulse" />
+            <div className="bg-secondary h-5 w-full max-w-xl rounded-xs motion-safe:animate-pulse" />
+          </div>
+          <Card variant="shadow" className="h-64 p-6">
+            <div className="bg-secondary h-full w-full rounded-xs motion-safe:animate-pulse" />
+          </Card>
+        </Container>
+      </section>
+    </main>
+  );
+}
 
-export default async function ServiceDetailsPage(props: PageProps<"/services/[slug]">) {
-  const { slug } = await props.params;
-  const service = getServiceBySlug(slug);
-  if (!service) notFound();
+async function ServiceDetailsContent({
+  params,
+}: {
+  params: PageProps<"/services/[slug]">["params"];
+}) {
+  const { slug } = await params;
+  const event = await queryEventBySlug(slug);
+  if (!event) notFound();
 
-  const { dateLabel, timeLabel } = getEventSchedule(service);
-  const locationName = service.location || DEFAULT_LOCATION;
-  const registerHref = `/services/${service.slug ?? slug}/register` as Route;
-  const registeredCount = service.registeredCount ?? 0;
-  const goingCount = service.goingCount ?? 0;
+  const { label: dateLabel } = getEventDate(event);
+  const timeLabel = getEventTime(event);
+  const locationName = event.venue || DEFAULT_LOCATION;
+  const registerHref = event.slug ? (`/services/${event.slug}/register` as Route) : undefined;
+
+  const registrationState = getRegistrationState(event);
+  const canRegister = Boolean(registerHref) && registrationState === "open" && !event.isCancelled;
+
+  const eyebrowLabel = event.isCancelled
+    ? `Cancelled · ${dateLabel}`
+    : event.expression?.title
+      ? `${event.expression.title} · ${dateLabel}`
+      : `Special Event · ${dateLabel}`;
+
+  const mapHref =
+    event.location?.mapProvider && event.location.mapProvider !== "none"
+      ? event.location.mapUrl
+      : undefined;
 
   return (
     <main className="bg-background text-foreground">
       <QuickHero
-        eyebrow={`${service.kind === "special" ? "Special Event" : "Service"} · ${dateLabel}`}
-        title={service.name}
-        description={service.description}
+        eyebrow={eyebrowLabel}
+        title={event.title}
+        description={event.summary ?? ""}
         metaCard={{
           variant: "shadow",
           items: [
@@ -74,7 +93,7 @@ export default async function ServiceDetailsPage(props: PageProps<"/services/[sl
             { icon: <ClockIcon className="size-4" />, label: timeLabel },
           ],
           action:
-            service.kind === "special"
+            canRegister && registerHref
               ? {
                   label: "Register",
                   href: registerHref,
@@ -93,53 +112,27 @@ export default async function ServiceDetailsPage(props: PageProps<"/services/[sl
               <h2 className="font-serif text-3xl font-extrabold tracking-[-0.03em]">
                 What this gathering is about
               </h2>
-              <div className="text-foreground/85 space-y-4 text-base leading-relaxed">
-                {service.about && service.about.length > 0 ? (
-                  service.about.map((paragraph, index) => <p key={index}>{paragraph}</p>)
+              <div className="text-foreground/85 mt-4 space-y-4 text-sm leading-relaxed sm:text-base">
+                {event.about && event.about.length > 0 ? (
+                  event.about.map((item, idx) => <p key={idx}>{item}</p>)
                 ) : (
-                  <p>{service.description}</p>
+                  <p>{event.summary}</p>
                 )}
               </div>
-
-              {service.kind === "special" && (
-                <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
-                  <Card variant="border" className="gap-0 px-4 py-3.5 sm:px-5">
-                    <p className="text-sm text-muted-foreground">Registered</p>
-                    <Counter
-                      fromNumber={0}
-                      number={registeredCount}
-                      thousandSeparator=","
-                      className="text-2xl mt-2 sm:text-3xl font-semibold"
-                      padStart
-                      padLength={3}
-                    />
-                  </Card>
-
-                  <Card variant="border" className="gap-0 px-4 py-3.5 sm:px-5">
-                    <p className="text-sm text-muted-foreground">Going</p>
-                    <Counter
-                      fromNumber={0}
-                      number={goingCount}
-                      thousandSeparator=","
-                      className="text-2xl mt-2 sm:text-3xl font-semibold"
-                      padStart
-                      padLength={3}
-                    />
-                  </Card>
-                </div>
-              )}
             </div>
           </div>
 
           <aside className="space-y-6 lg:sticky lg:top-32">
-            <Card variant="shadow" className="p-6 gap-0">
+            <Card variant="shadow" className="gap-0 p-6">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-primary uppercase">
-                  {service.kind === "special" ? "Admission Pass" : "Weekly Gathering"}
+                <span className="text-primary font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
+                  {event.registrationEnabled ? "Admission Pass" : "Special Event"}
                 </span>
-                <span className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
-                  #{service.slug?.slice(0, 6) ?? "LIVE"}
-                </span>
+                {event.slug && (
+                  <span className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
+                    #{event.slug.slice(0, 6)}
+                  </span>
+                )}
               </div>
 
               <div className="mt-5 flex items-baseline justify-between gap-4">
@@ -150,14 +143,24 @@ export default async function ServiceDetailsPage(props: PageProps<"/services/[sl
               <div className="border-line my-5 flex items-start gap-2.5 border-t border-dashed pt-4">
                 <MapPinIcon className="text-primary mt-0.5 size-4 shrink-0" />
                 <div className="min-w-0">
-                  <p className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
+                  <p className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
                     Venue
                   </p>
                   <p className="mt-0.5 text-sm font-medium">{locationName}</p>
+                  {mapHref && (
+                    <a
+                      href={mapHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary mt-1.5 inline-block text-xs font-semibold underline underline-offset-4"
+                    >
+                      Open map directions
+                    </a>
+                  )}
                 </div>
               </div>
 
-              {service.kind === "special" && (
+              {canRegister && registerHref ? (
                 <Button
                   variant="red"
                   size="lg"
@@ -165,13 +168,31 @@ export default async function ServiceDetailsPage(props: PageProps<"/services/[sl
                   render={<Link href={registerHref} />}
                   className="w-full"
                 >
-                  <span>Claim Spot — {service.name}</span>
+                  <span>Claim Spot — {event.title}</span>
                 </Button>
+              ) : (
+                registrationState !== "none" && (
+                  <p className="text-muted-foreground text-center font-mono text-xs tracking-[0.1em] uppercase">
+                    {event.isCancelled
+                      ? "Event Cancelled"
+                      : registrationState === "full"
+                        ? "Registration Full"
+                        : "Registration Closed"}
+                  </p>
+                )
               )}
             </Card>
           </aside>
         </Container>
       </section>
     </main>
+  );
+}
+
+export default function ServiceDetailsPage(props: PageProps<"/services/[slug]">) {
+  return (
+    <React.Suspense fallback={<ServiceDetailsSkeleton />}>
+      <ServiceDetailsContent params={props.params} />
+    </React.Suspense>
   );
 }

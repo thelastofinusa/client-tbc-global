@@ -8,7 +8,7 @@ import { siteConfig } from "~/config/site.config";
 
 export const FindUs = () => {
   return (
-    <section id="find-us" className="bg-secondary scroll-mt-20 py-14 md:py-20">
+    <section id="find-us" className="scroll-mt-20 py-14 md:py-20">
       <Container>
         <div className="border-line bg-border grid gap-px overflow-hidden rounded-sm border lg:grid-cols-[0.85fr_1.15fr]">
           {/* Editorial copy panel */}

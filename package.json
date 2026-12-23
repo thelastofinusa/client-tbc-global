@@ -14,7 +14,8 @@
     "db:push": "drizzle-kit push",
     "db:seed": "node --env-file=.env --experimental-strip-types scripts/seed.ts",
     "clean": "rm -rf .next node_modules .keltra tsconfig.tsbuildinfo",
-    "sanity:typegen": "sanity schema extract && sanity typegen generate"
+    "sanity:typegen": "sanity schema extract && sanity typegen generate",
+    "gen:splash": "bun run scripts/generate-splash.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
@@ -74,6 +75,7 @@
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
     "drizzle-kit": "^0.31.11",
+    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },

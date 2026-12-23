@@ -1,92 +1,117 @@
 /** biome-ignore-all lint/a11y/useAnchorContent: <explanation> */
+/** biome-ignore-all lint/suspicious/noArrayIndexKey: <explanation> */
+"use client";
+
+import { cn } from "cn";
 import { ArrowUpRightIcon, FlameIcon } from "lucide-react";
 import Link from "next/link";
+import React from "react";
 import { Button } from "~/components/shadcn/button";
+import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
+import type { ExpressionQueryResult } from "~/sanity/queries/expressions.query";
 
-type Expression = {
-  _id: string;
-  slug: string;
-  title: string;
-  tagline: string;
-  schedule?: string;
-  description?: string;
-  image?: string;
-  imageAlt?: string;
-};
-
-const expressions: Expression[] = [
-  {
-    _id: "01",
-    slug: "school-of-destiny",
-    title: "School of Destiny",
-    tagline: "A discipleship and leadership development platform raising people for purpose.",
-  },
-  {
-    _id: "02",
-    slug: "school-invasion-programme",
-    title: "School Invasion Programme",
-    tagline: "Taking the gospel, prayer and godly values into schools and campuses.",
-  },
-  {
-    _id: "03",
-    slug: "ityac",
-    title: "ITYAC",
-    tagline: "A yearly gathering designed for spiritual awakening, alignment and advancement.",
-    schedule: "Yearly",
-  },
-  {
-    _id: "04",
-    slug: "sound-and-beyond-worship-meeting",
-    title: "Sound and Beyond Worship Meeting",
-    tagline: "A worship expression creating an atmosphere for spiritual encounters.",
-  },
-  {
-    _id: "05",
-    slug: "3-nights-of-mercy",
-    title: "3 Nights of Mercy",
-    tagline:
-      "A monthly gathering dedicated to prayer, the ministry of the word, and encounters with God’s mercy.",
-    schedule: "Monthly",
-  },
-  {
-    _id: "06",
-    slug: "campus-fellowship-minna",
-    title: "Campus Fellowship - Minna",
-    tagline:
-      "A campus-based expression reaching students with the gospel, building spiritual communities and raising a generation aligned with Christ.",
-  },
-  {
-    _id: "07",
-    slug: "weekly-services",
-    title: "Weekly Services",
-    tagline: "Our regular corporate gathering for worship, the Word, prayer and fellowship.",
-    schedule: "Weekly",
-  },
-];
-
-export const Expressions = async () => {
+function ExpressionsHeader() {
   return (
-    <section id="expressions" className="scroll-mt-20 py-14 md:py-20">
-      <Container>
-        {/* Editorial section header */}
-        <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-12">
-          <div className="max-w-md">
-            <Eyebrow label="Expressions" className="text-primary" />
-            <h2 className="mt-4 font-serif text-4xl font-extrabold tracking-[-0.06em] sm:text-5xl md:text-6xl md:leading-[1.02]">
-              Where the culture of the house is lived
-            </h2>
-          </div>
+    <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-12">
+      <div className="max-w-md">
+        <Eyebrow label="Expressions" className="text-primary" />
+        <h2 className="mt-4 font-serif text-4xl font-extrabold tracking-[-0.06em] sm:text-5xl md:text-6xl md:leading-[1.02]">
+          Where the culture of the house is lived
+        </h2>
+      </div>
 
-          <div className="flex flex-col items-start gap-4 lg:pb-1">
-            <p className="text-muted-foreground text-sm leading-[1.75] sm:text-base">
-              An expression is a gathering or outreach where we live out our church culture
-              together—rooted in Christ, the Word, prayer, and fellowship. Showing up isn’t about
-              obligation; it’s about valuing and prioritizing your spiritual family.
-            </p>
-          </div>
+      <div className="flex flex-col items-start gap-4 lg:pb-1">
+        <p className="text-muted-foreground text-sm leading-[1.75] sm:text-base">
+          Expressions are gathering or outreach where we live out our church culture together—rooted
+          in Christ, the Word, prayer, and fellowship.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ExpressionsSkeleton() {
+  const heights = ["h-44", "h-64", "h-36", "h-56", "h-48", "h-40"];
+
+  return (
+    <section id="expressions" className="bg-secondary scroll-mt-20 py-14 md:py-20" aria-busy="true">
+      <Container>
+        <ExpressionsHeader />
+
+        <div className="mt-10 columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
+          {heights.map((imgHeight, i) => {
+            const isLast = i === heights.length - 1;
+            return (
+              <div
+                key={i}
+                className={cn(
+                  "break-inside-avoid rounded-sm border p-6",
+                  isLast ? "bg-navy border-navy" : "border-line bg-card",
+                )}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <Skeleton noPulse className="bg-secondary h-4 w-8" />
+                    <Skeleton noPulse className="bg-secondary h-4 w-16 rounded-sm" />
+                  </div>
+                  <Skeleton noPulse className="bg-secondary h-7 w-2/3" />
+                  <div className="space-y-2">
+                    <Skeleton noPulse className="bg-secondary h-4 w-full" />
+                    <Skeleton noPulse className="bg-secondary h-4 w-5/6" />
+                  </div>
+                  {!isLast && (
+                    <Skeleton noPulse className={cn("bg-secondary w-full rounded-sm", imgHeight)} />
+                  )}
+                  {isLast && <Skeleton noPulse className="bg-secondary h-10 w-40 rounded-sm" />}
+                </div>
+              </div>
+            );
+          })}
         </div>
+      </Container>
+    </section>
+  );
+}
+
+export const Expressions = () => {
+  const [expressions, setExpressions] = React.useState<ExpressionQueryResult[]>([]);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    let active = true;
+
+    fetch("/api/expressions", { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<{ expressions?: ExpressionQueryResult[] }>;
+      })
+      .then((data) => {
+        if (!active) return;
+        setExpressions(data.expressions ?? []);
+      })
+      .catch(() => {
+        if (!active) return;
+        setExpressions([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (loading) return <ExpressionsSkeleton />;
+
+  const lastIndex = expressions.length - 1;
+
+  return (
+    <section id="expressions" className="bg-secondary scroll-mt-20 py-14 md:py-20">
+      <Container>
+        <ExpressionsHeader />
 
         {expressions.length === 0 ? (
           <div className="border-line bg-card mt-10 flex flex-col items-start gap-4 rounded-sm border border-dashed p-8">
@@ -114,38 +139,52 @@ export const Expressions = async () => {
             </div>
           </div>
         ) : (
-          <ol className="border-line bg-border mt-10 grid gap-px overflow-hidden rounded-sm border sm:grid-cols-2 lg:grid-cols-3">
+          <ol className="mt-10 columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
             {expressions.map((item, index) => {
-              const isWeekly = item.slug === "weekly-services";
+              const isLast = index === lastIndex;
+              const imageUrl = item.image?.asset?.url;
+              const imageAlt = item.image?.alt ?? item.title;
 
               return (
                 <li
                   key={item._id}
-                  className={
-                    isWeekly
-                      ? "bg-navy group relative flex flex-col justify-between p-6 text-white sm:col-span-2 lg:col-span-3 lg:flex-row lg:items-end lg:gap-10 lg:p-8"
-                      : "bg-card group relative flex flex-col justify-between p-6 transition-colors"
-                  }
+                  className={cn(
+                    "group break-inside-avoid overflow-hidden rounded-sm border transition-all duration-200",
+                    isLast
+                      ? "bg-navy border-navy text-white shadow-[4px_4px_0_0_var(--color-primary)]"
+                      : "border-line bg-card hover:border-foreground hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_var(--color-foreground)]",
+                  )}
                 >
-                  <div>
+                  {imageUrl && !isLast && (
+                    // biome-ignore lint/performance/noImgElement: Sanity CDN image
+                    <img
+                      src={imageUrl}
+                      alt={imageAlt}
+                      loading="lazy"
+                      decoding="async"
+                      className="border-line block h-auto w-full border-b object-cover"
+                    />
+                  )}
+
+                  <div className="p-6">
                     <div className="flex items-center justify-between gap-3">
                       <span
-                        className={
-                          isWeekly
-                            ? "text-accent font-mono text-xs font-bold tracking-[0.2em]"
-                            : "text-primary font-mono text-xs font-bold tracking-[0.2em]"
-                        }
+                        className={cn(
+                          "font-mono text-xs font-bold tracking-[0.2em]",
+                          isLast ? "text-accent" : "text-primary",
+                        )}
                       >
                         {String(index + 1).padStart(2, "0")}
                       </span>
 
                       {item.schedule && (
                         <span
-                          className={
-                            isWeekly
-                              ? "border-white/20 bg-white/10 rounded-sm border px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] text-white uppercase"
-                              : "border-line bg-background text-muted-foreground rounded-sm border px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] uppercase"
-                          }
+                          className={cn(
+                            "rounded-sm border px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] uppercase",
+                            isLast
+                              ? "border-white/20 bg-white/10 text-white"
+                              : "border-line bg-background text-muted-foreground",
+                          )}
                         >
                           {item.schedule}
                         </span>
@@ -153,57 +192,51 @@ export const Expressions = async () => {
                     </div>
 
                     <h3
-                      className={
-                        isWeekly
-                          ? "mt-5 font-serif text-3xl leading-[1.05] font-extrabold tracking-[-0.03em] text-white md:text-4xl"
-                          : "group-hover:text-primary mt-5 font-serif text-2xl leading-[1.08] font-extrabold tracking-[-0.03em] transition-colors"
-                      }
+                      className={cn(
+                        "mt-5 font-serif font-extrabold tracking-[-0.03em]",
+                        isLast
+                          ? "text-3xl leading-[1.05] text-white"
+                          : "group-hover:text-primary text-2xl leading-[1.08] transition-colors",
+                      )}
                     >
                       {item.title}
                     </h3>
 
-                    <p
-                      className={
-                        isWeekly
-                          ? "mt-2.5 max-w-2xl text-sm leading-relaxed text-white/75"
-                          : "text-muted-foreground mt-2.5 text-sm leading-relaxed"
-                      }
-                    >
-                      {item.tagline}
-                    </p>
+                    {item.tagline && (
+                      <p
+                        className={cn(
+                          "mt-2.5 text-sm leading-relaxed",
+                          isLast ? "text-white/75" : "text-muted-foreground",
+                        )}
+                      >
+                        {item.tagline}
+                      </p>
+                    )}
 
                     {item.description && (
                       <p
-                        className={
-                          isWeekly
-                            ? "mt-2 max-w-2xl text-sm leading-relaxed text-white/70"
-                            : "text-muted-foreground mt-2 text-sm leading-relaxed"
-                        }
+                        className={cn(
+                          "mt-2 text-sm leading-relaxed",
+                          isLast ? "text-white/70" : "text-muted-foreground",
+                        )}
                       >
                         {item.description}
                       </p>
                     )}
-                  </div>
 
-                  {isWeekly ? (
-                    <div className="mt-6 shrink-0 lg:mt-0">
-                      <Button variant="red" nativeButton={false} render={<Link href="#services" />}>
-                        <span>See the schedule</span>
-                        <ArrowUpRightIcon size={15} />
-                      </Button>
-                    </div>
-                  ) : (
-                    item.image && (
-                      // biome-ignore lint/performance/noImgElement: Sanity CDN image
-                      <img
-                        src={item.image}
-                        alt={item.imageAlt ?? item.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="border-line mt-5 aspect-[16/10] w-full rounded-sm border object-cover"
-                      />
-                    )
-                  )}
+                    {isLast && (
+                      <div className="mt-6">
+                        <Button
+                          variant="red"
+                          nativeButton={false}
+                          render={<Link href="#services" />}
+                        >
+                          <span>See the schedule</span>
+                          <ArrowUpRightIcon size={15} />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 </li>
               );
             })}
