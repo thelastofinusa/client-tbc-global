@@ -5,12 +5,14 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import React from "react";
+import { GoFlame } from "react-icons/go";
 import { RiMapPinRangeLine } from "react-icons/ri";
 import { QuickHero } from "~/app/(routes)/(landing)/_components/quick-hero";
 import { Button } from "~/components/shadcn/button";
 import { Card } from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
+import { urlFor } from "~/sanity/lib/image";
 import { queryEventBySlug } from "~/sanity/queries/event.query";
 import { getEventDate, getEventTime, getRegistrationState } from "../event";
 
@@ -63,6 +65,10 @@ async function ServiceDetailsContent({
   const locationName = event.venue || DEFAULT_LOCATION;
   const registerHref = event.slug ? (`/services/${event.slug}/register` as Route) : undefined;
 
+  const bannerUrl = event.bannerImage
+    ? urlFor(event.bannerImage).width(1600).height(800).auto("format").quality(85).url()
+    : null;
+  const bannerAlt = event.bannerImage?.alt || event.title || "Project banner";
   const registrationState = getRegistrationState(event);
   const canRegister = Boolean(registerHref) && registrationState === "open" && !event.isCancelled;
 
@@ -102,6 +108,21 @@ async function ServiceDetailsContent({
                 }
               : undefined,
         }}
+        footer={
+          bannerUrl
+            ? {
+                src: bannerUrl,
+                alt: bannerAlt,
+                badge: (
+                  <>
+                    <GoFlame size={13} className="text-accent" />
+                    {event.registrationEnabled && "Registration Ongoing"}
+                  </>
+                ),
+                title: bannerAlt,
+              }
+            : undefined
+        }
       />
 
       <section className="bg-secondary py-12 md:py-16">
