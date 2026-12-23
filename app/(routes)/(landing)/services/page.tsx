@@ -1,13 +1,11 @@
 import { ArrowUpRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { navItemsData } from "~/constants/navigation";
-import { mockServices } from "~/lib/mock";
 import { QuickHero } from "../_components/quick-hero";
 import { EventsSection } from "./_components/events";
 import { Expressions } from "./_components/expressions";
 import { FindUs } from "./_components/find-us";
 import { ServiceSchedule } from "./_components/schedule";
-import { getUpcomingEvents } from "./event";
 
 const navItem = navItemsData("/services");
 
@@ -18,9 +16,6 @@ export const metadata: Metadata = {
 };
 
 export default function Services() {
-  const services = mockServices.filter((service) => service.kind !== "special");
-  const events = getUpcomingEvents();
-
   return (
     <div className="flex-1 overflow-x-clip">
       <QuickHero
@@ -39,8 +34,8 @@ export default function Services() {
           variant: "outline",
         }}
       />
-      <ServiceSchedule services={services} />
-      <EventsSection events={events} />
+      <ServiceSchedule />
+      <EventsSection />
       <Expressions />
       <FindUs />
     </div>

@@ -1,5 +1,6 @@
 import { Handshake } from "lucide-react";
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { apiVersion } from "../env";
 
 export const partnershipTrackSchema = defineType({
   name: "partnershipTrack",
@@ -61,7 +62,7 @@ export const partnershipTrackSchema = defineType({
       type: "number",
       description: "Lower numbers appear first (e.g., 0, 1, 2).",
       initialValue: async (_params, context) => {
-        const client = context.getClient({ apiVersion: "2024-01-01" });
+        const client = context.getClient({ apiVersion });
         const highest = await client.fetch<number | null>(
           `*[_type == "partnershipTrack" && defined(order)] | order(order desc)[0].order`,
         );
@@ -80,7 +81,7 @@ export const partnershipTrackSchema = defineType({
             const publishedId = docId.replace(/^drafts\./, "");
             const draftId = `drafts.${publishedId}`;
 
-            const client = context.getClient({ apiVersion: "2024-01-01" });
+            const client = context.getClient({ apiVersion });
             const conflict = await client.fetch<{ name?: string } | null>(
               `*[_type == "partnershipTrack" && order == $order && !(_id in [$publishedId, $draftId])][0]{ name }`,
               { order: value, publishedId, draftId },

@@ -1,4 +1,4 @@
-import { type EventItem, mockEvents } from "~/lib/mock";
+import type { EventQueryResult } from "~/sanity/queries/event.query";
 
 const TIME_ZONE = "Africa/Lagos";
 
@@ -8,9 +8,15 @@ const format = (date: Date, options: Intl.DateTimeFormatOptions) =>
 const toDayKey = (date: Date) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(date); // YYYY-MM-DD
 
-export function getEventDate({ startsAt, endsAt }: Pick<EventItem, "startsAt" | "endsAt">) {
+type EventRangeInput = Pick<EventQueryResult, "startsAt" | "endsAt">;
+
+export function getEventDate({ startsAt, endsAt }: EventRangeInput) {
+  if (!startsAt) {
+    return { month: "TBA", day: "—", label: "Date TBA" };
+  }
+
   const start = new Date(startsAt);
-  const end = new Date(endsAt);
+  const end = endsAt ? new Date(endsAt) : start;
   const month = format(start, { month: "short" });
   const endMonth = format(end, { month: "short" });
   const startDay = format(start, { day: "numeric" });
@@ -33,31 +39,34 @@ export function getEventDate({ startsAt, endsAt }: Pick<EventItem, "startsAt" | 
   };
 }
 
-export function getEventTime({ startsAt, endsAt }: Pick<EventItem, "startsAt" | "endsAt">) {
+export function getEventTime({ startsAt, endsAt }: EventRangeInput) {
+  if (!startsAt) return "Time TBA";
+
   const start = new Date(startsAt);
-  const end = new Date(endsAt);
   const time: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit", hour12: true };
+
+  if (!endsAt) return format(start, time);
+
+  const end = new Date(endsAt);
   if (toDayKey(start) !== toDayKey(end)) return `Starts ${format(start, time)}`;
   return `${format(start, time)} – ${format(end, time)}`;
 }
 
 export type RegistrationState = "open" | "full" | "closed" | "none";
 
-export function getRegistrationState(event: EventItem, now = new Date()): RegistrationState {
+export function getRegistrationState(
+  event: Pick<EventQueryResult, "registrationEnabled" | "registrationClosesAt" | "capacity">,
+  options?: { now?: Date; spotsLeft?: number },
+): RegistrationState {
   if (!event.registrationEnabled) return "none";
-  if (event.registrationClosesAt && new Date(event.registrationClosesAt) < now) return "closed";
-  if (event.capacity !== undefined && event.spotsLeft !== undefined && event.spotsLeft <= 0) {
+
+  if (options?.now && event.registrationClosesAt) {
+    if (new Date(event.registrationClosesAt) < options.now) return "closed";
+  }
+
+  if (event.capacity !== undefined && options?.spotsLeft !== undefined && options.spotsLeft <= 0) {
     return "full";
   }
+
   return "open";
-}
-
-export function getUpcomingEvents(now = new Date()) {
-  return mockEvents
-    .filter((event) => new Date(event.endsAt) >= now)
-    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
-}
-
-export function getEventBySlug(slug: string) {
-  return mockEvents.find((event) => event.slug === slug);
 }

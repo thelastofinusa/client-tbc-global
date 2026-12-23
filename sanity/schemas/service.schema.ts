@@ -26,14 +26,14 @@ export const serviceSchema = defineType({
       options: { source: "title", maxLength: 96 },
       validation: (Rule) => Rule.required(),
     }),
-    // defineField({
-    //   name: "expression",
-    //   title: "Expression",
-    //   type: "reference",
-    //   to: [{ type: "expression" }],
-    //   description:
-    //     "Optional. The Expression this service belongs to (e.g., Weekly Services). Leave empty if it doesn't belong to one.",
-    // }),
+    defineField({
+      name: "expression",
+      title: "Expression",
+      type: "reference",
+      to: [{ type: "expression" }],
+      description:
+        "Optional. The Expression this service belongs to (e.g., Weekly Services). Leave empty if it doesn't belong to one.",
+    }),
     defineField({
       name: "description",
       title: "Short Description",
@@ -174,9 +174,9 @@ export const serviceSchema = defineType({
       type: "number",
       description: "Lower numbers appear first (e.g., 0, 1, 2).",
       initialValue: async (_params, context) => {
-        const client = context.getClient({ apiVersion: "2024-01-01" });
+        const client = context.getClient({ apiVersion });
         const highest = await client.fetch<number | null>(
-          `*[_type == "partnershipTrack" && defined(order)] | order(order desc)[0].order`,
+          `*[_type == "service" && defined(order)] | order(order desc)[0].order`,
         );
         return (highest ?? 0) + 1;
       },
@@ -193,9 +193,9 @@ export const serviceSchema = defineType({
             const publishedId = docId.replace(/^drafts\./, "");
             const draftId = `drafts.${publishedId}`;
 
-            const client = context.getClient({ apiVersion: "2024-01-01" });
+            const client = context.getClient({ apiVersion });
             const conflict = await client.fetch<{ name?: string } | null>(
-              `*[_type == "partnershipTrack" && order == $order && !(_id in [$publishedId, $draftId])][0]{ name }`,
+              `*[_type == "service" && order == $order && !(_id in [$publishedId, $draftId])][0]{ name }`,
               { order: value, publishedId, draftId },
             );
 

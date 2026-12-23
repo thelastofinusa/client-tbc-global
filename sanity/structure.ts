@@ -9,7 +9,8 @@ export const structure: StructureResolver = (S) =>
     .items([
       S.documentTypeListItem("service"),
       S.documentTypeListItem("partnershipTrack"),
-      S.divider(),
       S.documentTypeListItem("project"),
       S.documentTypeListItem("projectCategory"),
+      S.documentTypeListItem("expression"),
+      S.documentTypeListItem("event"),
     ]);

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 import { assetPath } from "keltra";
+import { PwaSplash } from "~/components/pwa/pwa-splash";
 import { siteConfig } from "~/config/site.config";
 import { fontVariables } from "~/lib/fonts";
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     template: `%s – ${siteConfig.slogan}`,
   },
   description: siteConfig.description,
+  manifest: "/manifest.webmanifest",
   metadataBase: new URL(siteConfig.url as string),
   authors: [{ name: siteConfig.author.name, url: siteConfig.author.url }],
   generator: "Next.js",
@@ -30,7 +32,6 @@ export const metadata: Metadata = {
       },
     ],
   },
-
   twitter: {
     card: "summary_large_image",
     title: siteConfig.title,
@@ -85,16 +86,35 @@ export const metadata: Metadata = {
     capable: true,
     title: siteConfig.slogan,
     statusBarStyle: "default",
+    startupImage: [
+      {
+        url: assetPath("/splash/apple-splash-1320x2868.png"),
+        media:
+          "(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3)",
+      },
+      {
+        url: assetPath("/splash/apple-splash-1206x2622.png"),
+        media:
+          "(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3)",
+      },
+      {
+        url: assetPath("/splash/apple-splash-1179x2556.png"),
+        media:
+          "(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)",
+      },
+      {
+        url: assetPath("/splash/apple-splash-1170x2532.png"),
+        media:
+          "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)",
+      },
+    ],
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   colorScheme: "only light", // "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "white" },
-    // { media: "(prefers-color-scheme: dark)", color: "black" },
-  ],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#a42024" }],
 };
 
 export default function RootLayout(props: Readonly<LayoutProps<"/">>) {
@@ -103,9 +123,12 @@ export default function RootLayout(props: Readonly<LayoutProps<"/">>) {
       lang="en"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={fontVariables("h-full antialiased")}
+      className={fontVariables("h-full antialiased bg-background")}
     >
-      <body className="flex min-h-full flex-col">{props.children}</body>
+      <body className="flex min-h-full flex-col">
+        <PwaSplash name={siteConfig.slogan} logoSrc={assetPath("/icons/icon-512x512.png")} />
+        {props.children}
+      </body>
     </html>
   );
 }

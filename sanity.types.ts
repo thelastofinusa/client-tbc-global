@@ -15,11 +15,11 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
-export type ProjectCategoryReference = {
+export type ExpressionReference = {
   _ref: string;
   _type: "reference";
   _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "projectCategory";
+  [internalGroqTypeReferenceTo]?: "expression";
 };
 
 export type SanityImageAssetReference = {
@@ -27,6 +27,137 @@ export type SanityImageAssetReference = {
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type Event = {
+  _id: string;
+  _type: "event";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+  summary?: string;
+  expression?: ExpressionReference;
+  startsAt?: string;
+  endsAt?: string;
+  venue?: string;
+  location?: {
+    mapProvider?:
+      "none" | "google-maps" | "apple-maps" | "openstreetmap" | "waze";
+    mapUrl?: string;
+  };
+  registrationEnabled?: boolean;
+  registrationClosesAt?: string;
+  capacity?: number;
+  about?: Array<string>;
+  bannerImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  featured?: boolean;
+  isCancelled?: boolean;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
+};
+
+export type Service = {
+  _id: string;
+  _type: "service";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+  expression?: ExpressionReference;
+  description?: string;
+  weekday?:
+    | "monday"
+    | "tuesday"
+    | "wednesday"
+    | "thursday"
+    | "friday"
+    | "saturday"
+    | "sunday";
+  startTime?: string;
+  endTime?: string;
+  location?: {
+    name?: string;
+    mapProvider?:
+      "none" | "google-maps" | "apple-maps" | "openstreetmap" | "waze";
+    mapUrl?: string;
+  };
+  featured?: boolean;
+  attendanceEnabled?: boolean;
+  isActive?: boolean;
+  order?: number;
+};
+
+export type Expression = {
+  _id: string;
+  _type: "expression";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+  order?: number;
+  tagline?: string;
+  schedule?: "Weekly" | "Monthly" | "Yearly";
+  description?: string;
+  image?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+};
+
+export type PartnershipTrack = {
+  _id: string;
+  _type: "partnershipTrack";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  id?: Slug;
+  tagline?: string;
+  description?: string;
+  perks?: Array<string>;
+  order?: number;
+};
+
+export type ProjectCategoryReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "projectCategory";
 };
 
 export type Project = {
@@ -105,22 +236,6 @@ export type Project = {
   };
 };
 
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
 export type ProjectCategory = {
   _id: string;
   _type: "projectCategory";
@@ -130,111 +245,6 @@ export type ProjectCategory = {
   title?: string;
   slug?: Slug;
   description?: string;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
-};
-
-export type ServiceEventDetailsReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "serviceEventDetails";
-};
-
-export type Service = {
-  _id: string;
-  _type: "service";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  name?: string;
-  overview?: string;
-  kind?: "weekly" | "special";
-  weekday?:
-    | "Sunday"
-    | "Monday"
-    | "Tuesday"
-    | "Wednesday"
-    | "Thursday"
-    | "Friday"
-    | "Saturday";
-  startTime?: string;
-  endTime?: string;
-  featured?: boolean;
-  order?: number;
-  extraDetails?: ServiceEventDetailsReference;
-};
-
-export type ServiceEventDetails = {
-  _id: string;
-  _type: "serviceEventDetails";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  title?: string;
-  slug?: Slug;
-  status?: "scheduled" | "happening-now" | "concluded" | "postponed";
-  duration?: {
-    startsAt?: string;
-    endsAt?: string;
-  };
-  location?: {
-    name?: string;
-    mapProvider?:
-      "none" | "google-maps" | "apple-maps" | "openstreetmap" | "waze";
-    mapUrl?: string;
-  };
-  aboutEvent?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal";
-    listItem?: never;
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
-  whatToExpect?: Array<{
-    title?: string;
-    summary?: string;
-    _key: string;
-  }>;
-  registration?: {
-    enabled?: boolean;
-    mode?: "form-builder" | "external-url";
-    externalUrl?: string;
-    submitLabel?: string;
-    formFields?: Array<{
-      label?: string;
-      name?: Slug;
-      fieldType?:
-        | "text"
-        | "email"
-        | "tel"
-        | "number"
-        | "textarea"
-        | "select"
-        | "checkbox";
-      placeholder?: string;
-      helpText?: string;
-      options?: Array<string>;
-      required?: boolean;
-      _type: "registrationField";
-      _key: string;
-    }>;
-  };
 };
 
 export type BlockContent = Array<
@@ -403,16 +413,18 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
-  | ProjectCategoryReference
+  | ExpressionReference
   | SanityImageAssetReference
-  | Project
+  | Event
   | SanityImageCrop
   | SanityImageHotspot
-  | ProjectCategory
   | Slug
-  | ServiceEventDetailsReference
   | Service
-  | ServiceEventDetails
+  | Expression
+  | PartnershipTrack
+  | ProjectCategoryReference
+  | Project
+  | ProjectCategory
   | BlockContent
   | SanityReleaseMetadata
   | SystemRelease
@@ -424,203 +436,3 @@ export type AllSanitySchemaTypes =
   | SanityAssetSourceData
   | SanityImageAsset
   | Geopoint;
-
-// Source: sanity/queries/service.query.ts
-// Variable: SERVICES_LIST_QUERY
-// Query: *[_type == "service"] | order(coalesce(order, 999) asc, _createdAt asc) {  _id,  name,  overview,  kind,  weekday,  startTime,  endTime,  featured,  order,  extraDetails -> {    show,    "slug": slug.current,    status,    duration {      startsAt,      endsAt    },    location {      name,      mapProvider,      mapUrl    },    aboutEvent,    whatToExpect[] {      _key,      title,      summary    },    registration {      enabled,      mode,      externalUrl,      submitLabel,      formFields[] {        _key,        label,        "name": name.current,        fieldType,        placeholder,        helpText,        options,        required      }    }  }}
-export type SERVICES_LIST_QUERY_RESULT = Array<{
-  _id: string;
-  name: string | null;
-  overview: string | null;
-  kind: "special" | "weekly" | null;
-  weekday:
-    | "Friday"
-    | "Monday"
-    | "Saturday"
-    | "Sunday"
-    | "Thursday"
-    | "Tuesday"
-    | "Wednesday"
-    | null;
-  startTime: string | null;
-  endTime: string | null;
-  featured: boolean | null;
-  order: number | null;
-  extraDetails: {
-    show: null;
-    slug: string | null;
-    status: "concluded" | "happening-now" | "postponed" | "scheduled" | null;
-    duration: {
-      startsAt: string | null;
-      endsAt: string | null;
-    } | null;
-    location: {
-      name: string | null;
-      mapProvider:
-        "apple-maps" | "google-maps" | "none" | "openstreetmap" | "waze" | null;
-      mapUrl: string | null;
-    } | null;
-    aboutEvent: Array<{
-      children?: Array<{
-        marks?: Array<string>;
-        text?: string;
-        _type: "span";
-        _key: string;
-      }>;
-      style?: "normal";
-      listItem?: never;
-      markDefs?: Array<{
-        href?: string;
-        _type: "link";
-        _key: string;
-      }>;
-      level?: number;
-      _type: "block";
-      _key: string;
-    }> | null;
-    whatToExpect: Array<{
-      _key: string;
-      title: string | null;
-      summary: string | null;
-    }> | null;
-    registration: {
-      enabled: boolean | null;
-      mode: "external-url" | "form-builder" | null;
-      externalUrl: string | null;
-      submitLabel: string | null;
-      formFields: Array<{
-        _key: string;
-        label: string | null;
-        name: string | null;
-        fieldType:
-          | "checkbox"
-          | "email"
-          | "number"
-          | "select"
-          | "tel"
-          | "text"
-          | "textarea"
-          | null;
-        placeholder: string | null;
-        helpText: string | null;
-        options: Array<string> | null;
-        required: boolean | null;
-      }> | null;
-    } | null;
-  } | null;
-}>;
-
-// Source: sanity/queries/service.query.ts
-// Variable: LIMITED_SERVICES_QUERY
-// Query: *[    _type == "service"    && (!defined($kind) || kind == $kind)  ] | order(coalesce(order, 999) asc, _createdAt asc)[0...$limit] {  _id,  name,  overview,  kind,  weekday,  startTime,  endTime,  featured,  order,  extraDetails -> {    show,    "slug": slug.current,    status,    duration {      startsAt,      endsAt    },    location {      name,      mapProvider,      mapUrl    },    aboutEvent,    whatToExpect[] {      _key,      title,      summary    },    registration {      enabled,      mode,      externalUrl,      submitLabel,      formFields[] {        _key,        label,        "name": name.current,        fieldType,        placeholder,        helpText,        options,        required      }    }  }}
-export type LIMITED_SERVICES_QUERY_RESULT = Array<{
-  _id: string;
-  name: string | null;
-  overview: string | null;
-  kind: "special" | "weekly" | null;
-  weekday:
-    | "Friday"
-    | "Monday"
-    | "Saturday"
-    | "Sunday"
-    | "Thursday"
-    | "Tuesday"
-    | "Wednesday"
-    | null;
-  startTime: string | null;
-  endTime: string | null;
-  featured: boolean | null;
-  order: number | null;
-  extraDetails: {
-    show: null;
-    slug: string | null;
-    status: "concluded" | "happening-now" | "postponed" | "scheduled" | null;
-    duration: {
-      startsAt: string | null;
-      endsAt: string | null;
-    } | null;
-    location: {
-      name: string | null;
-      mapProvider:
-        "apple-maps" | "google-maps" | "none" | "openstreetmap" | "waze" | null;
-      mapUrl: string | null;
-    } | null;
-    aboutEvent: Array<{
-      children?: Array<{
-        marks?: Array<string>;
-        text?: string;
-        _type: "span";
-        _key: string;
-      }>;
-      style?: "normal";
-      listItem?: never;
-      markDefs?: Array<{
-        href?: string;
-        _type: "link";
-        _key: string;
-      }>;
-      level?: number;
-      _type: "block";
-      _key: string;
-    }> | null;
-    whatToExpect: Array<{
-      _key: string;
-      title: string | null;
-      summary: string | null;
-    }> | null;
-    registration: {
-      enabled: boolean | null;
-      mode: "external-url" | "form-builder" | null;
-      externalUrl: string | null;
-      submitLabel: string | null;
-      formFields: Array<{
-        _key: string;
-        label: string | null;
-        name: string | null;
-        fieldType:
-          | "checkbox"
-          | "email"
-          | "number"
-          | "select"
-          | "tel"
-          | "text"
-          | "textarea"
-          | null;
-        placeholder: string | null;
-        helpText: string | null;
-        options: Array<string> | null;
-        required: boolean | null;
-      }> | null;
-    } | null;
-  } | null;
-}>;
-
-// Source: sanity/queries/service.query.ts
-// Variable: SPECIAL_EVENTS_QUERY
-// Query: *[    _type == "service"    && kind == "special"    && extraDetails.show == true    && defined(extraDetails.slug.current)  ] | order(extraDetails.duration.startsAt asc, coalesce(order, 999) asc) {  _id,  name,  overview,  kind,  weekday,  startTime,  endTime,  featured,  order,  extraDetails -> {    show,    "slug": slug.current,    status,    duration {      startsAt,      endsAt    },    location {      name,      mapProvider,      mapUrl    },    aboutEvent,    whatToExpect[] {      _key,      title,      summary    },    registration {      enabled,      mode,      externalUrl,      submitLabel,      formFields[] {        _key,        label,        "name": name.current,        fieldType,        placeholder,        helpText,        options,        required      }    }  }}
-export type SPECIAL_EVENTS_QUERY_RESULT = Array<never>;
-
-// Source: sanity/queries/service.query.ts
-// Variable: SERVICE_SLUGS_QUERY
-// Query: *[    _type == "service"    && extraDetails.show == true    && defined(extraDetails.slug.current)  ]{    "slug": extraDetails.slug.current  }
-export type SERVICE_SLUGS_QUERY_RESULT = Array<never>;
-
-// Source: sanity/queries/service.query.ts
-// Variable: SERVICE_BY_SLUG_QUERY
-// Query: *[    _type == "service"    && extraDetails.show == true    && extraDetails.slug.current == $slug  ][0] {  _id,  name,  overview,  kind,  weekday,  startTime,  endTime,  featured,  order,  extraDetails -> {    show,    "slug": slug.current,    status,    duration {      startsAt,      endsAt    },    location {      name,      mapProvider,      mapUrl    },    aboutEvent,    whatToExpect[] {      _key,      title,      summary    },    registration {      enabled,      mode,      externalUrl,      submitLabel,      formFields[] {        _key,        label,        "name": name.current,        fieldType,        placeholder,        helpText,        options,        required      }    }  }}
-export type SERVICE_BY_SLUG_QUERY_RESULT = null;
-
-// Query TypeMap
-declare global {
-  interface SanityQueries {
-    '\n  *[_type == "service"] | order(coalesce(order, 999) asc, _createdAt asc) {\n  _id,\n  name,\n  overview,\n  kind,\n  weekday,\n  startTime,\n  endTime,\n  featured,\n  order,\n  extraDetails -> {\n    show,\n    "slug": slug.current,\n    status,\n    duration {\n      startsAt,\n      endsAt\n    },\n    location {\n      name,\n      mapProvider,\n      mapUrl\n    },\n    aboutEvent,\n    whatToExpect[] {\n      _key,\n      title,\n      summary\n    },\n    registration {\n      enabled,\n      mode,\n      externalUrl,\n      submitLabel,\n      formFields[] {\n        _key,\n        label,\n        "name": name.current,\n        fieldType,\n        placeholder,\n        helpText,\n        options,\n        required\n      }\n    }\n  }\n}\n': SERVICES_LIST_QUERY_RESULT;
-    '\n  *[\n    _type == "service"\n    && (!defined($kind) || kind == $kind)\n  ] | order(coalesce(order, 999) asc, _createdAt asc)[0...$limit] {\n  _id,\n  name,\n  overview,\n  kind,\n  weekday,\n  startTime,\n  endTime,\n  featured,\n  order,\n  extraDetails -> {\n    show,\n    "slug": slug.current,\n    status,\n    duration {\n      startsAt,\n      endsAt\n    },\n    location {\n      name,\n      mapProvider,\n      mapUrl\n    },\n    aboutEvent,\n    whatToExpect[] {\n      _key,\n      title,\n      summary\n    },\n    registration {\n      enabled,\n      mode,\n      externalUrl,\n      submitLabel,\n      formFields[] {\n        _key,\n        label,\n        "name": name.current,\n        fieldType,\n        placeholder,\n        helpText,\n        options,\n        required\n      }\n    }\n  }\n}\n': LIMITED_SERVICES_QUERY_RESULT;
-    '\n  *[\n    _type == "service"\n    && kind == "special"\n    && extraDetails.show == true\n    && defined(extraDetails.slug.current)\n  ] | order(extraDetails.duration.startsAt asc, coalesce(order, 999) asc) {\n  _id,\n  name,\n  overview,\n  kind,\n  weekday,\n  startTime,\n  endTime,\n  featured,\n  order,\n  extraDetails -> {\n    show,\n    "slug": slug.current,\n    status,\n    duration {\n      startsAt,\n      endsAt\n    },\n    location {\n      name,\n      mapProvider,\n      mapUrl\n    },\n    aboutEvent,\n    whatToExpect[] {\n      _key,\n      title,\n      summary\n    },\n    registration {\n      enabled,\n      mode,\n      externalUrl,\n      submitLabel,\n      formFields[] {\n        _key,\n        label,\n        "name": name.current,\n        fieldType,\n        placeholder,\n        helpText,\n        options,\n        required\n      }\n    }\n  }\n}\n': SPECIAL_EVENTS_QUERY_RESULT;
-    '\n  *[\n    _type == "service"\n    && extraDetails.show == true\n    && defined(extraDetails.slug.current)\n  ]{\n    "slug": extraDetails.slug.current\n  }\n': SERVICE_SLUGS_QUERY_RESULT;
-    '\n  *[\n    _type == "service"\n    && extraDetails.show == true\n    && extraDetails.slug.current == $slug\n  ][0] {\n  _id,\n  name,\n  overview,\n  kind,\n  weekday,\n  startTime,\n  endTime,\n  featured,\n  order,\n  extraDetails -> {\n    show,\n    "slug": slug.current,\n    status,\n    duration {\n      startsAt,\n      endsAt\n    },\n    location {\n      name,\n      mapProvider,\n      mapUrl\n    },\n    aboutEvent,\n    whatToExpect[] {\n      _key,\n      title,\n      summary\n    },\n    registration {\n      enabled,\n      mode,\n      externalUrl,\n      submitLabel,\n      formFields[] {\n        _key,\n        label,\n        "name": name.current,\n        fieldType,\n        placeholder,\n        helpText,\n        options,\n        required\n      }\n    }\n  }\n}\n': SERVICE_BY_SLUG_QUERY_RESULT;
-  }
-}
-// Lets @sanity/client releases that predate the global registry read it too
-declare module "@sanity/client" {
-  interface SanityQueries extends globalThis.SanityQueries {}
-}
