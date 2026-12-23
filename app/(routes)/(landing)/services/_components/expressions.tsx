@@ -68,7 +68,7 @@ const expressions: Expression[] = [
 
 export const Expressions = async () => {
   return (
-    <section id="expressions" className="scroll-mt-20 py-14 md:py-20">
+    <section id="expressions" className="bg-secondary scroll-mt-20 py-14 md:py-20">
       <Container>
         {/* Editorial section header */}
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-12">

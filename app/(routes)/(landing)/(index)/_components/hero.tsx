@@ -65,7 +65,7 @@ export const HomeHeroComponent: React.FC = () => {
           <div className="text-center">
             <Eyebrow label="More than just a church" line={false} className="inline-flex" />
 
-            <h1 className="mt-2.5 font-serif text-[clamp(3.2rem,11vw,3.4rem)] leading-[0.94] font-extrabold tracking-[-0.045em]">
+            <h1 className="mt-2.5 font-serif text-[clamp(3.5rem,11vw,3.4rem)] leading-[0.94] font-extrabold tracking-[-0.055em]">
               <span className="text-foreground block">A place to belong.</span>
               <span className="text-foreground mt-0.5 block">
                 A people <em className="text-accent not-italic">on fire.</em>
@@ -73,8 +73,8 @@ export const HomeHeroComponent: React.FC = () => {
             </h1>
 
             <p className="text-muted-foreground mx-auto mt-3.5 max-w-sm text-sm leading-relaxed">
-              A family committed to knowing Christ and making Him known. Whether you’re new to faith
-              or looking for roots, there’s a seat at the table for you.
+              We are a family committed to knowing Christ and making Him known. Whether you’re new
+              to faith or looking for roots, there’s a seat at the table for you.
             </p>
           </div>
 

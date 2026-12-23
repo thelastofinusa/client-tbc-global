@@ -11,36 +11,23 @@ import { Card } from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
 import { Counter } from "~/components/shared/counter";
 import { Eyebrow } from "~/components/shared/eyebrow";
-import { getServiceBySlug, mockServices, type ServiceItem } from "~/lib/mock";
+import { mockEvents } from "~/lib/mock";
+import { getEventBySlug, getEventDate, getEventTime, getRegistrationState } from "../event";
 
 const DEFAULT_LOCATION = "Kudenda, Kaduna";
 
-function getEventSchedule(service: ServiceItem) {
-  return {
-    dateLabel:
-      service.kind === "special"
-        ? service.dateLabel || service.day || "Special Date"
-        : service.day
-          ? `Every ${service.day}`
-          : "Schedule TBA",
-    timeLabel: service.time || "Time TBA",
-  };
-}
-
 export async function generateStaticParams() {
-  return mockServices
-    .filter((service): service is ServiceItem & { slug: string } => Boolean(service.slug))
-    .map((service) => ({ slug: service.slug }));
+  return mockEvents.map((event) => ({ slug: event.slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/services/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const service = getServiceBySlug(slug);
-  if (!service) return { title: "Service Not Found" };
+  const event = getEventBySlug(slug);
+  if (!event) return { title: "Event Not Found" };
 
   return {
-    title: service.name,
-    description: service.description,
+    title: event.title,
+    description: event.summary,
     alternates: { canonical: `/services/${slug}` },
   };
 }
@@ -49,21 +36,34 @@ export const instant = false;
 
 export default async function ServiceDetailsPage(props: PageProps<"/services/[slug]">) {
   const { slug } = await props.params;
-  const service = getServiceBySlug(slug);
-  if (!service) notFound();
+  const event = getEventBySlug(slug);
+  if (!event) notFound();
 
-  const { dateLabel, timeLabel } = getEventSchedule(service);
-  const locationName = service.location || DEFAULT_LOCATION;
-  const registerHref = `/services/${service.slug ?? slug}/register` as Route;
-  const registeredCount = service.registeredCount ?? 0;
-  const goingCount = service.goingCount ?? 0;
+  const { label: dateLabel } = getEventDate(event);
+  const timeLabel = getEventTime(event);
+  const locationName = event.venue || DEFAULT_LOCATION;
+  const registerHref = `/services/${event.slug}/register` as Route;
+
+  const registrationState = getRegistrationState(event);
+  const canRegister = registrationState === "open" && !event.isCancelled;
+  const registeredCount =
+    event.capacity !== undefined && event.spotsLeft !== undefined
+      ? Math.max(0, event.capacity - event.spotsLeft)
+      : undefined;
+  const spotsLeft = event.spotsLeft;
+
+  const eyebrowLabel = event.isCancelled
+    ? `Cancelled · ${dateLabel}`
+    : event.expression?.title
+      ? `${event.expression.title} · ${dateLabel}`
+      : `Special Event · ${dateLabel}`;
 
   return (
     <main className="bg-background text-foreground">
       <QuickHero
-        eyebrow={`${service.kind === "special" ? "Special Event" : "Service"} · ${dateLabel}`}
-        title={service.name}
-        description={service.description}
+        eyebrow={eyebrowLabel}
+        title={event.title}
+        description={event.summary}
         metaCard={{
           variant: "shadow",
           items: [
@@ -73,15 +73,14 @@ export default async function ServiceDetailsPage(props: PageProps<"/services/[sl
             { icon: <CalendarDaysIcon className="size-4" />, label: dateLabel },
             { icon: <ClockIcon className="size-4" />, label: timeLabel },
           ],
-          action:
-            service.kind === "special"
-              ? {
-                  label: "Register",
-                  href: registerHref,
-                  variant: "red",
-                  icon: <TicketIcon className="size-4" />,
-                }
-              : undefined,
+          action: canRegister
+            ? {
+                label: "Register",
+                href: registerHref,
+                variant: "red",
+                icon: <TicketIcon className="size-4" />,
+              }
+            : undefined,
         }}
       />
 
@@ -93,52 +92,48 @@ export default async function ServiceDetailsPage(props: PageProps<"/services/[sl
               <h2 className="font-serif text-3xl font-extrabold tracking-[-0.03em]">
                 What this gathering is about
               </h2>
-              <div className="text-foreground/85 space-y-4 text-base leading-relaxed">
-                {service.about && service.about.length > 0 ? (
-                  service.about.map((paragraph, index) => <p key={index}>{paragraph}</p>)
-                ) : (
-                  <p>{service.description}</p>
-                )}
+              <div className="text-foreground/85 mt-4 space-y-4 text-sm sm:text-base leading-relaxed">
+                {event.about?.map((item) => (
+                  <p key={item}>{item}</p>
+                ))}
               </div>
 
-              {service.kind === "special" && (
-                <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
-                  <Card variant="border" className="gap-0 px-4 py-3.5 sm:px-5">
-                    <p className="text-sm text-muted-foreground">Registered</p>
-                    <Counter
-                      fromNumber={0}
-                      number={registeredCount}
-                      thousandSeparator=","
-                      className="text-2xl mt-2 sm:text-3xl font-semibold"
-                      padStart
-                      padLength={3}
-                    />
-                  </Card>
+              {event.registrationEnabled &&
+                registeredCount !== undefined &&
+                spotsLeft !== undefined && (
+                  <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+                    <Card variant="border" className="gap-0 px-4 py-3.5 sm:px-5">
+                      <p className="text-sm text-muted-foreground">Registered</p>
+                      <Counter
+                        fromNumber={0}
+                        number={registeredCount}
+                        thousandSeparator=","
+                        className="mt-2 text-2xl font-semibold sm:text-3xl"
+                      />
+                    </Card>
 
-                  <Card variant="border" className="gap-0 px-4 py-3.5 sm:px-5">
-                    <p className="text-sm text-muted-foreground">Going</p>
-                    <Counter
-                      fromNumber={0}
-                      number={goingCount}
-                      thousandSeparator=","
-                      className="text-2xl mt-2 sm:text-3xl font-semibold"
-                      padStart
-                      padLength={3}
-                    />
-                  </Card>
-                </div>
-              )}
+                    <Card variant="border" className="gap-0 px-4 py-3.5 sm:px-5">
+                      <p className="text-sm text-muted-foreground">Spots Left</p>
+                      <Counter
+                        fromNumber={0}
+                        number={spotsLeft}
+                        thousandSeparator=","
+                        className="mt-2 text-2xl font-semibold sm:text-3xl"
+                      />
+                    </Card>
+                  </div>
+                )}
             </div>
           </div>
 
           <aside className="space-y-6 lg:sticky lg:top-32">
-            <Card variant="shadow" className="p-6 gap-0">
+            <Card variant="shadow" className="gap-0 p-6">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[10px] font-bold tracking-[0.2em] text-primary uppercase">
-                  {service.kind === "special" ? "Admission Pass" : "Weekly Gathering"}
+                  {event.registrationEnabled ? "Admission Pass" : "Special Event"}
                 </span>
                 <span className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
-                  #{service.slug?.slice(0, 6) ?? "LIVE"}
+                  #{event.slug.slice(0, 6)}
                 </span>
               </div>
 
@@ -157,7 +152,7 @@ export default async function ServiceDetailsPage(props: PageProps<"/services/[sl
                 </div>
               </div>
 
-              {service.kind === "special" && (
+              {canRegister ? (
                 <Button
                   variant="red"
                   size="lg"
@@ -165,8 +160,18 @@ export default async function ServiceDetailsPage(props: PageProps<"/services/[sl
                   render={<Link href={registerHref} />}
                   className="w-full"
                 >
-                  <span>Claim Spot — {service.name}</span>
+                  <span>Claim Spot — {event.title}</span>
                 </Button>
+              ) : (
+                registrationState !== "none" && (
+                  <p className="text-muted-foreground text-center font-mono text-xs tracking-[0.1em] uppercase">
+                    {event.isCancelled
+                      ? "Event Cancelled"
+                      : registrationState === "full"
+                        ? "Registration Full"
+                        : "Registration Closed"}
+                  </p>
+                )
               )}
             </Card>
           </aside>

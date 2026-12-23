@@ -89,7 +89,7 @@ export const QuickHero = ({
           <div className="border-line flex flex-col gap-5 sm:gap-6 sm:pb-10">
             <Eyebrow label={eyebrow} />
 
-            <h1 className="font-serif max-w-xl text-[clamp(36px,10.5vw,76px)] leading-[0.94] font-extrabold tracking-[-0.045em] sm:tracking-[-0.06em]">
+            <h1 className="font-serif max-w-lg text-[clamp(36px,10.5vw,64px)] leading-[0.94] font-extrabold tracking-[-0.045em] sm:tracking-[-0.06em]">
               {title}
             </h1>
 
@@ -97,7 +97,7 @@ export const QuickHero = ({
               {aside ? (
                 <div className="min-w-0 flex-1">{aside}</div>
               ) : (
-                <div className="min-w-0 max-w-xl space-y-4">
+                <div className="w-full max-w-xl space-y-4">
                   {description && (
                     <p className="text-muted-foreground text-sm leading-relaxed sm:text-base">
                       {description}

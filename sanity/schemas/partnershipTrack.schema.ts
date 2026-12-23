@@ -59,7 +59,7 @@ export const partnershipTrackSchema = defineType({
       name: "order",
       title: "Display Order",
       type: "number",
-      description: "Lower numbers appear first on the Partner page (e.g., 1, 2, 3).",
+      description: "Lower numbers appear first (e.g., 0, 1, 2).",
       initialValue: async (_params, context) => {
         const client = context.getClient({ apiVersion: "2024-01-01" });
         const highest = await client.fetch<number | null>(

@@ -57,7 +57,6 @@ export const ServiceSchedule: React.FC<{ services: ServiceItem[] }> = ({ service
                     variant={isFeatured ? "dark" : "shadow"}
                     className={cn(
                       "group relative flex h-full flex-col justify-between p-6 shadow-md transition-transform duration-200 sm:p-7",
-                      isFeatured && "border-secondary border",
                       href && "hover:-translate-y-0.5",
                     )}
                   >
