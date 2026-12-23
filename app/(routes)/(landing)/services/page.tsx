@@ -1,10 +1,23 @@
 import { ArrowUpRightIcon } from "lucide-react";
+import type { Metadata } from "next";
+import { navItemsData } from "~/constants/navigation";
+import { mockServices } from "~/lib/mock";
 import { QuickHero } from "../_components/quick-hero";
 import { Expressions } from "./_components/expressions";
 import { FindUs } from "./_components/find-us";
 import { ServiceTime } from "./_components/service-time";
 
+const navItem = navItemsData("/services");
+
+export const metadata: Metadata = {
+  title: navItem?.mobileLabel,
+  description: navItem?.description,
+  alternates: navItem?.alternates,
+};
+
 export default function Services() {
+  const services = mockServices;
+
   return (
     <div className="flex-1 overflow-x-clip">
       <QuickHero
@@ -23,7 +36,7 @@ export default function Services() {
           variant: "outline",
         }}
       />
-      <ServiceTime />
+      <ServiceTime services={services} />
       <Expressions />
       <FindUs />
     </div>

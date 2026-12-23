@@ -1,23 +1,38 @@
 import { ChevronRightIcon } from "lucide-react";
+import type { Route } from "next";
 import Link from "next/link";
 import { RiMapPinRangeLine } from "react-icons/ri";
 import { Button } from "~/components/shadcn/button";
 import { Card } from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
-import { getServices } from "~/lib/mock";
+import type { ServiceItem } from "~/lib/mock";
 
-export const ServicesHeroComponent = async () => {
-  const services = await getServices();
+const DEFAULT_LOCATION = "Kudenda, Kaduna";
+
+function getBadgeLabel(service: ServiceItem) {
+  if (service.day) {
+    return service.day.slice(0, 3);
+  }
+  return service.kind === "special" ? "EVT" : "WK";
+}
+
+function getTimeLabel(service: ServiceItem) {
+  return service.time || "Time TBA";
+}
+
+export const ServicesHeroComponent = ({ services }: { services: ServiceItem[] }) => {
   const hasFeatured = services.some((s) => s.featured);
 
   const gatherings = services.map((s, index) => ({
     id: s.id,
-    badge: (s.weekday ?? s.day ?? s.kind).slice(0, 3),
+    slug: s.kind === "special" ? s.slug : undefined,
+    kind: s.kind,
+    badge: getBadgeLabel(s),
     title: s.name,
-    time: s.time,
-    location: s.location,
-    highlight: s.featured || (index === 0 && !hasFeatured),
+    time: getTimeLabel(s),
+    location: s.location || DEFAULT_LOCATION,
+    highlight: Boolean(s.featured) || (index === 0 && !hasFeatured),
   }));
 
   return (
@@ -59,15 +74,11 @@ export const ServicesHeroComponent = async () => {
               </Card>
             )}
 
-            {gatherings.map(({ id, badge, title, time, location, highlight }) => (
-              <li key={id}>
+            {gatherings.map(({ id, slug, kind, badge, title, time, location, highlight }) => {
+              const cardContent = (
                 <Card
                   variant={highlight ? "red" : "border"}
-                  className={
-                    highlight
-                      ? "grid grid-cols-[64px_1fr] items-center gap-x-5 gap-y-2 border-0 px-6 py-5 sm:grid-cols-[76px_1fr_auto] sm:px-7 sm:py-6"
-                      : "grid grid-cols-[64px_1fr] items-center gap-x-5 gap-y-2 px-6 py-5 sm:grid-cols-[76px_1fr_auto] sm:px-7 sm:py-6"
-                  }
+                  className="grid grid-cols-[64px_1fr] items-center gap-x-5 gap-y-2 px-6 py-5 sm:grid-cols-[76px_1fr_auto] sm:px-7 sm:py-6"
                 >
                   <div className="border-current/20 flex flex-col border-r pr-4">
                     <span
@@ -86,7 +97,7 @@ export const ServicesHeroComponent = async () => {
                           : "text-muted-foreground text-[10px] font-semibold tracking-[0.14em] uppercase"
                       }
                     >
-                      {highlight ? "Main" : "Weekly"}
+                      {highlight ? "Main" : kind === "special" ? "Event" : "Weekly"}
                     </span>
                   </div>
 
@@ -118,8 +129,20 @@ export const ServicesHeroComponent = async () => {
                     </span>
                   </div>
                 </Card>
-              </li>
-            ))}
+              );
+
+              return (
+                <li key={id}>
+                  {slug ? (
+                    <Link href={`/services/${slug}` as Route} className="block focus:outline-none">
+                      {cardContent}
+                    </Link>
+                  ) : (
+                    cardContent
+                  )}
+                </li>
+              );
+            })}
           </ol>
         </div>
       </Container>

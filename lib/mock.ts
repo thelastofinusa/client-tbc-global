@@ -1,52 +1,91 @@
-export interface ServiceGathering {
-  id: string;
-  name: string;
-  weekday?: string;
-  day?: string;
-  kind: string;
-  time: string;
-  location: string;
-  featured?: boolean;
-}
+export type ServiceKind = "weekly" | "special";
 
-export const dummyServices: ServiceGathering[] = [
+export type ServiceItem = {
+  id: string;
+  slug?: string;
+  code?: string;
+  day: string;
+  name: string;
+  time: string;
+  dateLabel?: string;
+  location: string;
+  kind: ServiceKind;
+  description?: string;
+  about?: string[];
+  bannerImage?: string;
+  bannerAlt?: string;
+  registeredCount?: number;
+  goingCount?: number;
+  featured?: boolean;
+};
+
+export const mockServices: ServiceItem[] = [
   {
-    id: "sunday-celebration",
+    id: "saturday-worship",
+    code: "SVC-01",
+    day: "Saturday",
     name: "Saturday service",
-    weekday: "Saturday",
-    kind: "Worship",
-    time: "2pm AM WAT",
-    location: "Main Sanctuary, Kudenda, Kaduna",
+    time: "2:00 PM & 4:30 PM",
+    location: "Kudenda, Kaduna",
+    kind: "weekly",
+    description:
+      "A vibrant corporate gathering for worship, the Word, prayer, and fellowship for the whole family.",
     featured: true,
   },
   {
-    id: "midweek-fire-altar",
-    name: "Midweek Word & Prayer",
-    weekday: "Wednesday",
-    kind: "Prayer",
-    time: "5:30 PM WAT",
-    location: "Chapel Hall, Kudenda, Kaduna",
-  },
-  {
-    id: "youth-ignite",
-    name: "Ignite Youth Fellowship",
+    id: "friday-mercy",
+    slug: "3-nights-of-mercy",
+    code: "EVT-01",
     day: "Friday",
-    kind: "Youth",
-    time: "4:30 PM WAT",
-    location: "Youth Lounge, Kudenda, Kaduna",
+    name: "3 Nights of Mercy",
+    time: "6:00 PM",
+    dateLabel: "Jan 16 – Jan 18",
+    location: "Kudenda, Kaduna",
+    kind: "special",
+    description:
+      "Our gathering dedicated to fervent prayer, the ministry of the Word, and encounters with God’s mercy.",
+    about: [
+      "Three evenings set apart for corporate intercession, prophetic worship, and unhurried ministry of the Word.",
+      "Whether you are coming for healing, clarity, or fresh fire, reserve a seat so our hospitality and seating teams can prepare.",
+    ],
+    bannerImage: "/hero.avif",
+    bannerAlt: "Congregation gathered for worship and prayer at The Burning Church Global",
+    registeredCount: 342,
+    goingCount: 289,
   },
   {
-    id: "home-cells",
-    name: "Neighborhood House Cells",
-    weekday: "Saturday",
-    kind: "Community",
-    time: "10:00 AM WAT",
-    location: "Across Kaduna Metro",
+    id: "wednesday-word",
+    day: "Wednesday",
+    name: "Midweek Word & Prayer",
+    time: "5:30 PM",
+    location: "Kudenda, Kaduna",
+    kind: "weekly",
+    description:
+      "An intimate evening of verse-by-verse teaching, intercession, and spiritual refreshment to anchor your week.",
   },
 ];
 
-export async function getServices(): Promise<ServiceGathering[]> {
-  return dummyServices;
+export function getLimitedServices(
+  length: number,
+  options?: { kind?: ServiceKind },
+): ServiceItem[] {
+  const safeLength = Math.max(0, length);
+  const items = options?.kind
+    ? mockServices.filter((item) => item.kind === options.kind)
+    : mockServices;
+  return items.slice(0, safeLength);
+}
+
+export function getServiceBySlug(slug: string): ServiceItem | undefined {
+  return mockServices.find((item) => item.slug === slug);
+}
+
+export function getSpecialEvents(): ServiceItem[] {
+  return mockServices.filter((item) => item.kind === "special");
+}
+
+export function getWeeklyServices(): ServiceItem[] {
+  return mockServices.filter((item) => item.kind === "weekly");
 }
 
 /**

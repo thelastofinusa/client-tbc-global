@@ -42,7 +42,7 @@ export const navItems: NavItemType[] = [
     alternates: { canonical: "/projects" },
   },
   {
-    label: "Services & Expressions",
+    label: "Services & Events",
     mobileLabel: "Gatherings & Visit",
     path: "/services",
     kind: "nav",

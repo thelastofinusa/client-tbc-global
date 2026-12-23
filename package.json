@@ -12,7 +12,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
-    "db:seed": "node --env-file=.env --experimental-strip-types scripts/seed.ts"
+    "db:seed": "node --env-file=.env --experimental-strip-types scripts/seed.ts",
+    "clean": "rm -rf .next node_modules .keltra tsconfig.tsbuildinfo",
+    "sanity:typegen": "sanity schema extract && sanity typegen generate"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

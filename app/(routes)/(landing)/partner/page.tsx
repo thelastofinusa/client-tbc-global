@@ -1,4 +1,3 @@
-import { mockProjects } from "~/lib/mock";
 import { QuickHero } from "../_components/quick-hero";
 import { Partners } from "./_components/partners";
 
@@ -14,7 +13,7 @@ export default function Partner() {
         }
         description="Partnership is how we sustain weekly gatherings, serve families in Kudenda, Kaduna, and grow practical initiatives year-round."
       />
-      <Partners projects={mockProjects.map(({ slug, title }) => ({ slug, title }))} />
+      <Partners />
     </div>
   );
 }

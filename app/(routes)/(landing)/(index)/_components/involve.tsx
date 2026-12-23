@@ -21,20 +21,22 @@ const paths = [
   },
   {
     number: "02",
-    tag: "Education",
+    tag: "Sponsorship",
     icon: GoSponsorTiers,
-    title: "Sponsor a student",
-    description: "Help a child stay in school and become part of their story.",
+    title: "Sponsor",
+    description:
+      "Support the initiatives, outreach drives, and needs that keep our community moving forward.",
     cta: "Become a sponsor",
     href: "/partner?type=sponsor",
     variant: "border" as const,
   },
   {
     number: "03",
-    tag: "Projects",
+    tag: "Partnership",
     icon: FaRegHandshake,
     title: "Partner with us",
-    description: "Walk with us on the projects we’re building across Kudenda and beyond.",
+    description:
+      "Stand with us through steady giving, active projects, or serving alongside our team.",
     cta: "Start a partnership",
     href: "/partner",
     variant: "dark" as const,
