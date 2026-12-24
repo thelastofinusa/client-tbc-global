@@ -104,6 +104,7 @@ export const members = pgTable(
       .references(() => authUsers.id, { onDelete: "cascade" }),
     fullName: text("full_name").notNull(),
     phone: text("phone"),
+    birthday: text("birthday"),
     role: memberRole("role").notNull().default("attendee"),
     status: memberStatus("status").notNull().default("pending"),
     statusReason: text("status_reason"),

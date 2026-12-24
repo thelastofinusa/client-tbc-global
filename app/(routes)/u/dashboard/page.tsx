@@ -22,16 +22,8 @@ import { Container } from "~/components/shared/container";
 
 import { useRequireVerified } from "~/hooks/use-require-verified";
 import { authClient, signOut } from "~/lib/auth/client";
+import type { SessionUser } from "~/lib/auth/server";
 import { getDiceBearAvatarUrl, getInitials } from "~/lib/utils";
-
-type SessionUser = {
-  id?: string;
-  name?: string | null;
-  email?: string | null;
-  image?: string | null;
-  emailVerified?: boolean | null;
-  createdAt?: string | Date | null;
-};
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
 
@@ -523,6 +515,12 @@ export default function Dashboard() {
             <p className="mt-1.5 text-sm font-medium">
               {isPending ? "Checking..." : user?.emailVerified ? "Verified" : "Unverified"}
             </p>
+          </div>
+          <div className="bg-card border-line rounded-xl border p-4">
+            <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+              Role
+            </p>
+            <p className="mt-1.5 text-sm font-medium">{user?.role}</p>
           </div>
         </div>
       </div>
