@@ -7,6 +7,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import React from "react";
 import { Card } from "~/components/shadcn/card";
+import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 import type { EventQueryResult } from "~/sanity/queries/event.query";
@@ -122,25 +123,22 @@ function EventsSectionSkeleton() {
     <ul className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2">
       {Array.from({ length: 2 }).map((_, i) => (
         <li key={i} className="h-full">
-          <Card
-            variant="shadow"
-            className="flex h-full flex-col gap-5 p-6 shadow-md sm:flex-row sm:p-7"
-          >
+          <Card className="flex h-full flex-col gap-5 p-6 shadow-md sm:flex-row sm:p-7">
             <div className="border-line flex shrink-0 items-baseline gap-3 border-b pb-4 sm:w-28 sm:flex-col sm:items-start sm:gap-2 sm:border-r sm:border-b-0 sm:pr-5 sm:pb-0">
-              <div className="bg-secondary h-3.5 w-10 rounded-xs motion-safe:animate-pulse" />
-              <div className="bg-secondary h-10 w-14 rounded-xs motion-safe:animate-pulse" />
+              <Skeleton className="h-3.5 w-10 rounded-xs" />
+              <Skeleton className="h-10 w-14 rounded-xs" />
             </div>
             <div className="flex min-w-0 flex-1 flex-col justify-between gap-5">
               <div className="space-y-2.5">
-                <div className="bg-secondary h-3 w-28 rounded-xs motion-safe:animate-pulse" />
-                <div className="bg-secondary h-7 w-3/4 rounded-xs motion-safe:animate-pulse" />
-                <div className="bg-secondary h-4 w-full rounded-xs motion-safe:animate-pulse" />
+                <Skeleton className="h-3 w-28 rounded-xs" />
+                <Skeleton className="h-7 w-3/4 rounded-xs" />
+                <Skeleton className="h-4 w-full rounded-xs" />
               </div>
               <div className="space-y-3 border-t pt-4">
-                <div className="bg-secondary h-3 w-36 rounded-xs motion-safe:animate-pulse" />
+                <Skeleton className="h-3 w-36 rounded-xs" />
                 <div className="flex items-center justify-between gap-3">
-                  <div className="bg-secondary h-6 w-28 rounded-xs motion-safe:animate-pulse" />
-                  <div className="bg-secondary h-4 w-24 rounded-xs motion-safe:animate-pulse" />
+                  <Skeleton className="h-6 w-28 rounded-xs" />
+                  <Skeleton className="h-4 w-24 rounded-xs" />
                 </div>
               </div>
             </div>

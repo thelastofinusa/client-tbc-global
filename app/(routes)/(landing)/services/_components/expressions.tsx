@@ -7,6 +7,7 @@ import { ArrowUpRightIcon, FlameIcon } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { Button } from "~/components/shadcn/button";
+import { Card } from "~/components/shadcn/card";
 import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
@@ -44,29 +45,27 @@ function ExpressionsSkeleton() {
           {heights.map((imgHeight, i) => {
             const isLast = i === heights.length - 1;
             return (
-              <div
+              <Card
                 key={i}
                 className={cn(
-                  "break-inside-avoid rounded-sm border p-6",
+                  "break-inside-avoid p-6",
                   isLast ? "bg-navy border-navy" : "border-line bg-card",
                 )}
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-3">
-                    <Skeleton noPulse className="bg-secondary h-4 w-8" />
-                    <Skeleton noPulse className="bg-secondary h-4 w-16 rounded-sm" />
+                    <Skeleton className="h-4 w-8" />
+                    <Skeleton className="h-4 w-16 rounded-sm" />
                   </div>
-                  <Skeleton noPulse className="bg-secondary h-7 w-2/3" />
+                  <Skeleton className="h-7 w-2/3" />
                   <div className="space-y-2">
-                    <Skeleton noPulse className="bg-secondary h-4 w-full" />
-                    <Skeleton noPulse className="bg-secondary h-4 w-5/6" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-5/6" />
                   </div>
-                  {!isLast && (
-                    <Skeleton noPulse className={cn("bg-secondary w-full rounded-sm", imgHeight)} />
-                  )}
-                  {isLast && <Skeleton noPulse className="bg-secondary h-10 w-40 rounded-sm" />}
+                  {!isLast && <Skeleton className={cn("w-full rounded-sm", imgHeight)} />}
+                  {isLast && <Skeleton className="h-10 w-40 rounded-sm" />}
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>
@@ -146,13 +145,13 @@ export const Expressions = () => {
               const imageAlt = item.image?.alt ?? item.title;
 
               return (
-                <li
+                <Card
                   key={item._id}
                   className={cn(
-                    "group break-inside-avoid overflow-hidden rounded-sm border transition-all duration-200",
+                    "group break-inside-avoid transition-all duration-200 p-0 gap-0",
                     isLast
-                      ? "bg-navy border-navy text-white shadow-[4px_4px_0_0_var(--color-primary)]"
-                      : "border-line bg-card hover:border-foreground hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_var(--color-foreground)]",
+                      ? "bg-navy border-navy text-white"
+                      : "border-line bg-card hover:border-foreground hover:-translate-y-0.5",
                   )}
                 >
                   {imageUrl && !isLast && (
@@ -237,7 +236,7 @@ export const Expressions = () => {
                       </div>
                     )}
                   </div>
-                </li>
+                </Card>
               );
             })}
           </ol>

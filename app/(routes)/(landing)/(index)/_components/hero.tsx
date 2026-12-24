@@ -197,14 +197,14 @@ export const HomeHeroComponent: React.FC = () => {
           <div className="relative">
             {/* Overlapping display headline */}
             <div className="relative z-20 -mb-10 px-2 text-center sm:mb-0 sm:px-4 md:-mb-16 lg:-mb-20">
-              <p className="text-primary inline-flex items-center justify-center gap-2 text-[10px] font-bold tracking-[0.2em] uppercase">
-                <GoFlame size={12} aria-hidden="true" />
+              <p className="text-primary inline-flex items-center justify-center gap-2 text-[10px] font-medium tracking-[0.2em] uppercase">
+                <GoFlame className="size-3.5 mb-px" aria-hidden="true" />
                 <span>More Than Just Church</span>
                 <span className="text-muted-foreground hidden sm:inline">·</span>
                 <span className="text-muted-foreground hidden sm:inline">{siteConfig.slogan}</span>
               </p>
 
-              <h1 className="mt-2.5 font-serif text-6xl leading-[0.94] font-extrabold tracking-[-0.055em] sm:mt-3 sm:text-7xl sm:leading-[0.87] sm:tracking-[-0.065em] lg:text-[clamp(64px,7.8vw,112px)]">
+              <h1 className="mt-2.5 font-serif text-6xl leading-[0.94] font-extrabold tracking-[-0.055em] sm:mt-4 sm:text-7xl sm:leading-[0.87] sm:tracking-[-0.065em] lg:text-[clamp(64px,7.8vw,112px)]">
                 <span className="text-foreground block">A place to belong.</span>
                 <span className="mt-1 block text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.75)] [-webkit-text-stroke:1.5px_#000] [paint-order:stroke_fill] sm:mt-0 sm:drop-shadow-[0_6px_28px_rgba(0,0,0,0.72)] sm:[-webkit-text-stroke:2px_#000] lg:[-webkit-text-stroke:2.5px_#000]">
                   A people <em className="text-accent not-italic">on fire.</em>

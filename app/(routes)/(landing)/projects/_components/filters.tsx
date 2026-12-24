@@ -120,7 +120,7 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
         />
 
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="bg-navy text-accent shrink-0 rounded-md px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider">
+          <span className="bg-navy text-accent shrink-0 rounded-md px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider">
             {project.code ?? "PRJ"}
           </span>
           {project.category && (
@@ -186,8 +186,8 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
       </CardContent>
 
       {/* Bottom Ledger Metric + Action pinned to bottom */}
-      <CardFooter className="mt-auto flex w-full flex-col items-stretch gap-4 px-6 rounded-b-[20px]">
-        <div className="bg-muted border-line flex items-center justify-between gap-3 rounded-xl border p-3.5">
+      <CardFooter className="mt-auto flex w-full flex-col items-stretch gap-4 px-6 rounded-b-2xl">
+        <div className="border-line flex items-center justify-between gap-3 rounded-xl border p-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <RadialProgress percentage={percentage} />
             <div className="min-w-0">
