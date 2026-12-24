@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "~/lib/auth/server";
 
 const AUTH_ROUTES = new Set(["/sign-in", "/sign-up", "/forget-password"]);
-const SIGNED_IN_REDIRECT = "/u/dashboard";
+const SIGNED_IN_REDIRECT = "/dashboard";
 
 const authMiddleware = auth.middleware({ loginUrl: "/sign-in" });
 
@@ -30,7 +30,7 @@ export default async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/u/:path*",
+    "/dashboard/:path*",
     "/sign-in",
     "/sign-up",
     "/forget-password",

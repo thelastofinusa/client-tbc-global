@@ -85,7 +85,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - **`db:seed` is broken** (`scripts/seed.ts` missing).
 - **`sanityQuery` default revalidate 1 day**: cached Sanity data can be stale until the `"sanity"` tag is purged by a webhook.
 - **API routes call Sanity on every request** and are not revalidated; client components refetch with `cache: "no-store"` but the upstream Sanity fetch inside the route is still subject to the 86400s revalidate.
-- **Middleware** (`proxy.ts`): Neon Auth middleware; redirects signed-in users off auth routes to `/u/dashboard`; allows `neon_auth_session_verifier` queries through first.
+- **Middleware** (`proxy.ts`): Neon Auth middleware; redirects signed-in users off auth routes to `/dashboard`; allows `neon_auth_session_verifier` queries through first.
 - **Service worker** (`public/sw.js`): bypasses `/studio/` and `/api/`, disabled on localhost, network-first for navigations, cache-first for static assets. Update via `SKIP_WAITING`; `PwaUpdateBanner` polls `/release.json`.
 - **PWA pull-to-refresh** (`components/pwa/pwa-pull-to-refresh.tsx`) only runs in standalone mode.
 - **`db/schema.ts`** declares `neon_auth."user"` (owned by Neon Auth) only so other tables can reference it; `drizzle.config.ts` limits migrations to the `public` schema — never create/alter `neon_auth`.
