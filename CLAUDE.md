@@ -45,4 +45,4 @@ Concise guide for Claude Code working in this repo.
 - `.env.local` has real credentials — never commit.
 - `drizzle.config.ts` limits migrations to `public` schema; `neon_auth."user"` is declared in `db/schema.ts` only for references — never create/alter it.
 - Service worker `public/sw.js` bypasses `/studio/` and `/api/`, disabled on localhost.
-- Middleware `proxy.ts`: Neon Auth, redirects signed-in users from auth routes to `/u/dashboard`.
+- Middleware `proxy.ts`: Neon Auth, redirects signed-in users from auth routes to `/dashboard`.

@@ -207,7 +207,7 @@ export const Footer = () => {
                   </Link>
                 </Show>
                 <Show when="signed-in">
-                  <Link href="/u/dashboard" className="transition-colors hover:text-white">
+                  <Link href="/dashboard" className="transition-colors hover:text-white">
                     Member Portal
                   </Link>
                 </Show>

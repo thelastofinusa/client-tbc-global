@@ -111,14 +111,14 @@
   --chart-5: #9aa2ad;
 
   /* Dashboard sidebar */
-  --sidebar: #14181d;
-  --sidebar-foreground: #f1f2f0;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #14181d;
   --sidebar-primary: #8f4a3b;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1f252d;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #262d37;
-  --sidebar-ring: #c4a265;
+  --sidebar-accent: #f1f2f0;
+  --sidebar-accent-foreground: #8f4a3b;
+  --sidebar-border: #dfe2e6;
+  --sidebar-ring: #8f4a3b;
 
   --radius: 0.725rem;
 
