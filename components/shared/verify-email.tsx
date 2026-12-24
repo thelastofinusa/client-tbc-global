@@ -44,7 +44,7 @@ export function VerifyEmailDialog() {
       const currentWithQuery =
         pathname && !pathname.startsWith("/verify-email")
           ? `${pathname}${window.location.search}`
-          : "/dashboard";
+          : "/u/dashboard";
       const returnTo = explicitNext ?? currentWithQuery;
 
       close();

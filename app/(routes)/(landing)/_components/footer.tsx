@@ -107,7 +107,7 @@ export const Footer = () => {
 
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:py-14 lg:grid-cols-12 lg:gap-x-8">
           <div className="col-span-2 flex flex-col gap-5 lg:col-span-4">
-            <LogoComponent path="/" className="inline-flex" />
+            <LogoComponent path="/" tone="white" className="inline-flex" />
             <p className="text-secondary/80 max-w-sm text-sm leading-[1.75]">
               A generation set on fire. Join Burning Church Global Ministries in Kudenda, Kaduna —
               Aligned with Christ and reflecting him everywhere.
@@ -207,7 +207,7 @@ export const Footer = () => {
                   </Link>
                 </Show>
                 <Show when="signed-in">
-                  <Link href="/dashboard" className="transition-colors hover:text-white">
+                  <Link href="/u/dashboard" className="transition-colors hover:text-white">
                     Member Portal
                   </Link>
                 </Show>

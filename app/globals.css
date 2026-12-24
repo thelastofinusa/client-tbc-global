@@ -69,69 +69,68 @@
 }
 
 :root {
-  /* Clean Crimson Palette: Crisp neutral surfaces, charcoal darks,
-     pure crimson primary, refined champagne-gold accent. */
-  --crimson: #a42024; /* main brand (kept) */
-  --maroon: #7a1418; /* cleaner deep crimson hover / pressed */
-  --cream: #f4f4f5; /* crisp neutral soft surface (no yellow cast) */
-  --navy: #141416; /* deep neutral charcoal for dark surfaces / footer */
-  --gold: #d4a656; /* cleaner, less muddy warm gold highlight */
+  /* Editorial Slate & Copper Palette: calm neutral surfaces,
+     deep slate-charcoal ink, muted copper-terracotta primary,
+     soft brass-sand accent. Variable names kept intact. */
+  --crimson: #8f4a3b; /* muted copper-terracotta primary */
+  --maroon: #6e3529; /* deeper hover / pressed tone */
+  --cream: #f1f2f0; /* soft stone/neutral surface */
+  --navy: #14181d; /* deep slate-charcoal for dark surfaces / footer */
+  --gold: #c4a265; /* warm brass accent */
 
   /* Surfaces */
-  --background: #fafafa;
-  --foreground: #141416; /* crisp near-black text */
+  --background: #f8f8f7;
+  --foreground: #14181d;
   --card: #ffffff;
-  --card-foreground: #141416;
+  --card-foreground: #14181d;
   --popover: #ffffff;
-  --popover-foreground: #141416;
+  --popover-foreground: #14181d;
 
   /* Brand */
-  --primary: #a42024;
+  --primary: #8f4a3b;
   --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f8f8f8;
-  --muted-foreground: #686870; /* clean neutral gray, no brown */
-  --accent: #d4a656;
-  --accent-foreground: #141416;
-  --destructive: #dc2626;
+  --secondary: #f1f2f0;
+  --secondary-foreground: #1c2127;
+  --muted: #f2f2f0;
+  --muted-foreground: #5f6670;
+  --accent: #c4a265;
+  --accent-foreground: #14181d;
+  --destructive: #c93b3b;
   --destructive-foreground: #ffffff;
 
-  /* Lines + focus */
-  --border: #19191a;
-  --input: #141416;
-  --ring: #a42024;
+  /* Subtle hairline borders & focus */
+  --border: #dfe2e6;
+  --input: #cfd4da;
+  --ring: #8f4a3b;
 
   /* Charts */
-  --chart-1: #a42024;
-  --chart-2: #7a1418;
-  --chart-3: #d4a656;
-  --chart-4: #18181b;
-  --chart-5: #a1a1aa;
+  --chart-1: #8f4a3b;
+  --chart-2: #3b5b6d;
+  --chart-3: #c4a265;
+  --chart-4: #1c2127;
+  --chart-5: #9aa2ad;
 
-  /* Dashboard sidebar (deep crisp charcoal) */
-  --sidebar: #111113;
-  --sidebar-foreground: #f4f4f5;
-  --sidebar-primary: #a42024;
+  /* Dashboard sidebar */
+  --sidebar: #14181d;
+  --sidebar-foreground: #f1f2f0;
+  --sidebar-primary: #8f4a3b;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1f1f23;
+  --sidebar-accent: #1f252d;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #27272a;
-  --sidebar-ring: #d4a656;
+  --sidebar-border: #262d37;
+  --sidebar-ring: #c4a265;
 
-  --radius: 0.6rem;
+  --radius: 0.725rem;
 
-  /* Brutalist shadows: hard ink offsets, zero blur, no brown tint.
-     Use `color-mix(in srgb, var(--foreground), transparent X%)` here if a
-     softer depth layer is ever needed; solid ink is the default. */
-  --shadow-2xs: 2px 2px 0px 0px var(--foreground);
-  --shadow-xs: 2px 2px 0px 0px var(--foreground);
-  --shadow-sm: 3px 3px 0px 0px var(--foreground);
-  --shadow: 4px 4px 0px 0px var(--foreground);
-  --shadow-md: 5px 5px 0px 0px var(--foreground);
-  --shadow-lg: 6px 6px 0px 0px var(--foreground);
-  --shadow-xl: 8px 8px 0px 0px var(--foreground);
-  --shadow-2xl: 10px 10px 0px 0px var(--foreground);
+  /* Soft diffused elevation shadows (replaces hard neo-brutalist offsets) */
+  --shadow-2xs: 0 1px 1px 0 rgb(20 24 29 / 0.03);
+  --shadow-xs: 0 1px 2px 0 rgb(20 24 29 / 0.04);
+  --shadow-sm: 0 1px 3px 0 rgb(20 24 29 / 0.06), 0 1px 2px -1px rgb(20 24 29 / 0.04);
+  --shadow: 0 4px 10px -2px rgb(20 24 29 / 0.06), 0 2px 4px -2px rgb(20 24 29 / 0.04);
+  --shadow-md: 0 8px 18px -4px rgb(20 24 29 / 0.08), 0 3px 6px -2px rgb(20 24 29 / 0.04);
+  --shadow-lg: 0 14px 28px -6px rgb(20 24 29 / 0.09), 0 4px 10px -4px rgb(20 24 29 / 0.04);
+  --shadow-xl: 0 20px 38px -8px rgb(20 24 29 / 0.11), 0 8px 16px -6px rgb(20 24 29 / 0.05);
+  --shadow-2xl: 0 28px 50px -12px rgb(20 24 29 / 0.14);
 
   --tracking-normal: 0em;
   --spacing: 0.25rem;
@@ -145,7 +144,7 @@
   --ink: var(--foreground);
   --red: var(--primary);
   --line: var(--border);
-  --green: #16a34a;
+  --green: #2f7d5b;
 }
 
 @layer base {
@@ -154,7 +153,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans antialiased;
   }
 
   html,
@@ -168,9 +167,7 @@
   }
 }
 
-/* Neo-brutalist component utilities. Lives in @layer components so Tailwind
-   utilities (e.g. `shadow-md`, `border-0`) layered later can override it —
-   these classes set the frame, never fight it. */
+/* Kept class names for backwards compatibility, styled as calm editorial surfaces. */
 @layer components {
   .brutal-card {
     border: 1px solid var(--border);
@@ -195,8 +192,8 @@
   }
 
   .brutal-press:active {
-    transform: translate(2px, 2px);
-    box-shadow: none;
+    transform: translateY(1px);
+    box-shadow: var(--shadow-xs);
   }
 
   .brutal-shadow-xs {

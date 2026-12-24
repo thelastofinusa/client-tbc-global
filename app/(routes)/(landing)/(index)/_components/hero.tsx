@@ -2,6 +2,7 @@
 
 import { Image } from "keltra/image/next";
 import { ChevronRightIcon } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import type React from "react";
 import { GoFlame } from "react-icons/go";
@@ -15,42 +16,114 @@ const motto = [
   { num: "01", label: "Love God" },
   { num: "02", label: "Serve People" },
   { num: "03", label: "Transform Our Community" },
+  { num: "04", label: "Build Authentic Faith" },
+  { num: "05", label: "Empower Every Generation" },
 ];
+
+const mottoContainerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.08,
+      delayChildren: 0.1,
+    },
+  },
+};
+
+const mottoItemVariants = {
+  hidden: { opacity: 0, y: 16, scale: 0.96 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      type: "spring" as const,
+      stiffness: 360,
+      damping: 26,
+    },
+  },
+};
 
 const MottoStrip: React.FC<{ variant: "mobile" | "desktop" }> = ({ variant }) => {
   if (variant === "mobile") {
+    const tickerItems = [...motto, ...motto];
+
     return (
-      <ol className="border-line bg-muted mt-5 grid grid-cols-3 divide-x divide-line overflow-hidden rounded-sm border text-left">
-        {motto.map((item) => (
-          <li key={item.num} className="flex flex-col justify-between px-2.5 py-2.5">
-            <span className="text-accent text-[8px] font-bold tracking-[0.2em] uppercase">
-              {item.num}
-            </span>
-            <span className="text-foreground mt-1 text-[9px] leading-tight font-semibold tracking-[0.08em] uppercase">
-              {item.label}
-            </span>
-          </li>
-        ))}
-      </ol>
+      <div className="border-foreground bg-primary -mx-4 mt-6 overflow-hidden border-y py-2.5 sm:mx-0">
+        <motion.div
+          className="flex w-max items-center gap-2 pr-2"
+          animate={{ x: ["0%", "-50%"] }}
+          transition={{
+            repeat: Number.POSITIVE_INFINITY,
+            duration: 18,
+            ease: "linear",
+          }}
+        >
+          {tickerItems.map((item, idx) => (
+            <div
+              key={`${item.num}-${idx}`}
+              className="text-primary-foreground inline-flex shrink-0 items-center gap-2"
+            >
+              <span className="font-serif text-sm font-extrabold tracking-[-0.02em] whitespace-nowrap">
+                {item.label}
+              </span>
+              <GoFlame className="ml-2 size-4 opacity-80" aria-hidden="true" />
+            </div>
+          ))}
+        </motion.div>
+      </div>
     );
   }
 
   return (
-    <div className="bg-navy border-line border-t text-white">
+    <div className="border-line bg-secondary/40 border-y py-6">
       <Container>
-        <ol className="grid grid-cols-3 divide-x divide-white/15">
-          {motto.map((item) => (
-            <li
-              key={item.num}
-              className="flex items-center justify-center gap-3 px-6 py-4 text-[10px] font-semibold tracking-[0.18em] uppercase"
-            >
-              <span className="text-accent font-mono text-[10px] font-bold tracking-[0.2em]">
-                {item.num}
-              </span>
-              <span className="text-white/95">{item.label}</span>
-            </li>
-          ))}
-        </ol>
+        <motion.ol
+          variants={mottoContainerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          className="flex flex-wrap items-center justify-center gap-4 lg:gap-5"
+        >
+          {motto.map((item, idx) => {
+            const isAccent = idx % 2 === 1;
+            const restingRotate = isAccent ? -1 : 1;
+
+            return (
+              <motion.li
+                key={item.num}
+                variants={mottoItemVariants}
+                initial={{ rotate: restingRotate }}
+                whileHover={{
+                  y: -4,
+                  rotate: 0,
+                  scale: 1.03,
+                  transition: { type: "spring", stiffness: 420, damping: 20 },
+                }}
+                whileTap={{ scale: 0.98 }}
+                className={
+                  isAccent
+                    ? "border-foreground bg-primary text-primary-foreground inline-flex cursor-default items-center gap-3 rounded-xs border px-5 py-2.5 shadow-[4px_4px_0px_0px_var(--color-foreground)]"
+                    : "border-foreground bg-card text-foreground inline-flex cursor-default items-center gap-3 rounded-xs border px-5 py-2.5 shadow-[4px_4px_0px_0px_var(--color-foreground)]"
+                }
+              >
+                <span
+                  className={
+                    isAccent
+                      ? "text-primary-foreground/80 font-mono text-xs font-extrabold tracking-[0.14em]"
+                      : "text-primary font-mono text-xs font-extrabold tracking-[0.14em]"
+                  }
+                >
+                  {item.num}
+                </span>
+                <span className="font-serif text-base font-extrabold tracking-[-0.02em] whitespace-nowrap lg:text-lg">
+                  {item.label}
+                </span>
+              </motion.li>
+            );
+          })}
+        </motion.ol>
       </Container>
     </div>
   );
@@ -60,7 +133,7 @@ export const HomeHeroComponent: React.FC = () => {
   return (
     <section aria-label="Hero" className="relative flex-1 overflow-x-clip">
       {/* Mobile (<sm): editorial broadsheet + metadata rail */}
-      <div className="pt-10 sm:py-16 md:py-24 sm:hidden">
+      <div className="pt-10 sm:hidden sm:py-16 md:py-24">
         <Container>
           <div className="text-center">
             <Eyebrow label="More than just a church" line={false} className="inline-flex" />
@@ -79,7 +152,7 @@ export const HomeHeroComponent: React.FC = () => {
           </div>
 
           {/* Photo + vertical-feeling compact metadata bar */}
-          <div className="border-line bg-secondary mt-5 rounded-md overflow-hidden border">
+          <div className="border-line bg-secondary mt-5 overflow-hidden rounded-md border">
             <div className="bg-navy relative aspect-video w-full overflow-hidden">
               <Image
                 src="/hero.avif"
@@ -88,14 +161,6 @@ export const HomeHeroComponent: React.FC = () => {
                 fill
                 loading="eager"
               />
-            </div>
-
-            <div className="border-line flex items-center justify-between border-t px-3.5 py-2.5 text-[9px] font-medium tracking-[0.14em] uppercase">
-              <span className="text-foreground inline-flex items-center gap-1.5">
-                <GoFlame size={11} className="text-accent" aria-hidden="true" />
-                Kudenda, Kaduna
-              </span>
-              <span className="text-muted-foreground">Sundays</span>
             </div>
           </div>
 
@@ -127,19 +192,19 @@ export const HomeHeroComponent: React.FC = () => {
       </div>
 
       {/* Desktop / Tablet (sm+): overlapping poster & floating bottom plate */}
-      <div className="hidden py-8 sm:block sm:py-12 md:py-16">
+      <div className="hidden py-8 sm:block sm:py-12 md:py-16 lg:pb-24">
         <Container>
           <div className="relative">
             {/* Overlapping display headline */}
             <div className="relative z-20 -mb-10 px-2 text-center sm:mb-0 sm:px-4 md:-mb-16 lg:-mb-20">
-              <p className="text-primary inline-flex items-center justify-center gap-2 text-[10px] font-bold tracking-[0.2em] uppercase">
-                <GoFlame size={12} aria-hidden="true" />
+              <p className="text-primary inline-flex items-center justify-center gap-2 text-[10px] font-medium tracking-[0.2em] uppercase">
+                <GoFlame className="size-3.5 mb-px" aria-hidden="true" />
                 <span>More Than Just Church</span>
                 <span className="text-muted-foreground hidden sm:inline">·</span>
                 <span className="text-muted-foreground hidden sm:inline">{siteConfig.slogan}</span>
               </p>
 
-              <h1 className="mt-2.5 font-serif text-6xl leading-[0.94] font-extrabold tracking-[-0.055em] sm:mt-3 sm:text-7xl sm:leading-[0.87] sm:tracking-[-0.065em] lg:text-[clamp(64px,7.8vw,112px)]">
+              <h1 className="mt-2.5 font-serif text-6xl leading-[0.94] font-extrabold tracking-[-0.055em] sm:mt-4 sm:text-7xl sm:leading-[0.87] sm:tracking-[-0.065em] lg:text-[clamp(64px,7.8vw,112px)]">
                 <span className="text-foreground block">A place to belong.</span>
                 <span className="mt-1 block text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.75)] [-webkit-text-stroke:1.5px_#000] [paint-order:stroke_fill] sm:mt-0 sm:drop-shadow-[0_6px_28px_rgba(0,0,0,0.72)] sm:[-webkit-text-stroke:2px_#000] lg:[-webkit-text-stroke:2.5px_#000]">
                   A people <em className="text-accent not-italic">on fire.</em>
@@ -163,17 +228,12 @@ export const HomeHeroComponent: React.FC = () => {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/25 to-black/65 sm:via-black/15 sm:to-black/50"
               />
-
-              <span className="bg-navy/90 border-line absolute top-4 left-4 hidden items-center gap-2 border px-3 py-1.5 text-[10px] font-semibold tracking-[0.16em] text-white uppercase sm:inline-flex">
-                <GoFlame size={12} className="text-accent" aria-hidden="true" />
-                Kudenda, Kaduna · Sundays
-              </span>
             </Card>
 
             {/* Floating bottom plate */}
             <Card
               variant="shadow"
-              className="bg-card rounded-none relative z-20 mx-auto mt-3 flex max-w-4xl flex-col items-center justify-between gap-4 px-5 py-4 text-center shadow-sm sm:-mt-11 sm:flex-row sm:gap-6 sm:px-7 sm:py-5 sm:text-left sm:backdrop-blur-md"
+              className="bg-card relative z-20 mx-auto mt-3 flex max-w-4xl flex-col items-center justify-between gap-4 rounded-none px-5 py-4 text-center shadow-sm sm:-mt-11 sm:flex-row sm:gap-6 sm:px-7 sm:py-5 sm:text-left sm:backdrop-blur-md"
             >
               <p className="text-muted-foreground max-w-xl text-xs leading-relaxed sm:text-sm">
                 A family committed to knowing Christ and making Him known. Whether you’re new to

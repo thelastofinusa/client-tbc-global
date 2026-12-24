@@ -15,6 +15,13 @@
       "when": 1797689043737,
       "tag": "0001_sour_boomer",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798098650092,
+      "tag": "0002_cloudy_major_mapleleaf",
+      "breakpoints": true
     }
   ]
 }
