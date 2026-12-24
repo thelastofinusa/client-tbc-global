@@ -30,7 +30,7 @@ export const LogoComponent: React.FC<{
         width={imgSize}
         height={imgSize}
         preload
-        loading="eager"
+        quality={100}
         className="object-contain"
         style={{
           width: `${imgSize}px`,

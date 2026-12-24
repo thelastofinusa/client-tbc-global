@@ -76,7 +76,7 @@ function errorMessage(error: unknown) {
   return "Something went wrong. Please try again.";
 }
 
-const AFTER_AUTH = "/dashboard";
+const AFTER_AUTH = "/u/dashboard";
 const VERIFY_EMAIL_PATH = "/verify-email";
 
 function buildVerifyHref(email: string, next: string | null) {

@@ -6,8 +6,23 @@ export async function GET(_request: Request, context: RouteContext<"/api/project
   const project = await queryProjectBySlug(slug);
 
   if (!project) {
-    return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    return NextResponse.json(
+      { error: "Project not found" },
+      {
+        status: 404,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      },
+    );
   }
 
-  return NextResponse.json({ project });
+  return NextResponse.json(
+    { project },
+    {
+      headers: {
+        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900",
+      },
+    },
+  );
 }

@@ -150,7 +150,7 @@ export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
                     variant="dark"
                     size="sm"
                     nativeButton={false}
-                    render={<Link href="/dashboard" />}
+                    render={<Link href="/u/dashboard" />}
                     className="hidden md:inline-flex"
                   >
                     Dashboard
@@ -301,7 +301,7 @@ export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
                         <Button
                           size="lg"
                           nativeButton={false}
-                          render={<Link href="/dashboard" />}
+                          render={<Link href="/u/dashboard" />}
                           onClick={close}
                           className="flex-1"
                         >

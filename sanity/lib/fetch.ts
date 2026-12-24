@@ -10,7 +10,7 @@ type FetchOptions = {
 export async function sanityQuery<T>({
   query,
   params,
-  revalidate = 86400,
+  revalidate = 300,
 }: FetchOptions): Promise<T> {
   return readClient.fetch<T>(query, params ?? {}, {
     next: { revalidate, tags: ["sanity"] },
