@@ -1,5 +1,6 @@
 /** biome-ignore-all lint/suspicious/noArrayIndexKey: <explanation> */
 import { ExternalLinkIcon } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import type React from "react";
 import { Suspense } from "react";
@@ -26,11 +27,23 @@ import {
 import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { LogoComponent } from "~/components/shared/logo";
+import { siteConfig } from "~/config/site.config";
 import { auth } from "~/lib/auth/server";
 import type { Role } from "~/lib/dashboard/access-control";
 import { getPendingCount } from "~/lib/dashboard/data";
 import { ROLE_META } from "~/lib/dashboard/roles";
 import { getInitials } from "~/lib/utils";
+
+export const metadata: Metadata = {
+  title: {
+    default: "Dashboard",
+    template: `%s – Dashboard | ${siteConfig.slogan}`,
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 const LOADING_GROUP_COUNTS = dashboardNav.map((group) => group.items.length);
 
@@ -39,7 +52,6 @@ function DashboardLoadingShell() {
     <SidebarProvider className="relative h-dvh min-h-0 w-full overflow-hidden">
       <Sidebar variant="inset" className="absolute h-full">
         <SidebarHeader>
-          {/* <LogoComponent /> */}
           <Skeleton noPulse className="h-11 w-full rounded-md" />
         </SidebarHeader>
         <SidebarContent role="navigation" aria-label="Dashboard navigation" className="pt-2">
