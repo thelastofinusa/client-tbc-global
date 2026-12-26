@@ -218,7 +218,7 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
                 <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
                   <UsersIcon size={14} className="text-primary" />
                   <span>
-                    {supportersCount} {supportersCount === 1 ? "partner" : "partners"}
+                    {supportersCount}+ {supportersCount === 1 ? "partner" : "partners"}
                   </span>
                 </div>
               </div>

@@ -41,7 +41,7 @@ export default function About() {
           variant: "outline",
         }}
         footer={{
-          src: "/about.avif",
+          src: "/about-01.jpg",
           alt: "Faith that moves forward.",
           title: "Faith that moves forward.",
           caption: "Est. in Kudenda, Kaduna",
