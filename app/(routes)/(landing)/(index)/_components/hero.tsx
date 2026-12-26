@@ -155,7 +155,7 @@ export const HomeHeroComponent: React.FC = () => {
           <div className="border-line bg-secondary mt-5 overflow-hidden rounded-md border">
             <div className="bg-navy relative aspect-video w-full overflow-hidden">
               <Image
-                src="/hero.avif"
+                src="/home-01.JPG"
                 alt="A Place to Belong. A People on fire."
                 className="pointer-events-none absolute inset-0 size-full object-cover object-[50%_28%]"
                 fill
@@ -218,16 +218,16 @@ export const HomeHeroComponent: React.FC = () => {
               className="border-line bg-secondary relative aspect-[4/3] w-full overflow-hidden sm:aspect-[21/10] lg:aspect-[21/9]"
             >
               <Image
-                src="/hero.avif"
+                src="/home-01.JPG"
                 alt="A Place to Belong. A People on fire."
-                className="pointer-events-none absolute inset-0 size-full object-cover object-[50%_35%]"
+                className="pointer-events-none absolute inset-0 size-full object-cover object-[50%_15%]"
                 fill
                 loading="eager"
               />
-              <div
+              {/* <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/25 to-black/65 sm:via-black/15 sm:to-black/50"
-              />
+              /> */}
             </Card>
 
             {/* Floating bottom plate */}

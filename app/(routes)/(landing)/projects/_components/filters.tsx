@@ -195,7 +195,7 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
                 {raisedLabel}
               </p>
               <p className="text-muted-foreground truncate text-[11px]">
-                of {goalLabel} · {supportersCount} {supportersCount === 1 ? "partner" : "partners"}
+                of {goalLabel} · {supportersCount}+ {supportersCount === 1 ? "partner" : "partners"}
               </p>
             </div>
           </div>

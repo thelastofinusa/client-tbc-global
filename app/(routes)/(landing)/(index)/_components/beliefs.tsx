@@ -40,7 +40,7 @@ export const BeliefsHeroComponent = () => {
             {/* Photograph */}
             <div className="border-line relative aspect-16/9 max-h-135 w-full overflow-hidden border-b">
               <Image
-                src="/belief.avif"
+                src="/home-02.jpg"
                 alt="Friends celebrating together at a long table"
                 fill
                 className="object-cover object-center"
