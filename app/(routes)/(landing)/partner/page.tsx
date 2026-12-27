@@ -3,7 +3,7 @@ import { Partners } from "./_components/partners";
 
 export default function Partner() {
   return (
-    <div className="flex-1 overflow-x-clip">
+    <div className="flex-1 overflow-x-clip divide-y">
       <QuickHero
         eyebrow="Partner With Us"
         title={

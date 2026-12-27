@@ -8,6 +8,8 @@ import Link from "next/link";
 import React from "react";
 import { IoMdCheckmarkCircleOutline } from "react-icons/io";
 import { RiMapPinRangeLine } from "react-icons/ri";
+import { Frame } from "~/components/reui/frame";
+import { Button } from "~/components/shadcn/button";
 import { Card, CardContent, CardFooter, CardHeader } from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
@@ -104,16 +106,16 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
       : "Open goal";
 
   return (
-    <Card className="group relative flex h-full flex-col gap-0 overflow-visible rounded-2xl p-0 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+    <Card className="flex h-full flex-col gap-0 overflow-visible rounded-2xl hover:shadow-lg shadow-xs transition-all duration-300 hover:-translate-y-1 group relative p-0">
       {/* Top Dossier Strip */}
       <CardHeader className="relative flex w-full flex-row items-center justify-between gap-2 space-y-0 border-b border-dashed px-6 pt-5 pb-4">
         <span
           aria-hidden="true"
-          className="bg-secondary group-hover:bg-primary transition-colors duration-300 ease-out pointer-events-none absolute top-full -left-2.5 z-10 size-5 -translate-y-1/2 rounded-full border"
+          className="bg-secondary group-hover:bg-primary transition-colors duration-300 ease-out pointer-events-none absolute top-full -left-3 z-10 size-6 -translate-y-1/2 rounded-full border"
         />
         <span
           aria-hidden="true"
-          className="bg-secondary group-hover:bg-primary transition-colors duration-300 ease-out pointer-events-none absolute top-full -right-2.5 z-10 size-5 -translate-y-1/2 rounded-full border"
+          className="bg-secondary group-hover:bg-primary transition-colors duration-300 ease-out pointer-events-none absolute top-full -right-3 z-10 size-6 -translate-y-1/2 rounded-full border"
         />
 
         <div className="flex min-w-0 items-center gap-2.5">
@@ -261,39 +263,33 @@ export const Filters = ({
           </div>
 
           <div role="tablist" aria-label="Project categories" className="flex flex-wrap gap-2">
-            <button
+            <Button
               type="button"
               role="tab"
+              size="sm"
+              variant={selectedSlug === "all" ? "dark" : "outline"}
               aria-selected={selectedSlug === "all"}
               onClick={() => setSelectedSlug("all")}
-              className={cn(
-                "rounded-full border px-4 py-2 text-xs font-semibold transition-colors",
-                selectedSlug === "all"
-                  ? "bg-navy border-navy text-white"
-                  : "bg-card text-foreground/80 hover:border-foreground/30 hover:text-foreground",
-              )}
+              className="rounded-full"
             >
-              All
-            </button>
+              <span>All</span>
+            </Button>
 
             {uniqueCategories.map((category) => {
               const active = selectedSlug === category.slug;
               return (
-                <button
+                <Button
                   key={category._id}
                   type="button"
                   role="tab"
+                  size="sm"
+                  variant={active ? "dark" : "outline"}
                   aria-selected={active}
                   onClick={() => setSelectedSlug(category.slug)}
-                  className={cn(
-                    "rounded-full border px-4 py-2 text-xs font-semibold transition-colors",
-                    active
-                      ? "bg-navy border-navy text-white"
-                      : "bg-card text-foreground/80 hover:border-foreground/30 hover:text-foreground",
-                  )}
+                  className="rounded-full border px-4 py-2 text-xs font-semibold transition-colors"
                 >
                   {category.title}
-                </button>
+                </Button>
               );
             })}
           </div>

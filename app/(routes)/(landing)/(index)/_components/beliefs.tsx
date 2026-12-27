@@ -35,9 +35,9 @@ export const BeliefsHeroComponent = () => {
 
         {/* Full-bleed plate + joined Mission/Vision broadsheet ledger */}
         <div className="mt-8 md:mt-10">
-          <Frame stacked spacing="default" className="rounded-xl shadow-2xl">
+          <Frame stacked spacing="default" className="rounded-2xl shadow-2xl">
             {/* Photograph panel */}
-            <FramePanel className="relative aspect-16/9 max-h-135 w-full rounded-lg overflow-hidden p-0">
+            <FramePanel className="relative aspect-video max-h-135 w-full rounded-[20px] overflow-hidden p-0">
               <Image
                 src="/home-02.jpg"
                 alt="Friends celebrating together at a long table"
@@ -51,7 +51,7 @@ export const BeliefsHeroComponent = () => {
             </FramePanel>
 
             {/* Docked caption strip */}
-            <FramePanel className="flex flex-col justify-between gap-3 px-6 py-4 rounded-lg sm:flex-row sm:items-center sm:px-8">
+            <FramePanel className="flex flex-col justify-between gap-3 px-6 py-4 rounded-[20px] sm:flex-row sm:items-center sm:px-8">
               <p className="text-muted-foreground max-w-xl text-sm leading-[1.7]">
                 We are The Burning Church Global, a Christ centred family raising a generation
                 rooted in the Word, formed in Christ, and set ablaze to reflect Him everywhere.
@@ -63,7 +63,7 @@ export const BeliefsHeroComponent = () => {
             </FramePanel>
 
             {/* Joined Mission & Vision columns */}
-            <FramePanel className="grid grid-cols-1 divide-y p-0 md:grid-cols-2 md:divide-x rounded-lg md:divide-y-0">
+            <FramePanel className="grid grid-cols-1 divide-y p-0 md:grid-cols-2 md:divide-x rounded-[20px] md:divide-y-0">
               <div className="bg-card flex flex-col justify-between">
                 <FrameHeader className="px-6 pt-7 sm:px-8 sm:pt-8">
                   <Eyebrow label="01 · Mission" className="text-primary" lineClass="bg-border" />

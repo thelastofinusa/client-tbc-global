@@ -102,7 +102,7 @@ async function ServiceDetailsContent({
         : "Free Entry";
 
   return (
-    <main className="bg-background text-foreground">
+    <main className="bg-background text-foreground divide-y">
       <QuickHero
         eyebrow={eyebrowLabel}
         title={event.title}

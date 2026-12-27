@@ -441,8 +441,8 @@ export const AuthForm: React.FC<{
     type === "verify-email" ? (form.watch("email" as never) as unknown as string) : "";
 
   return (
-    <Frame stacked className="w-full rounded-xl">
-      <FramePanel className="rounded-lg p-6 sm:p-8">
+    <Frame stacked className="w-full rounded-2xl shadow-2xl">
+      <FramePanel className="rounded-[20px] p-6 sm:p-8">
         <form
           id={`auth-form-${type}`}
           onSubmit={form.handleSubmit(onSubmit)}

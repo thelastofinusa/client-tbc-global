@@ -9,8 +9,8 @@ export const ProjectsCalloutComponent = () => {
   return (
     <section aria-label="Partner with us" className="py-16 md:py-24">
       <Container>
-        <Frame stacked className="rounded-xl">
-          <FramePanel className="bg-primary text-primary-foreground border-primary/40 flex flex-col items-start justify-between gap-8 rounded-lg p-6 sm:p-8 lg:flex-row lg:items-end lg:p-10">
+        <Frame stacked className="rounded-2xl">
+          <FramePanel className="bg-primary text-primary-foreground border-primary/40 flex flex-col items-start justify-between gap-8 rounded-[20px] p-6 sm:p-8 lg:flex-row lg:items-end lg:p-10">
             <div className="max-w-xl">
               <Eyebrow
                 label="Build with us"

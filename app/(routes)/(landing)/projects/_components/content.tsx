@@ -101,8 +101,8 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
 
             {/* Purpose of the Project */}
             {project.purpose && (
-              <Frame stacked className="rounded-xl">
-                <FramePanel className="rounded-lg p-6 sm:p-8">
+              <Frame stacked className="rounded-2xl">
+                <FramePanel className="rounded-[20px] p-6 sm:p-8">
                   <FrameHeader className="border-border flex-row items-center gap-2 border-b p-0 pb-4">
                     <TargetIcon className="text-primary size-4" aria-hidden="true" />
                     <span className="text-primary font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
@@ -170,8 +170,8 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
 
                     return (
                       <figure key={photo._key} className="group">
-                        <Frame stacked spacing="xs" className="rounded-xl">
-                          <FramePanel className="bg-muted aspect-4/3 overflow-hidden rounded-lg p-0">
+                        <Frame stacked spacing="xs" className="rounded-2xl">
+                          <FramePanel className="bg-muted aspect-4/3 overflow-hidden rounded-[20px] p-0">
                             <img
                               src={src}
                               alt={photo.alt || project.title || "Project photo"}
@@ -199,8 +199,8 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
           {/* Right Aside: Progress & Support */}
           <aside className="space-y-5 lg:sticky lg:top-32">
             {/* Progress Frame */}
-            <Frame stacked className="rounded-xl">
-              <FramePanel className="rounded-lg p-6">
+            <Frame stacked className="rounded-2xl">
+              <FramePanel className="rounded-[20px] p-6">
                 <FrameHeader className="flex-row items-center justify-between p-0">
                   <span className="text-muted-foreground font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
                     Project Progress
@@ -295,8 +295,8 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
 
             {/* Support Frame */}
             {!isComplete && (
-              <Frame stacked className="rounded-xl">
-                <FramePanel className="bg-primary text-primary-foreground border-primary/40 rounded-lg p-6">
+              <Frame stacked className="rounded-2xl">
+                <FramePanel className="rounded-[20px] p-6">
                   <FrameHeader className="flex-row items-center gap-2 p-0">
                     <HeartHandshakeIcon
                       className="text-primary-foreground/85 size-4"

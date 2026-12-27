@@ -185,8 +185,8 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
         <div className="mt-10 grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-8">
           {/* Left column: Editorial track accordion-list + secondary links */}
           <div className="flex flex-col gap-5">
-            <Frame stacked className="rounded-xl">
-              <FramePanel className="overflow-hidden rounded-lg p-0">
+            <Frame stacked className="rounded-2xl">
+              <FramePanel className="overflow-hidden rounded-[20px] p-0">
                 {loadingTracks ? (
                   <div className="divide-border divide-y" aria-busy="true">
                     {[0, 1, 2].map((i) => (
@@ -322,8 +322,8 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
           </div>
 
           {/* Right column: Sticky form frame */}
-          <Frame stacked className="rounded-xl lg:sticky lg:top-24">
-            <FramePanel className="rounded-lg p-6 sm:p-8">
+          <Frame stacked className="rounded-2xl lg:sticky lg:top-24">
+            <FramePanel className="rounded-[20px] p-6 sm:p-8">
               {submitted ? (
                 <div className="flex flex-col items-start gap-4 py-8">
                   <span className="bg-primary/10 text-primary flex size-11 items-center justify-center rounded-full">
@@ -389,7 +389,7 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
 
                     {/* Context strip showing selected track */}
                     {requestType === "partner" && activeTrack && (
-                      <div className="bg-muted flex items-center justify-between rounded-lg px-3.5 py-2.5 text-xs">
+                      <div className="bg-muted flex items-center justify-between rounded-[20px] px-3.5 py-2.5 text-xs">
                         <span className="text-muted-foreground">Selected track</span>
                         <span className="text-foreground font-semibold">{activeTrack.name}</span>
                       </div>

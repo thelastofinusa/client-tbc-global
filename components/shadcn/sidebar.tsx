@@ -449,7 +449,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 
 const sidebarMenuButtonVariants = cva(
   [
-    "peer/menu-button group/menu-button relative flex w-full items-center gap-2.5 overflow-hidden rounded-lg px-2.5 py-2 text-left text-sm font-normal text-sidebar-foreground/80 outline-hidden ring-sidebar-ring transition-all duration-150 ease-out",
+    "peer/menu-button group/menu-button relative flex w-full items-center gap-2.5 overflow-hidden rounded-lg px-3.5 py-2 text-left text-sm font-normal text-sidebar-foreground/80 outline-hidden ring-sidebar-ring transition-all duration-150 ease-out",
     "group-has-data-[sidebar=menu-action]/menu-item:pr-8",
     "group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0!",
     "focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45",

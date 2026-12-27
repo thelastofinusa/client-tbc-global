@@ -47,11 +47,7 @@ const itemVariants: Variants = {
 
 const links = navItems.filter((item) => (item.kind ?? "nav") === "nav");
 
-type HeaderProps = {
-  canAccessStudio?: boolean;
-};
-
-export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
+export const Header: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudio = false }) => {
   const pathname = usePathname();
   const [desktopSignOutOpen, setDesktopSignOutOpen] = React.useState<boolean>(false);
   const [mobileSignOutOpen, setMobileSignOutOpen] = React.useState<boolean>(false);

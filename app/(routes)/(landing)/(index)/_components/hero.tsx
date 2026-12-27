@@ -136,12 +136,12 @@ export const HomeHeroComponent: React.FC = () => {
 
           {/* Photo + overlapping action bar */}
           <div className="relative mt-6">
-            <Frame className="overflow-hidden rounded-xl shadow-xl">
-              <Card className="bg-secondary relative aspect-video w-full overflow-hidden border-0">
+            <Frame className="overflow-hidden rounded-2xl shadow-xl">
+              <Card className="bg-secondary relative aspect-video rounded-[20px] w-full overflow-hidden border-0">
                 <Image
                   src="/home-01.JPG"
                   alt="A Place to Belong. A People on fire."
-                  className="pointer-events-none absolute inset-0 size-full object-cover object-[50%_22%]"
+                  className="pointer-events-none absolute inset-0 size-full object-cover scale-105 object-[50%_22%]"
                   fill
                   loading="eager"
                 />
@@ -199,7 +199,7 @@ export const HomeHeroComponent: React.FC = () => {
             </div>
 
             {/* Framed editorial photograph */}
-            <Frame className="rounded-xl shadow-2xl">
+            <Frame className="rounded-2xl shadow-2xl">
               <Card className="bg-secondary relative aspect-4/3 w-full overflow-hidden sm:aspect-21/10 lg:aspect-20/9">
                 <Image
                   src="/home-01.JPG"
@@ -216,7 +216,7 @@ export const HomeHeroComponent: React.FC = () => {
             </Frame>
 
             {/* Floating bottom plate */}
-            <Card className="bg-card relative z-20 mx-auto mt-3 flex max-w-4xl flex-col items-center justify-between gap-4 rounded-none px-5 py-4 text-center shadow-2xl sm:-mt-11 sm:flex-row sm:gap-6 sm:px-7 sm:py-5 sm:text-left sm:backdrop-blur-md">
+            <Card className="relative z-20 mx-auto mt-3 flex max-w-4xl flex-col items-center justify-between gap-4 px-5 py-4 text-center shadow-2xl sm:-mt-11 sm:flex-row sm:gap-6 sm:px-7 sm:py-5 sm:text-left">
               <p className="max-w-xl text-xs leading-relaxed sm:text-sm">
                 A family committed to knowing Christ and making Him known. Whether you’re new to
                 faith or looking for roots, there’s a seat at the table for you.

@@ -114,7 +114,7 @@ export function ProjectDetailsClient({ slug }: { slug: string }) {
   const supportersCount = project.progress?.supportersCount ?? 0;
 
   return (
-    <main className="bg-background text-foreground">
+    <main className="bg-background text-foreground divide-y">
       <QuickHero
         eyebrow={`${project.category ?? "Project"} · ${statusLabel}`}
         title={project.title ?? "Untitled Project"}

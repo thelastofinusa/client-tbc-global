@@ -104,8 +104,8 @@ export const QuickHero = ({
                   )}
 
                   {metaCard && (
-                    <Frame className="rounded-xl">
-                      <FramePanel className="flex flex-col gap-4 rounded-lg p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-6">
+                    <Frame className="rounded-2xl">
+                      <FramePanel className="flex flex-col gap-4 rounded-[20px] p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-6">
                         <div className="min-w-0 space-y-2.5">
                           <MetaRow items={metaCard.items} />
                           {metaCard.secondaryItems && metaCard.secondaryItems.length > 0 && (
@@ -166,8 +166,8 @@ export const QuickHero = ({
 
         {footer && (
           <Container size="lg" className="mt-6 sm:mt-8">
-            <Frame stacked className="rounded-xl">
-              <FramePanel className="relative aspect-4/3 w-full overflow-hidden rounded-lg p-0 sm:aspect-21/10">
+            <Frame stacked className="rounded-2xl">
+              <FramePanel className="relative aspect-4/3 w-full overflow-hidden rounded-[20px] p-0 sm:aspect-21/10">
                 <Image
                   src={footer.src}
                   alt={footer.alt}
@@ -231,15 +231,15 @@ export const QuickHeroSkeleton = ({
             <Skeleton className="h-4 w-28 rounded-md" />
 
             <div className="max-w-xl space-y-2.5">
-              <Skeleton className="h-12 w-full rounded-lg sm:h-16" />
-              <Skeleton className="h-12 w-4/5 rounded-lg sm:h-16" />
+              <Skeleton className="h-12 w-full rounded-[20px] sm:h-16" />
+              <Skeleton className="h-12 w-4/5 rounded-[20px] sm:h-16" />
             </div>
 
             <div className="flex flex-col gap-5 pt-1 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
               {hasAside ? (
                 <div className="min-w-0 flex-1">
-                  <Frame className="rounded-xl">
-                    <FramePanel className="rounded-lg p-5">
+                  <Frame className="rounded-2xl">
+                    <FramePanel className="rounded-[20px] p-5">
                       <Skeleton className="h-16 w-full rounded-md" />
                     </FramePanel>
                   </Frame>
@@ -251,13 +251,13 @@ export const QuickHeroSkeleton = ({
                     <Skeleton className="h-4 w-11/12 rounded-md" />
                   </div>
                   {hasMetaCard && (
-                    <Frame className="rounded-xl">
-                      <FramePanel className="flex flex-col gap-4 rounded-lg p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                    <Frame className="rounded-2xl">
+                      <FramePanel className="flex flex-col gap-4 rounded-[20px] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                         <div className="space-y-2.5">
                           <Skeleton className="h-4 w-44 rounded-md" />
                           <Skeleton className="h-4 w-60 rounded-md" />
                         </div>
-                        <Skeleton className="h-11 w-28 shrink-0 rounded-lg" />
+                        <Skeleton className="h-11 w-28 shrink-0 rounded-[20px]" />
                       </FramePanel>
                     </Frame>
                   )}
@@ -266,8 +266,8 @@ export const QuickHeroSkeleton = ({
 
               {!hasAside && hasActions && (
                 <div className="flex shrink-0 flex-row items-center gap-2.5">
-                  <Skeleton className="h-11 w-40 rounded-lg" />
-                  <Skeleton className="h-11 w-36 rounded-lg" />
+                  <Skeleton className="h-11 w-40 rounded-[20px]" />
+                  <Skeleton className="h-11 w-36 rounded-[20px]" />
                 </div>
               )}
             </div>
@@ -276,8 +276,8 @@ export const QuickHeroSkeleton = ({
 
         {hasFooter && (
           <Container size="lg" className="mt-6 sm:mt-8">
-            <Frame stacked className="rounded-xl">
-              <FramePanel className="aspect-4/3 w-full overflow-hidden rounded-lg p-0 sm:aspect-21/10">
+            <Frame stacked className="rounded-2xl">
+              <FramePanel className="aspect-4/3 w-full overflow-hidden rounded-[20px] p-0 sm:aspect-21/10">
                 <Skeleton className="size-full rounded-none" />
               </FramePanel>
               <FrameFooter className="flex-col items-start justify-between gap-2 px-5 py-4 sm:flex-row sm:items-center sm:px-6">

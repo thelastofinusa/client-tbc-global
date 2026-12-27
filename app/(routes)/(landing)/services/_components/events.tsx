@@ -38,12 +38,12 @@ const EventCard: React.FC<{ event: EventQueryResult }> = ({ event }) => {
     <Frame
       stacked
       className={cn(
-        "flex h-full rounded-xl transition-transform duration-200",
+        "flex h-full rounded-2xl transition-transform duration-200",
         href && "group-hover:-translate-y-0.5",
         event.isCancelled && "opacity-60",
       )}
     >
-      <FramePanel className="flex flex-1 flex-col gap-5 rounded-lg p-6 sm:flex-row sm:p-7">
+      <FramePanel className="flex flex-1 flex-col gap-5 rounded-[20px] p-6 sm:flex-row sm:p-7">
         {/* Date rail */}
         <div className="border-border flex shrink-0 items-baseline gap-3 border-b pb-4 sm:w-24 sm:flex-col sm:items-start sm:gap-1 sm:border-r sm:border-b-0 sm:pr-5 sm:pb-0">
           <span className="text-primary font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
@@ -130,7 +130,7 @@ const EventCard: React.FC<{ event: EventQueryResult }> = ({ event }) => {
     <li className="h-full">
       <Link
         href={href}
-        className="group focus-visible:ring-ring block h-full rounded-xl focus-visible:ring-2 focus-visible:outline-none"
+        className="group focus-visible:ring-ring block h-full rounded-2xl focus-visible:ring-2 focus-visible:outline-none"
       >
         {frameContent}
       </Link>
@@ -143,8 +143,8 @@ function EventsSectionSkeleton() {
     <ul className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-2">
       {Array.from({ length: 2 }).map((_, i) => (
         <li key={i} className="h-full">
-          <Frame stacked className="h-full rounded-xl">
-            <FramePanel className="flex flex-1 flex-col gap-5 rounded-lg p-6 sm:flex-row sm:p-7">
+          <Frame stacked className="h-full rounded-2xl">
+            <FramePanel className="flex flex-1 flex-col gap-5 rounded-[20px] p-6 sm:flex-row sm:p-7">
               <div className="border-border flex shrink-0 items-baseline gap-3 border-b pb-4 sm:w-24 sm:flex-col sm:items-start sm:gap-2 sm:border-r sm:border-b-0 sm:pr-5 sm:pb-0">
                 <Skeleton className="h-3.5 w-10 rounded-md" />
                 <Skeleton className="h-10 w-14 rounded-md" />
@@ -217,8 +217,8 @@ export const EventsSection: React.FC = () => {
           {loading ? (
             <EventsSectionSkeleton />
           ) : events.length === 0 ? (
-            <Frame stacked className="mt-10 rounded-xl">
-              <FramePanel className="rounded-lg border-dashed p-8">
+            <Frame stacked className="mt-10 rounded-2xl">
+              <FramePanel className="rounded-[20px] border-dashed p-8">
                 <FrameDescription className="text-sm">
                   No upcoming events right now. Check back soon.
                 </FrameDescription>

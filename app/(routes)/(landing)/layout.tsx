@@ -6,11 +6,26 @@ import { Header } from "./_components/header";
 
 async function HeaderWithAuth() {
   const viewer = await getDashboardViewer();
-  const canAccess = viewer ? viewer.baseRole === "admin" || viewer.baseRole === "super_admin" : false;
+  const canAccess = viewer
+    ? viewer.baseRole === "admin" || viewer.baseRole === "super_admin"
+    : false;
 
   return (
     <AuthStateProvider signedIn={Boolean(viewer)}>
       <Header canAccessStudio={canAccess} />
+    </AuthStateProvider>
+  );
+}
+
+async function FooterWithAuth() {
+  const viewer = await getDashboardViewer();
+  const canAccess = viewer
+    ? viewer.baseRole === "admin" || viewer.baseRole === "super_admin"
+    : false;
+
+  return (
+    <AuthStateProvider signedIn={Boolean(viewer)}>
+      <Footer canAccessStudio={canAccess} />
     </AuthStateProvider>
   );
 }
@@ -29,7 +44,16 @@ export default function LandingLayout(props: Readonly<LayoutProps<"/">>) {
       </Suspense>
 
       <main className="flex-1">{props.children}</main>
-      <Footer />
+
+      <Suspense
+        fallback={
+          <AuthStateProvider signedIn={false}>
+            <Footer />
+          </AuthStateProvider>
+        }
+      >
+        <FooterWithAuth />
+      </Suspense>
     </>
   );
 }
