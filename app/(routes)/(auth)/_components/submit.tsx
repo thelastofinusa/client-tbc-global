@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { isAuthError } from "@neon/auth/next";
 import { cn } from "cn";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -59,16 +58,15 @@ const MESSAGES: Record<string, string> = {
 };
 
 function errorMessage(error: unknown) {
-  if (isAuthError(error)) {
-    const raw = (error as { error?: { code?: string } }).error?.code;
-    return MESSAGES[error.code ?? ""] ?? MESSAGES[raw ?? ""] ?? error.message;
-  }
   if (error && typeof error === "object") {
     const err = error as {
       code?: string;
       message?: string;
-      error?: { code?: string };
+      status?: number;
+      error?: { code?: string; message?: string; status?: number };
     };
+    if (err.message) return err.message;
+    if (err.error?.message) return err.error.message;
     const code = err.code ?? err.error?.code ?? "";
     if (code && MESSAGES[code]) return MESSAGES[code];
     if (err.message) return err.message;
@@ -314,6 +312,18 @@ export const AuthForm: React.FC<{
         });
         if (res?.error) throw res.error;
 
+        // Send verification success email
+        try {
+          await fetch("/api/email/verification/success", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email }),
+          });
+        } catch (err) {
+          // Don't block the user if the success email fails to send
+          console.error("Failed to send verification success email:", err);
+        }
+
         toast.add({
           type: "success",
           title: "Email verified",
@@ -384,12 +394,14 @@ export const AuthForm: React.FC<{
           type: "email-verification",
         });
 
+        if (otpRes?.error) {
+          throw otpRes.error;
+        }
+
         toast.add({
           type: "success",
           title: "Account created!",
-          description: otpRes?.error
-            ? "Check your account to request a verification code."
-            : `We sent a verification code to ${email}.`,
+          description: `We sent a verification code to ${email}.`,
         });
 
         location.assign(buildVerifyHref(email, next));

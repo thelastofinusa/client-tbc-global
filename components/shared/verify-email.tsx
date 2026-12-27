@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "~/components/shadcn/dialog";
 import { toast } from "~/components/shadcn/toast";
-import { authClient } from "~/lib/auth/client";
+import { authClient, useSession } from "~/lib/auth/client";
 import { safeNext } from "~/lib/utils";
 
 function buildVerifyEmailHref(email: string, nextPath: string | null) {
@@ -23,7 +23,7 @@ function buildVerifyEmailHref(email: string, nextPath: string | null) {
 
 export function VerifyEmailDialog() {
   const { isOpen, close } = useToggle("verify-email");
-  const { data: session } = authClient.useSession();
+  const { data: session } = useSession();
   const pathname = usePathname();
   const [sending, setSending] = React.useState(false);
 

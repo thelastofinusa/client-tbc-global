@@ -1,10 +1,10 @@
 "use client";
 
 import { useToggle } from "~/components/providers/toggle";
-import { authClient } from "~/lib/auth/client";
+import { useSession } from "~/lib/auth/client";
 
 export function useRequireVerified() {
-  const { data: session } = authClient.useSession();
+  const { data: session } = useSession();
   const { open } = useToggle("verify-email");
 
   const isVerified = Boolean(session?.user?.emailVerified);

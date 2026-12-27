@@ -1,28 +1,29 @@
-import { EVERYONE, type Role } from "./access-control";
+import type { Role } from "./types";
 
-/** Roles a person can pick at registration (super admin is never self-assigned). */
-export const REGISTRATION_ROLES: Role[] = ["attendee", "usher", "media"];
+export const ROLES: Role[] = ["super_admin", "admin", "usher", "media", "attendee"];
+
+/** Everyone registers as an attendee; the super admin assigns anything else. */
+export const REGISTRATION_ROLES: Role[] = ["attendee"];
 
 export const ROLE_META: Record<Role, { label: string; description: string; tone: string }> = {
   super_admin: {
     label: "Super admin",
-    description:
-      "Full control: approves members, assigns roles, manages projects, reports and settings.",
+    description: "Full control: approvals, roles, settings, audit log and everything below.",
     tone: "bg-primary text-primary-foreground",
   },
   admin: {
     label: "Admin",
-    description: "Runs day-to-day church operations: services, attendance and follow-ups.",
+    description: "Runs the house: members, attendance reports, absentees and supporters.",
     tone: "bg-navy text-white",
   },
   usher: {
     label: "Usher",
-    description: "Opens check-in at the venue by showing the attendance QR code.",
+    description: "Opens attendance, shows the QR and marks people present. Sees names only.",
     tone: "bg-accent/30 text-foreground",
   },
   media: {
     label: "Media team",
-    description: "Posts service updates, photos and announcements.",
+    description: "Edits website content in Studio. No member data.",
     tone: "bg-muted text-foreground",
   },
   attendee: {
@@ -32,32 +33,35 @@ export const ROLE_META: Record<Role, { label: string; description: string; tone:
   },
 };
 
-export const ROLE_ITEMS = EVERYONE.map((role) => ({
-  value: role,
-  label: ROLE_META[role].label,
-}));
+export const ROLE_ITEMS = ROLES.map((role) => ({ value: role, label: ROLE_META[role].label }));
 
 export type Permission =
+  | "View member list"
   | "Approve registrations"
   | "Change member roles"
   | "Show attendance QR"
+  | "Mark attendance manually"
   | "Scan attendance QR"
   | "Email absent members"
   | "Manage services & events"
   | "Manage projects"
   | "View sponsors & partners"
+  | "Confirm supporter payments"
   | "View reports"
   | "Edit settings";
 
 export const PERMISSIONS: Permission[] = [
+  "View member list",
   "Approve registrations",
   "Change member roles",
   "Show attendance QR",
+  "Mark attendance manually",
   "Scan attendance QR",
   "Email absent members",
   "Manage services & events",
   "Manage projects",
   "View sponsors & partners",
+  "Confirm supporter payments",
   "View reports",
   "Edit settings",
 ];
@@ -65,14 +69,17 @@ export const PERMISSIONS: Permission[] = [
 export const PERMISSION_MATRIX: Record<Role, Permission[]> = {
   super_admin: PERMISSIONS,
   admin: [
+    "View member list",
     "Show attendance QR",
+    "Mark attendance manually",
     "Scan attendance QR",
     "Email absent members",
     "Manage services & events",
     "View sponsors & partners",
+    "Confirm supporter payments",
     "View reports",
   ],
-  usher: ["Show attendance QR", "Scan attendance QR"],
+  usher: ["Show attendance QR", "Mark attendance manually", "Scan attendance QR"],
   media: ["Scan attendance QR", "Manage services & events"],
   attendee: ["Scan attendance QR"],
 };

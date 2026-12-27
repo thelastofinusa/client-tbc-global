@@ -8,7 +8,6 @@ import {
   integer,
   jsonb,
   pgEnum,
-  pgSchema,
   pgTable,
   primaryKey,
   text,
@@ -32,13 +31,54 @@ const updatedAt = () =>
     .$onUpdate(() => new Date());
 const kobo = (name: string) => bigint(name, { mode: "number" });
 
-// Neon Auth owns this table (managed Better Auth). Declared only so app tables can reference it; drizzle.config.ts
-// limits migrations to the public schema, so we never create or alter it.
-export const authUsers = pgSchema("neon_auth").table("user", {
-  id: uuid("id").primaryKey(),
+// ───────────────────────── Better Auth tables ─────────────────────────
+// These replace the old Neon Auth `authUsers` block. Ids are text (not uuid).
+// `session`, `account` and `verification` are consumed by better-auth's drizzle adapter.
+
+export const user = pgTable("user", {
+  id: text("id").primaryKey(),
   name: text("name").notNull(),
-  email: text("email").notNull(),
-  role: text("role"),
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const session = pgTable("session", {
+  id: text("id").primaryKey(),
+  expiresAt: timestamp("expires_at").notNull(),
+  token: text("token").notNull().unique(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+});
+
+export const account = pgTable("account", {
+  id: text("id").primaryKey(),
+  accountId: text("account_id").notNull(),
+  providerId: text("provider_id").notNull(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  idToken: text("id_token"),
+  accessTokenExpiresAt: timestamp("access_token_expires_at"),
+  refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
+  scope: text("scope"),
+  password: text("password"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const verification = pgTable("verification", {
+  id: text("id").primaryKey(),
+  identifier: text("identifier").notNull(),
+  value: text("value").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // ───────────────────────── Enums ─────────────────────────
@@ -99,17 +139,19 @@ export const notificationType = pgEnum("notification_type", [
 export const members = pgTable(
   "members",
   {
-    userId: uuid("user_id")
+    userId: text("user_id")
       .primaryKey()
-      .references(() => authUsers.id, { onDelete: "cascade" }),
+      .references(() => user.id, { onDelete: "cascade" }),
     fullName: text("full_name").notNull(),
     phone: text("phone"),
     birthday: text("birthday"),
+    location: text("location"),
+    address: text("address"),
     role: memberRole("role").notNull().default("attendee"),
     status: memberStatus("status").notNull().default("pending"),
     statusReason: text("status_reason"),
     approvedAt: tstz("approved_at"),
-    approvedBy: uuid("approved_by").references(() => authUsers.id, { onDelete: "set null" }),
+    approvedBy: text("approved_by").references(() => user.id, { onDelete: "set null" }),
     privacyConsentAt: tstz("privacy_consent_at").notNull().defaultNow(),
     emailReminders: boolean("email_reminders").notNull().default(true),
     createdAt: createdAt(),
@@ -123,10 +165,10 @@ export const memberNotes = pgTable(
   "member_notes",
   {
     id: id(),
-    memberId: uuid("member_id")
+    memberId: text("member_id")
       .notNull()
       .references(() => members.userId, { onDelete: "cascade" }),
-    authorId: uuid("author_id").references(() => authUsers.id, { onDelete: "set null" }),
+    authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
     kind: noteKind("kind").notNull().default("general"),
     sessionId: uuid("session_id").references(() => attendanceSessions.id, { onDelete: "set null" }),
     body: text("body").notNull(),
@@ -148,8 +190,8 @@ export const visitors = pgTable(
     firstSessionId: uuid("first_session_id").references(() => attendanceSessions.id, {
       onDelete: "set null",
     }),
-    addedBy: uuid("added_by").references(() => authUsers.id, { onDelete: "set null" }),
-    convertedMemberId: uuid("converted_member_id").references(() => members.userId, {
+    addedBy: text("added_by").references(() => user.id, { onDelete: "set null" }),
+    convertedMemberId: text("converted_member_id").references(() => members.userId, {
       onDelete: "set null",
     }),
     createdAt: createdAt(),
@@ -174,10 +216,10 @@ export const attendanceSessions = pgTable(
     status: sessionStatus("status").notNull().default("open"),
     tokenSalt: text("token_salt").notNull(),
     openedAt: tstz("opened_at").notNull().defaultNow(),
-    openedBy: uuid("opened_by").references(() => authUsers.id, { onDelete: "set null" }),
+    openedBy: text("opened_by").references(() => user.id, { onDelete: "set null" }),
     autoCloseAt: tstz("auto_close_at"),
     closedAt: tstz("closed_at"),
-    closedBy: uuid("closed_by").references(() => authUsers.id, { onDelete: "set null" }),
+    closedBy: text("closed_by").references(() => user.id, { onDelete: "set null" }),
     headcount: integer("headcount"),
     notes: text("notes"),
     createdAt: createdAt(),
@@ -200,14 +242,14 @@ export const attendanceRecords = pgTable(
     sessionId: uuid("session_id")
       .notNull()
       .references(() => attendanceSessions.id, { onDelete: "cascade" }),
-    memberId: uuid("member_id").references(() => members.userId, { onDelete: "cascade" }),
+    memberId: text("member_id").references(() => members.userId, { onDelete: "cascade" }),
     visitorId: uuid("visitor_id").references(() => visitors.id, { onDelete: "cascade" }),
     registrationId: uuid("registration_id").references(() => eventRegistrations.id, {
       onDelete: "set null",
     }),
     status: attendanceStatus("status").notNull().default("present"),
     method: attendanceMethod("method").notNull(),
-    markedBy: uuid("marked_by").references(() => authUsers.id, { onDelete: "set null" }),
+    markedBy: text("marked_by").references(() => user.id, { onDelete: "set null" }),
     note: text("note"),
     checkedInAt: tstz("checked_in_at").notNull().defaultNow(),
   },
@@ -230,10 +272,10 @@ export const reminders = pgTable(
     sessionId: uuid("session_id")
       .notNull()
       .references(() => attendanceSessions.id, { onDelete: "cascade" }),
-    memberId: uuid("member_id")
+    memberId: text("member_id")
       .notNull()
       .references(() => members.userId, { onDelete: "cascade" }),
-    sentBy: uuid("sent_by").references(() => authUsers.id, { onDelete: "set null" }),
+    sentBy: text("sent_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
   (t) => [unique("reminders_session_member_uq").on(t.sessionId, t.memberId)],
@@ -250,7 +292,7 @@ export const eventRegistrations = pgTable(
     eventId: text("event_id").notNull(),
     eventTitle: text("event_title").notNull(),
     eventStartsAt: tstz("event_starts_at"),
-    memberId: uuid("member_id").references(() => members.userId, { onDelete: "set null" }),
+    memberId: text("member_id").references(() => members.userId, { onDelete: "set null" }),
     fullName: text("full_name").notNull(),
     email: text("email").notNull(),
     phone: text("phone"),
@@ -258,7 +300,7 @@ export const eventRegistrations = pgTable(
     status: registrationStatus("status").notNull().default("registered"),
     ticketCode: text("ticket_code").notNull().unique(),
     answers: jsonb("answers").$type<Record<string, string>>(),
-    addedBy: uuid("added_by").references(() => authUsers.id, { onDelete: "set null" }),
+    addedBy: text("added_by").references(() => user.id, { onDelete: "set null" }),
     reminderSentAt: tstz("reminder_sent_at"),
     cancelledAt: tstz("cancelled_at"),
     consentAt: tstz("consent_at").notNull().defaultNow(),
@@ -284,7 +326,7 @@ export const supporters = pgTable(
     type: supporterType("type").notNull(),
     projectId: text("project_id"),
     projectTitle: text("project_title"),
-    memberId: uuid("member_id").references(() => members.userId, { onDelete: "set null" }),
+    memberId: text("member_id").references(() => members.userId, { onDelete: "set null" }),
     fullName: text("full_name").notNull(),
     email: text("email").notNull(),
     phone: text("phone"),
@@ -298,7 +340,7 @@ export const supporters = pgTable(
     source: supporterSource("source").notNull().default("web"),
     supportingSince: date("supporting_since"),
     confirmedAt: tstz("confirmed_at"),
-    confirmedBy: uuid("confirmed_by").references(() => authUsers.id, { onDelete: "set null" }),
+    confirmedBy: text("confirmed_by").references(() => user.id, { onDelete: "set null" }),
     declinedReason: text("declined_reason"),
     consentAt: tstz("consent_at").notNull().defaultNow(),
     createdAt: createdAt(),
@@ -331,7 +373,7 @@ export const supporterPayments = pgTable(
     paidAt: tstz("paid_at").notNull(),
     bankReference: text("bank_reference"),
     note: text("note"),
-    recordedBy: uuid("recorded_by").references(() => authUsers.id, { onDelete: "set null" }),
+    recordedBy: text("recorded_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
   (t) => [
@@ -347,9 +389,9 @@ export const notifications = pgTable(
   "notifications",
   {
     id: id(),
-    userId: uuid("user_id")
+    userId: text("user_id")
       .notNull()
-      .references(() => authUsers.id, { onDelete: "cascade" }),
+      .references(() => user.id, { onDelete: "cascade" }),
     type: notificationType("type").notNull(),
     title: text("title").notNull(),
     body: text("body"),
@@ -366,7 +408,7 @@ export const auditLog = pgTable(
   "audit_log",
   {
     id: id(),
-    actorId: uuid("actor_id").references(() => authUsers.id, { onDelete: "set null" }),
+    actorId: text("actor_id").references(() => user.id, { onDelete: "set null" }),
     action: text("action").notNull(),
     targetType: text("target_type"),
     targetId: text("target_id"),
@@ -423,7 +465,7 @@ export const appSettings = pgTable(
     notifyOnPledge: boolean("notify_on_pledge").notNull().default(true),
     weeklySummary: boolean("weekly_summary").notNull().default(false),
     absenteeEmails: boolean("absentee_emails").notNull().default(true),
-    updatedBy: uuid("updated_by").references(() => authUsers.id, { onDelete: "set null" }),
+    updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
     updatedAt: updatedAt(),
   },
   (t) => [check("app_settings_singleton_ck", sql`${t.id} = 1`)],

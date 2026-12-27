@@ -1,0 +1,274 @@
+"use server";
+
+import { format, parseISO } from "date-fns";
+import { and, eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { db } from "~/db";
+import { attendanceRecords, attendanceSessions, members, visitors } from "~/db/schema";
+import { getServiceById } from "~/lib/data/services";
+import { requireAccess, requireApproved } from "./access";
+import type { CheckInResult, IssueCodeResult } from "./checkin";
+import { isValidCode, issueCode, lagosDate, newTokenSalt } from "./checkin-server";
+import { closeExpiredSessions, getAppSettings } from "./data";
+import { audit } from "./side-effects";
+
+/** Finds today's session for a gathering, opening (or re-opening) it when needed. */
+async function openSession(input: {
+  sourceType: "service" | "event" | "expression";
+  sourceId: string;
+  sourceTitle: string;
+  openedBy: string;
+  autoCloseHours: number;
+}) {
+  const date = lagosDate();
+  const autoCloseAt = new Date(Date.now() + input.autoCloseHours * 60 * 60 * 1000);
+
+  const [created] = await db
+    .insert(attendanceSessions)
+    .values({
+      sourceType: input.sourceType,
+      sourceId: input.sourceId,
+      sourceTitle: input.sourceTitle,
+      sessionDate: date,
+      tokenSalt: newTokenSalt(),
+      openedBy: input.openedBy,
+      autoCloseAt,
+    })
+    .onConflictDoNothing()
+    .returning();
+  if (created) return created;
+
+  const [existing] = await db
+    .select()
+    .from(attendanceSessions)
+    .where(
+      and(
+        eq(attendanceSessions.sourceType, input.sourceType),
+        eq(attendanceSessions.sourceId, input.sourceId),
+        eq(attendanceSessions.sessionDate, date),
+      ),
+    )
+    .limit(1);
+  if (!existing) throw new Error("Could not open attendance. Try again.");
+
+  if (existing.status === "closed") {
+    const [reopened] = await db
+      .update(attendanceSessions)
+      .set({ status: "open", closedAt: null, closedBy: null, autoCloseAt })
+      .where(eq(attendanceSessions.id, existing.id))
+      .returning();
+    return reopened ?? existing;
+  }
+  return existing;
+}
+
+/** Ushers/admins: get the current signed code for a service (opens today's session if needed). */
+export async function issueCheckInCode(serviceId: string): Promise<IssueCodeResult> {
+  const viewer = await requireAccess("attendance");
+
+  const service = await getServiceById(serviceId);
+  if (!service) {
+    return { ok: false, message: "That service no longer exists in Sanity." };
+  }
+
+  await closeExpiredSessions();
+  const settings = await getAppSettings();
+  const session = await openSession({
+    sourceType: "service",
+    sourceId: service.id,
+    sourceTitle: service.name,
+    openedBy: viewer.id,
+    autoCloseHours: settings.autoCloseAfterHours,
+  });
+
+  const { code, expiresAt } = issueCode(session, settings.qrRefreshSeconds * 1000);
+  return {
+    ok: true,
+    data: {
+      sessionId: session.id,
+      serviceId: service.id,
+      service: service.name,
+      day: service.day,
+      time: service.time,
+      code,
+      expiresAt,
+      rotateSeconds: settings.qrRefreshSeconds,
+    },
+  };
+}
+
+/** Ushers/admins: close a session and optionally record the total headcount (members plus everyone else). */
+export async function closeAttendanceSession(sessionId: string, headcount?: number) {
+  const viewer = await requireAccess("attendance");
+
+  if (headcount !== undefined && (!Number.isInteger(headcount) || headcount < 0)) {
+    throw new Error("Headcount must be a whole number.");
+  }
+
+  await db
+    .update(attendanceSessions)
+    .set({
+      status: "closed",
+      closedAt: new Date(),
+      closedBy: viewer.id,
+      ...(headcount !== undefined ? { headcount } : {}),
+    })
+    .where(eq(attendanceSessions.id, sessionId));
+
+  await audit({
+    actorId: viewer.id,
+    action: "attendance.session_closed",
+    targetType: "attendance_session",
+    targetId: sessionId,
+    meta: { headcount: headcount ?? null },
+  });
+  revalidatePath("/dashboard", "layout");
+  return { success: true };
+}
+
+/** Any approved member: check in with a scanned or typed code. */
+export async function submitCheckIn(input: {
+  sessionId?: string;
+  serviceId?: string;
+  code: string;
+}): Promise<CheckInResult> {
+  const viewer = await requireApproved();
+
+  const code = input.code.trim();
+  if (!code) return { status: "error", message: "Enter or scan a code." };
+
+  await closeExpiredSessions();
+  const settings = await getAppSettings();
+
+  const open = await db
+    .select()
+    .from(attendanceSessions)
+    .where(eq(attendanceSessions.status, "open"));
+
+  const session = open
+    .filter(
+      (s) =>
+        (!input.sessionId || s.id === input.sessionId) &&
+        (!input.serviceId || s.sourceId === input.serviceId),
+    )
+    .find((s) => isValidCode(s, code, settings.qrRefreshSeconds * 1000));
+
+  if (!session) {
+    return {
+      status: "error",
+      message: "That code isn't valid or has expired. Ask the usher to show the current one.",
+    };
+  }
+
+  const inserted = await db
+    .insert(attendanceRecords)
+    .values({ sessionId: session.id, memberId: viewer.id, method: "scan", status: "present" })
+    .onConflictDoNothing()
+    .returning({ id: attendanceRecords.id });
+
+  const service = session.sourceType === "service" ? await getServiceById(session.sourceId) : null;
+
+  revalidatePath("/dashboard", "layout");
+
+  return {
+    status: inserted.length > 0 ? "added" : "duplicate",
+    service: {
+      id: session.sourceId,
+      name: session.sourceTitle,
+      day: service?.day ?? format(parseISO(session.sessionDate), "EEEE"),
+      time: service?.time ?? "",
+    },
+    code: code.toUpperCase(),
+    at: Date.now(),
+  };
+}
+
+/** Ushers and above mark someone present; only admins can excuse an absence. */
+export async function markMemberAttendance(input: {
+  sessionId: string;
+  memberId: string;
+  status?: "present" | "excused";
+  note?: string;
+}) {
+  const viewer = await requireAccess("attendance");
+  const status = input.status ?? "present";
+  const isAdmin = viewer.baseRole === "admin" || viewer.baseRole === "super_admin";
+
+  if (status === "excused" && !isAdmin) {
+    throw new Error("Only admins can excuse an absence.");
+  }
+
+  const settings = await getAppSettings();
+  if (status === "present" && !settings.allowManualMarking && viewer.baseRole !== "super_admin") {
+    throw new Error("Manual marking is turned off in settings.");
+  }
+
+  const [session] = await db
+    .select({ id: attendanceSessions.id })
+    .from(attendanceSessions)
+    .where(eq(attendanceSessions.id, input.sessionId))
+    .limit(1);
+  if (!session) throw new Error("That attendance session no longer exists.");
+
+  const [member] = await db
+    .select({ status: members.status })
+    .from(members)
+    .where(eq(members.userId, input.memberId))
+    .limit(1);
+  if (member?.status !== "approved") throw new Error("Only approved members can be marked.");
+
+  const note = input.note?.trim() || null;
+  await db
+    .insert(attendanceRecords)
+    .values({
+      sessionId: input.sessionId,
+      memberId: input.memberId,
+      status,
+      method: "manual",
+      markedBy: viewer.id,
+      note,
+    })
+    .onConflictDoUpdate({
+      target: [attendanceRecords.sessionId, attendanceRecords.memberId],
+      set: { status, method: "manual", markedBy: viewer.id, note, checkedInAt: new Date() },
+    });
+
+  await audit({
+    actorId: viewer.id,
+    action: status === "excused" ? "attendance.excused" : "attendance.marked_manually",
+    targetType: "member",
+    targetId: input.memberId,
+    meta: { sessionId: input.sessionId },
+  });
+  revalidatePath("/dashboard", "layout");
+  return { success: true };
+}
+
+/** Ushers and above: add a first-timer or guest to a session (name and phone only). */
+export async function addVisitor(input: { sessionId: string; fullName: string; phone?: string }) {
+  const viewer = await requireAccess("attendance");
+
+  const fullName = input.fullName.trim();
+  if (!fullName) throw new Error("Enter the visitor's name.");
+
+  const [visitor] = await db
+    .insert(visitors)
+    .values({
+      fullName,
+      phone: input.phone?.trim() || null,
+      firstSessionId: input.sessionId,
+      addedBy: viewer.id,
+    })
+    .returning({ id: visitors.id });
+  if (!visitor) throw new Error("Could not add the visitor.");
+
+  await db.insert(attendanceRecords).values({
+    sessionId: input.sessionId,
+    visitorId: visitor.id,
+    method: "manual",
+    markedBy: viewer.id,
+  });
+
+  revalidatePath("/dashboard", "layout");
+  return { success: true };
+}
