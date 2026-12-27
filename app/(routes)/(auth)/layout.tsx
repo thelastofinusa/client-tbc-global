@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Card } from "~/components/shadcn/card";
 import { LogoComponent } from "~/components/shared/logo";
 
 export default function AuthLayout(props: { children: React.ReactNode }) {
@@ -20,9 +19,7 @@ export default function AuthLayout(props: { children: React.ReactNode }) {
 
       {/* Neo-brutalist card stage (replaces the offset backing sheet) */}
       <main className="relative z-10 mx-auto my-10 flex w-full max-w-105 flex-1 items-center justify-center">
-        <Card variant="shadow" className="relative w-full px-6 py-8 sm:px-9 sm:py-10">
-          {props.children}
-        </Card>
+        {props.children}
       </main>
     </div>
   );

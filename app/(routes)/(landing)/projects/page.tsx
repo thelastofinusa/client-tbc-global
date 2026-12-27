@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function Projects() {
   return (
-    <div className="flex-1 overflow-x-clip">
+    <div className="flex-1 overflow-x-clip divide-y">
       <QuickHero
         eyebrow="Our Projects"
         title="Faith in action across our community."
@@ -23,7 +23,7 @@ export default function Projects() {
         primaryAction={{
           label: "Partner on a project",
           href: "/partner",
-          variant: "red",
+          variant: "default",
           icon: <ArrowUpRightIcon />,
         }}
         secondaryAction={{

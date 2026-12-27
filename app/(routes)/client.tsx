@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/react";
 import NextJsToploader from "nextjs-toploader";
 import type React from "react";
 import { Suspense } from "react";
+import { ThemeProvider } from "~/components/providers/theme";
 import { ToggleProvider } from "~/components/providers/toggle";
 import { PwaPullToRefresh } from "~/components/pwa/pwa-pull-to-refresh";
 import { PwaRegister } from "~/components/pwa/pwa-register";
@@ -14,19 +15,21 @@ import { VerifyEmailDialog } from "~/components/shared/verify-email";
 
 export default function RoutesLayoutClient(props: { children: React.ReactNode }) {
   return (
-    <TooltipProvider>
-      <ToggleProvider>
-        {props.children}
-        <Toaster position="top-center" />
-        <NextJsToploader color="var(--primary)" showSpinner={false} />
-        <Suspense fallback={null}>
-          <PwaRegister />
-          <PwaUpdateBanner />
-          <PwaPullToRefresh />
-          <VerifyEmailDialog />
-        </Suspense>
-        {process.env.NODE_ENV === "production" && <Analytics />}
-      </ToggleProvider>
-    </TooltipProvider>
+    <ThemeProvider>
+      <TooltipProvider>
+        <ToggleProvider>
+          {props.children}
+          <Toaster position="top-center" />
+          <NextJsToploader color="var(--primary)" showSpinner={false} />
+          <Suspense fallback={null}>
+            <PwaRegister />
+            <PwaUpdateBanner />
+            <PwaPullToRefresh />
+            <VerifyEmailDialog />
+          </Suspense>
+          {process.env.NODE_ENV === "production" && <Analytics />}
+        </ToggleProvider>
+      </TooltipProvider>
+    </ThemeProvider>
   );
 }

@@ -1,35 +1,49 @@
+import { ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
+import { Frame, FrameDescription, FrameFooter, FramePanel } from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 
 export const ProjectsCalloutComponent = () => {
   return (
-    <section className="py-16 md:py-24">
+    <section aria-label="Partner with us" className="py-16 md:py-24">
       <Container>
-        <div className="bg-navy flex flex-col items-start justify-between gap-6 rounded-2xl p-8 text-white md:flex-row md:items-center md:p-10">
-          <div className="max-w-md">
-            <Eyebrow label="Build with us" className="text-accent" />
+        <Frame stacked className="rounded-xl">
+          <FramePanel className="bg-primary text-primary-foreground border-primary/40 flex flex-col items-start justify-between gap-8 rounded-lg p-6 sm:p-8 lg:flex-row lg:items-end lg:p-10">
+            <div className="max-w-xl">
+              <Eyebrow
+                label="Build with us"
+                className="text-primary-foreground/85"
+                lineClass="bg-primary-foreground/30"
+              />
 
-            <h2 className="mt-5 font-serif text-3xl font-extrabold tracking-[-0.06em] md:text-4xl md:leading-[1.05]">
-              Want to sponsor a drive or volunteer on the ground?
-            </h2>
-            <p className="text-secondary/75 mt-2 text-sm sm:text-base">
-              Reach out through our partnership page to pledge recurring support or coordinate a
-              visit in Kudenda, Kaduna.
-            </p>
-          </div>
+              <h2 className="mt-4 font-serif text-3xl leading-[1.04] font-extrabold tracking-[-0.05em] sm:text-4xl md:text-5xl">
+                Want to sponsor a drive or volunteer on the ground?
+              </h2>
+              <FrameDescription className="text-primary-foreground/85 mt-4 max-w-md text-sm leading-[1.7]">
+                Reach out through our partnership page to pledge recurring support or coordinate a
+                visit in Kudenda, Kaduna.
+              </FrameDescription>
+            </div>
 
-          <Button
-            variant="cream"
-            size="lg"
-            nativeButton={false}
-            render={<Link href="/partner" />}
-            className="shrink-0"
-          >
-            <span>Become a Partner</span>
-          </Button>
-        </div>
+            <Button
+              variant="secondary"
+              size="lg"
+              nativeButton={false}
+              render={<Link href="/partner" />}
+              className="shrink-0"
+            >
+              <span>Become a Partner</span>
+              <ArrowRightIcon size={16} />
+            </Button>
+          </FramePanel>
+
+          <FrameFooter className="text-muted-foreground flex-row items-center justify-between px-6 py-3.5 text-[10px] font-medium tracking-[0.12em] uppercase">
+            <span>Sponsorship &amp; Outreach</span>
+            <span>Kudenda, Kaduna</span>
+          </FrameFooter>
+        </Frame>
       </Container>
     </section>
   );

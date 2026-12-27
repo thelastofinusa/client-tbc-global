@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function About() {
   return (
-    <div className="flex-1 overflow-x-clip">
+    <div className="flex-1 overflow-x-clip divide-y">
       <QuickHero
         eyebrow="Living Flames"
         title={
@@ -32,7 +32,7 @@ export default function About() {
         primaryAction={{
           label: "Service & visit times",
           href: "/services",
-          variant: "red",
+          variant: "default",
           icon: <ArrowUpRightIcon size={16} />,
         }}
         secondaryAction={{

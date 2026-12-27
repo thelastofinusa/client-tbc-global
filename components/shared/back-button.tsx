@@ -25,7 +25,7 @@ export function BackButton({ fallbackHref = "/", label = "Go Back" }: BackButton
   };
 
   return (
-    <Button variant="red" size="lg" type="button" onClick={handleBack}>
+    <Button size="lg" type="button" onClick={handleBack}>
       <ArrowLeftIcon />
       <span>{label}</span>
     </Button>

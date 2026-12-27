@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function Services() {
   return (
-    <div className="flex-1 overflow-x-clip">
+    <div className="flex-1 overflow-x-clip divide-y">
       <QuickHero
         eyebrow="Services & Expressions"
         title="One house, many expressions."
@@ -25,7 +25,7 @@ export default function Services() {
         primaryAction={{
           label: "See the schedule",
           href: "#services",
-          variant: "red",
+          variant: "default",
           icon: <ArrowUpRightIcon />,
         }}
         secondaryAction={{

@@ -20,7 +20,7 @@ const CACHEABLE_PATHS = new Set([
   "/home-01.JPG",
   "/home-02.jpg",
   "/about-01.jpg",
-  "/belief.avif",
+  "/about-02.jpg",
   "/opengraph.webp",
   "/manifest.webmanifest",
 ]);

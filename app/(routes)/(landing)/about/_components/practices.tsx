@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { Image } from "keltra/image/next";
-import { Card, CardContent } from "~/components/shadcn/card";
+import { Frame, FramePanel } from "~/components/reui/frame";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 
@@ -34,7 +34,7 @@ export const AboutPracticesComponent = () => {
           <div>
             <Eyebrow label="What this looks like" lineClass="bg-primary" />
             <h2 className="mt-5 font-serif text-4xl leading-[0.98] font-extrabold tracking-[-0.06em] sm:text-5xl md:text-6xl">
-              Encounter. Establish. <em className="text-primary not-italic">Express.</em>
+              Encounter. <em className="text-primary not-italic">Establish.</em> Express.
             </h2>
           </div>
 
@@ -45,54 +45,54 @@ export const AboutPracticesComponent = () => {
         </div>
 
         {/* Panoramic framed photo */}
-        <div className="border-line bg-secondary relative mt-8 aspect-[16/9] w-full overflow-hidden border p-2 md:mt-10 md:aspect-[2.35] md:p-2.5">
-          <div className="relative size-full overflow-hidden">
+        <Frame spacing="xs" className="mt-8 rounded-xl md:mt-10 shadow-2xl">
+          <FramePanel className="relative aspect-[16/9] w-full overflow-hidden rounded-lg p-0 md:aspect-[2.35]">
             <Image
-              src="/belief.avif"
+              src="/about-02.jpg"
               alt="A community gathered around a table"
-              className="pointer-events-none absolute inset-0 size-full object-cover object-center"
+              className="pointer-events-none absolute inset-0 size-full object-cover object-top"
               fill
             />
-          </div>
-        </div>
+          </FramePanel>
+        </Frame>
 
-        {/* Overlapping 3-column Card triptych */}
+        {/* Overlapping 3-column Frame triptych */}
         <ol className="relative z-10 mt-4 grid grid-cols-1 gap-3 px-0 md:grid-cols-3 lg:-mt-16 lg:px-6">
           {practices.map(({ number, title, description }, i) => {
             const isMiddle = i === 1;
 
             return (
               <li key={number} className="flex">
-                <Card
-                  variant={isMiddle ? "red" : "border"}
-                  className={cn(
-                    "flex w-full flex-col justify-between p-6 md:p-7",
-                    isMiddle ? "border-0" : "bg-card",
-                  )}
-                >
-                  <CardContent className="p-0">
-                    <span
-                      className={cn(
-                        "block font-serif text-xs font-extrabold tracking-[0.16em] uppercase",
-                        isMiddle ? "text-accent" : "text-primary",
-                      )}
-                    >
-                      {number}
-                    </span>
-                    <h3 className="mt-2 font-serif text-2xl leading-[1.08] font-extrabold tracking-[-0.04em] md:text-3xl">
-                      {title}
-                    </h3>
-                    <p
-                      className={
-                        isMiddle
-                          ? "mt-2.5 text-sm leading-[1.7] text-white/85"
-                          : "text-muted-foreground mt-2.5 text-sm leading-[1.7]"
-                      }
-                    >
-                      {description}
-                    </p>
-                  </CardContent>
-                </Card>
+                <Frame className="flex w-full rounded-xl shadow-2xl">
+                  <FramePanel
+                    className={cn(
+                      "flex w-full flex-col justify-between rounded-lg p-6 md:p-7",
+                      isMiddle && "bg-primary text-primary-foreground border-primary/40",
+                    )}
+                  >
+                    <div>
+                      <span
+                        className={cn(
+                          "block font-mono text-[10px] font-semibold tracking-[0.16em] uppercase",
+                          isMiddle ? "text-primary-foreground/80" : "text-primary",
+                        )}
+                      >
+                        {number}
+                      </span>
+                      <h3 className="mt-2 font-serif text-2xl leading-[1.08] font-extrabold tracking-[-0.04em] md:text-3xl">
+                        {title}
+                      </h3>
+                      <p
+                        className={cn(
+                          "mt-2.5 text-sm leading-[1.7]",
+                          isMiddle ? "text-primary-foreground/85" : "text-muted-foreground",
+                        )}
+                      >
+                        {description}
+                      </p>
+                    </div>
+                  </FramePanel>
+                </Frame>
               </li>
             );
           })}

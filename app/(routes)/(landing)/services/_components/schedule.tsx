@@ -2,11 +2,16 @@
 "use client";
 
 import { cn } from "cn";
-import { ArrowUpRightIcon, ClockIcon } from "lucide-react";
-import type { Route } from "next";
-import Link from "next/link";
+import { ClockIcon } from "lucide-react";
 import React from "react";
-import { Card } from "~/components/shadcn/card";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "~/components/reui/frame";
 import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
@@ -64,29 +69,27 @@ function ServiceScheduleSkeleton() {
       <Container>
         <ServiceScheduleHeader />
 
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Card
-              key={i}
-              variant="shadow"
-              className="flex h-full flex-col justify-between p-6 sm:p-7"
-            >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
-                  <Skeleton noPulse className="bg-secondary h-4 w-8" />
-                  <Skeleton noPulse className="bg-secondary h-4 w-16 rounded-sm" />
+            <Frame key={i} stacked className="h-full rounded-xl">
+              <FramePanel className="flex flex-1 flex-col justify-between gap-6 rounded-lg p-6 sm:p-7">
+                <div className="space-y-4">
+                  <div className="border-border flex items-center justify-between gap-3 border-b pb-3">
+                    <Skeleton className="h-3.5 w-8 rounded-md" />
+                    <Skeleton className="h-3.5 w-16 rounded-md" />
+                  </div>
+                  <Skeleton className="h-7 w-2/3 rounded-md" />
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-full rounded-md" />
+                    <Skeleton className="h-4 w-5/6 rounded-md" />
+                  </div>
                 </div>
-                <Skeleton noPulse className="bg-secondary h-7 w-2/3" />
-                <div className="space-y-2">
-                  <Skeleton noPulse className="bg-secondary h-4 w-full" />
-                  <Skeleton noPulse className="bg-secondary h-4 w-5/6" />
-                </div>
-              </div>
-              <div className="mt-6 space-y-2 border-t border-line pt-4">
-                <Skeleton noPulse className="bg-secondary h-3.5 w-28" />
-                <Skeleton noPulse className="bg-secondary h-4 w-36" />
-              </div>
-            </Card>
+              </FramePanel>
+              <FrameFooter className="flex-row items-center justify-between px-6 py-3.5 sm:px-7">
+                <Skeleton className="h-3.5 w-24 rounded-md" />
+                <Skeleton className="h-3.5 w-28 rounded-md" />
+              </FrameFooter>
+            </Frame>
           ))}
         </div>
       </Container>
@@ -132,93 +135,90 @@ export const ServiceSchedule = () => {
         <ServiceScheduleHeader />
 
         {services.length === 0 ? (
-          <div className="border-line bg-card mt-10 rounded-sm border border-dashed p-8">
-            <p className="text-muted-foreground text-sm">
-              Our schedule is being updated. Check back shortly.
-            </p>
-          </div>
+          <Frame stacked className="mt-10 rounded-xl">
+            <FramePanel className="rounded-lg border-dashed p-8">
+              <FrameDescription className="text-sm">
+                Our schedule is being updated. Check back shortly.
+              </FrameDescription>
+            </FramePanel>
+          </Frame>
         ) : (
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {services.map((service, index) => {
               const isFeatured = Boolean(service.featured);
               const { dayLabel, timeLabel } = getScheduleMeta(service);
 
               return (
-                <Card
+                <Frame
                   key={service._id}
-                  variant={isFeatured ? "dark" : "shadow"}
-                  className="group relative flex h-full flex-col justify-between p-6 shadow-md transition-transform duration-200 sm:p-7"
+                  stacked
+                  className="group flex h-full rounded-xl transition-transform duration-200 hover:-translate-y-0.5"
                 >
-                  <div>
-                    <div
-                      className={cn(
-                        "flex items-center justify-between gap-3 border-b pb-3",
-                        isFeatured ? "border-white/15" : "border-line",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "font-mono text-xs font-bold tracking-[0.2em]",
-                          isFeatured ? "text-accent" : "text-primary",
-                        )}
-                      >
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-
-                      <span
-                        className={cn(
-                          "font-mono text-[10px] font-bold tracking-[0.16em] uppercase",
-                          isFeatured ? "text-accent" : "text-muted-foreground",
-                        )}
-                      >
-                        {service.expression?.title ?? "Weekly"}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-5 font-serif text-2xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[1.7rem]">
-                      {service.title}
-                    </h3>
-
-                    {service.description && (
-                      <p
-                        className={cn(
-                          "mt-2.5 text-sm leading-relaxed",
-                          isFeatured ? "text-white/75" : "text-muted-foreground",
-                        )}
-                      >
-                        {service.description}
-                      </p>
-                    )}
-                  </div>
-
-                  <div
+                  <FramePanel
                     className={cn(
-                      "mt-6 space-y-2 border-t pt-4",
-                      isFeatured ? "border-white/15" : "border-line",
+                      "flex flex-1 flex-col justify-between rounded-lg p-6 sm:p-7",
+                      isFeatured && "bg-primary text-primary-foreground border-primary/40",
                     )}
                   >
-                    <p
-                      className={cn(
-                        "text-[11px] font-semibold uppercase",
-                        isFeatured ? "text-white/90" : "text-foreground",
-                      )}
-                    >
-                      {dayLabel}
-                    </p>
-
-                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                      <span
+                    <div>
+                      <FrameHeader
                         className={cn(
-                          "inline-flex items-center gap-1.5 text-xs font-medium",
-                          isFeatured ? "text-accent" : "text-muted-foreground",
+                          "flex-row items-center justify-between gap-3 border-b p-0 pb-3",
+                          isFeatured ? "border-primary-foreground/20" : "border-border",
                         )}
                       >
-                        <ClockIcon size={13} className="shrink-0" aria-hidden="true" />
-                        <span>{timeLabel}</span>
-                      </span>
+                        <span
+                          className={cn(
+                            "font-mono text-xs font-bold tracking-[0.2em]",
+                            isFeatured ? "text-primary-foreground/85" : "text-primary",
+                          )}
+                        >
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+
+                        <span
+                          className={cn(
+                            "font-mono text-[10px] font-semibold tracking-[0.16em] uppercase",
+                            isFeatured ? "text-primary-foreground/80" : "text-muted-foreground",
+                          )}
+                        >
+                          {service.expression?.title ?? "Weekly"}
+                        </span>
+                      </FrameHeader>
+
+                      <FrameTitle
+                        className={cn(
+                          "mt-5 font-serif text-2xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[1.65rem]",
+                          isFeatured && "text-primary-foreground",
+                        )}
+                      >
+                        {service.title}
+                      </FrameTitle>
+
+                      {service.description && (
+                        <FrameDescription
+                          className={cn(
+                            "mt-2.5 text-sm leading-relaxed",
+                            isFeatured && "text-primary-foreground/85",
+                          )}
+                        >
+                          {service.description}
+                        </FrameDescription>
+                      )}
                     </div>
-                  </div>
-                </Card>
+                  </FramePanel>
+
+                  <FrameFooter className="flex-row items-center justify-between gap-3 px-6 py-3.5">
+                    <span className="text-foreground font-mono text-[10px] font-semibold tracking-[0.12em] uppercase">
+                      {dayLabel}
+                    </span>
+
+                    <span className="text-muted-foreground inline-flex items-center gap-1.5 font-mono text-[11px] font-medium">
+                      <ClockIcon className="size-3 shrink-0" aria-hidden="true" />
+                      <span>{timeLabel}</span>
+                    </span>
+                  </FrameFooter>
+                </Frame>
               );
             })}
           </div>

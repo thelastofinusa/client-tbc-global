@@ -11,7 +11,10 @@ import {
   XIcon,
 } from "lucide-react";
 import * as React from "react";
+import { MdRadioButtonChecked } from "react-icons/md";
 import { Button } from "./button";
+
+export type ToastType = "success" | "info" | "warning" | "error" | "loading";
 
 export type ToastPosition =
   | "top-left"
@@ -45,7 +48,59 @@ const ROOT_ANCHOR_CLASSES: Record<ToastPosition, string> = {
   "bottom-right": "bottom-0 right-0 origin-bottom",
 };
 
-const toast = ToastPrimitive.createToastManager();
+const TOAST_SURFACE_CLASSES: Record<ToastType, string> = {
+  success: "border-emerald-500/25 before:bg-emerald-500/[0.06]",
+  info: "border-sky-500/25 before:bg-sky-500/[0.06]",
+  warning: "border-amber-500/25 before:bg-amber-500/[0.07]",
+  error: "border-destructive/30 before:bg-destructive/[0.06]",
+  loading: "border-border before:bg-card/40",
+};
+
+type TypedToastObject<Data extends object = Record<string, unknown>> = Omit<
+  ToastPrimitive.Root.ToastObject<Data>,
+  "type"
+> & {
+  type?: ToastType;
+};
+
+type TypedToastManagerAddOptions<Data extends object = Record<string, unknown>> = Omit<
+  Parameters<ReturnType<typeof ToastPrimitive.createToastManager<Data>>["add"]>[0],
+  "type"
+> & {
+  type?: ToastType;
+};
+
+type TypedToastManagerUpdateOptions<Data extends object = Record<string, unknown>> = Omit<
+  Parameters<ReturnType<typeof ToastPrimitive.createToastManager<Data>>["update"]>[1],
+  "type"
+> & {
+  type?: ToastType;
+};
+
+type TypedToastManager<Data extends object = Record<string, unknown>> = Omit<
+  ReturnType<typeof ToastPrimitive.createToastManager<Data>>,
+  "add" | "update"
+> & {
+  add: (options: TypedToastManagerAddOptions<Data>) => string;
+  update: (id: string, updates: TypedToastManagerUpdateOptions<Data>) => void;
+};
+
+function createToastManager<
+  Data extends object = Record<string, unknown>,
+>(): TypedToastManager<Data> {
+  return ToastPrimitive.createToastManager<Data>() as unknown as TypedToastManager<Data>;
+}
+
+function useToastManager<Data extends object = Record<string, unknown>>() {
+  const manager = ToastPrimitive.useToastManager<Data>();
+  return manager as unknown as Omit<typeof manager, "toasts" | "add" | "update"> & {
+    toasts: TypedToastObject<Data>[];
+    add: (options: TypedToastManagerAddOptions<Data>) => string;
+    update: (id: string, updates: TypedToastManagerUpdateOptions<Data>) => void;
+  };
+}
+
+const toast = createToastManager();
 
 function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
   return <ToastPrimitive.Provider {...props} />;
@@ -80,18 +135,27 @@ function ToastViewport({
 function Toast({
   className,
   position,
+  toast: toastItem,
   ...props
-}: ToastPrimitive.Root.Props & { position?: ToastPosition }) {
+}: ToastPrimitive.Root.Props & {
+  position?: ToastPosition;
+  toast: TypedToastObject;
+}) {
   const contextPosition = useToastPosition();
   const resolvedPosition = position ?? contextPosition;
   const isTop = resolvedPosition.startsWith("top");
+  const surfaceClass = toastItem.type ? TOAST_SURFACE_CLASSES[toastItem.type] : undefined;
 
   return (
     <ToastPrimitive.Root
       data-slot="toast"
       data-position={resolvedPosition}
+      data-type={toastItem.type}
+      toast={toastItem}
       className={cn(
         "group/toast pointer-events-auto absolute z-[calc(1000-var(--toast-index))] w-full select-none rounded-lg border bg-popover text-popover-foreground shadow-sm outline-none will-change-transform focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:content-['']",
+        surfaceClass,
         ROOT_ANCHOR_CLASSES[resolvedPosition],
         "[--gap:0.625rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--peek:0.625rem] [--scale:calc(max(0,1-(var(--toast-index)*0.08)))] [--shrink:calc(1-var(--scale))]",
         isTop
@@ -132,7 +196,7 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
     <ToastPrimitive.Content
       data-slot="toast-content"
       className={cn(
-        "flex h-full items-center gap-2.5 overflow-hidden px-3.5 py-2.5 transition-opacity duration-200 ease-out data-behind:opacity-0 data-expanded:opacity-100",
+        "relative z-10 flex h-full items-start gap-2.5 overflow-hidden px-3.5 py-2.5 transition-opacity duration-200 ease-out data-behind:opacity-0 data-expanded:opacity-100",
         className,
       )}
       {...props}
@@ -197,8 +261,8 @@ function ToastClose({
   );
 }
 
-function ToastIcon({ type }: { type: string | undefined }) {
-  const icons: Record<string, React.ReactNode> = {
+function ToastIcon({ type }: { type: ToastType | undefined }) {
+  const icons: Record<ToastType, React.ReactNode> = {
     success: (
       <CircleCheckIcon
         className="size-4 text-emerald-600 dark:text-emerald-400"
@@ -215,14 +279,21 @@ function ToastIcon({ type }: { type: string | undefined }) {
     ),
   };
 
-  if (!type || !icons[type]) {
-    return null;
+  if (!type) {
+    return (
+      <span
+        data-slot="toast-icon"
+        className="flex h-6 shrink-0 items-center justify-center [&_svg]:pointer-events-none"
+      >
+        <MdRadioButtonChecked className="size-4 text-muted-foreground" />
+      </span>
+    );
   }
 
   return (
     <span
       data-slot="toast-icon"
-      className="flex shrink-0 items-center justify-center [&_svg]:pointer-events-none"
+      className="flex h-6 shrink-0 items-center justify-center [&_svg]:pointer-events-none"
     >
       {icons[type]}
     </span>
@@ -230,21 +301,35 @@ function ToastIcon({ type }: { type: string | undefined }) {
 }
 
 function ToastList() {
-  const { toasts } = ToastPrimitive.useToastManager();
+  const { toasts } = useToastManager();
 
-  return toasts.map((toastItem) => (
-    <Toast key={toastItem.id} toast={toastItem}>
-      <ToastContent>
-        <ToastIcon type={toastItem.type} />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <ToastTitle />
-          <ToastDescription />
-        </div>
-        <ToastAction />
-        <ToastClose />
-      </ToastContent>
-    </Toast>
-  ));
+  return toasts.map((toastItem) => {
+    const hasDescription = Boolean(toastItem.description);
+
+    return (
+      <Toast key={toastItem.id} toast={toastItem}>
+        <ToastContent
+          className={cn(
+            !hasDescription &&
+              "items-center [&_[data-slot=toast-close]]:self-center [&_[data-slot=toast-action]]:self-center",
+          )}
+        >
+          <ToastIcon type={toastItem.type} />
+          <div
+            className={cn(
+              "flex min-w-0 flex-1 flex-col gap-0.5",
+              !hasDescription && "justify-center",
+            )}
+          >
+            <ToastTitle />
+            <ToastDescription />
+          </div>
+          <ToastAction className={cn(hasDescription && "mt-0.5")} />
+          <ToastClose className={cn(hasDescription && "mt-0.5")} />
+        </ToastContent>
+      </Toast>
+    );
+  });
 }
 
 function Toaster({
@@ -252,10 +337,16 @@ function Toaster({
   toastManager = toast,
   position = "bottom-right",
   ...props
-}: ToastPrimitive.Provider.Props & { position?: ToastPosition }) {
+}: Omit<ToastPrimitive.Provider.Props, "toastManager"> & {
+  toastManager?: TypedToastManager;
+  position?: ToastPosition;
+}) {
   return (
     <ToastPositionContext.Provider value={position}>
-      <ToastProvider toastManager={toastManager} {...props}>
+      <ToastProvider
+        toastManager={toastManager as unknown as ToastPrimitive.Provider.Props["toastManager"]}
+        {...props}
+      >
         {children}
         <ToastPortal>
           <ToastViewport position={position}>
@@ -266,9 +357,6 @@ function Toaster({
     </ToastPositionContext.Provider>
   );
 }
-
-const createToastManager = ToastPrimitive.createToastManager;
-const useToastManager = ToastPrimitive.useToastManager;
 
 export {
   createToastManager,

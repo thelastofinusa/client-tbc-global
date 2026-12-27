@@ -1,7 +1,13 @@
-import { cn } from "cn";
 import React from "react";
 import { HiOutlineAcademicCap, HiOutlineHeart, HiOutlineUsers } from "react-icons/hi2";
-import { Card, CardContent, CardFooter, CardHeader } from "~/components/shadcn/card";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "~/components/reui/frame";
 import { Container } from "~/components/shared/container";
 import { Counter } from "~/components/shared/counter";
 import { Eyebrow } from "~/components/shared/eyebrow";
@@ -22,7 +28,7 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
   return (
     <section aria-label="Impact" className="flex-1 overflow-x-clip">
       <Container className="relative py-16 md:py-24">
-        <div className="border-line flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <Eyebrow lineClass="bg-primary" label="Faith, made visible" />
             <h2 className="mt-4 font-serif text-4xl font-extrabold tracking-[-0.06em] sm:text-5xl md:text-6xl md:leading-[1.02]">
@@ -37,102 +43,100 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 lg:mt-10 lg:grid-cols-12">
-          {/* Primary metric card */}
-          <Card variant="red" className="justify-between border-0 p-0 lg:col-span-7">
-            <CardHeader className="px-6 pt-6 sm:px-8 sm:pt-8">
-              <div className="flex items-center gap-2 text-[10px] font-medium tracking-[0.14em] text-white/85 uppercase">
-                <HiOutlineUsers className="size-4 text-white/90" aria-hidden="true" />
-                <span>01 · Congregation</span>
-              </div>
-            </CardHeader>
+        <div className="mt-8 grid grid-cols-1 gap-5 lg:mt-10 lg:grid-cols-12">
+          {/* Primary metric: stacked hero frame */}
+          <Frame stacked className="lg:col-span-7 rounded-xl">
+            <FramePanel className="bg-primary text-primary-foreground border-primary/40 flex rounded-lg flex-col justify-between gap-8 p-6">
+              <FrameHeader className="p-0">
+                <div className="text-primary-foreground/80 flex items-center gap-2 text-[10px] font-medium tracking-[0.14em] uppercase">
+                  <HiOutlineUsers className="size-4" aria-hidden="true" />
+                  <span>01 · Congregation</span>
+                </div>
+              </FrameHeader>
 
-            <CardContent className="px-6 py-10 sm:px-8 sm:py-14">
-              <div className="flex items-end gap-2 leading-none font-medium tracking-[-0.04em] tabular-nums">
-                <Counter
-                  fromNumber={0}
-                  number={members}
-                  thousandSeparator=","
-                  inViewMargin="-50px"
-                  className="font-mono text-6xl sm:text-7xl lg:text-8xl"
-                />
-                {members > 0 && (
-                  <span className="text-accent mb-1 font-serif text-4xl sm:text-5xl">+</span>
-                )}
+              <div className="my-2">
+                <div className="flex items-end gap-2 leading-none font-medium tracking-[-0.04em] tabular-nums">
+                  <Counter
+                    fromNumber={0}
+                    number={members}
+                    thousandSeparator=","
+                    inViewMargin="-50px"
+                    className="font-mono text-6xl sm:text-7xl lg:text-8xl"
+                  />
+                  {members > 0 && (
+                    <span className="text-primary-foreground/80 mb-2 font-bold font-serif text-4xl sm:text-5xl">
+                      +
+                    </span>
+                  )}
+                </div>
+                <FrameDescription className="text-primary-foreground/85 mt-4 max-w-sm text-sm">
+                  Members gathered across fellowship groups, youth discipleship, and Sunday worship.
+                </FrameDescription>
               </div>
-              <p className="mt-4 max-w-sm text-sm text-white/85 sm:text-base">
-                Members gathered across fellowship groups, youth discipleship, and Sunday worship.
-              </p>
-            </CardContent>
+            </FramePanel>
 
-            <CardFooter className="justify-between border-white/15 bg-black/15 px-6 py-3.5 text-[11px] font-medium tracking-[0.12em] text-white/80 uppercase sm:px-8">
+            <FrameFooter className="flex-row items-center justify-between px-6 py-3.5 text-[10px] font-medium tracking-[0.12em] uppercase">
               <span>Active community</span>
               <span>Kudenda, Kaduna</span>
-            </CardFooter>
-          </Card>
+            </FrameFooter>
+          </Frame>
 
-          {/* Secondary stacked cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-            <Card variant="border" className="justify-between p-0">
-              <CardHeader className="px-6 pt-6">
+          {/* Secondary metrics: dense ledger rail */}
+          <Frame className="lg:col-span-5 rounded-xl">
+            <FramePanel className="flex flex-col justify-between gap-4 rounded-lg p-6">
+              <FrameHeader className="flex-row items-center justify-between p-0">
                 <div className="text-muted-foreground flex items-center gap-2 text-[10px] font-medium tracking-[0.14em] uppercase">
                   <HiOutlineAcademicCap className="text-primary size-4" aria-hidden="true" />
                   <span>02 · Projects</span>
                 </div>
-              </CardHeader>
+                <span className="text-muted-foreground font-mono text-[10px] tracking-[0.12em] uppercase">
+                  Direct support
+                </span>
+              </FrameHeader>
 
-              <CardContent className="px-6 py-5">
-                <div className="block font-medium leading-none tracking-[-0.04em] tabular-nums">
-                  <Counter
-                    fromNumber={0}
-                    number={sponsors}
-                    thousandSeparator=","
-                    inViewMargin="-50px"
-                    className="font-mono text-4xl sm:text-5xl"
-                    padStart
-                    padLength={3}
-                  />
-                </div>
-                <p className="text-muted-foreground max-w-sm mt-2 text-sm">
-                  Sponsors backing our community &amp; outreach projects
-                </p>
-              </CardContent>
+              <div className="flex items-baseline justify-between gap-4">
+                <Counter
+                  fromNumber={0}
+                  number={sponsors}
+                  thousandSeparator=","
+                  inViewMargin="-50px"
+                  className="text-foreground font-mono text-4xl font-medium tracking-[-0.04em] tabular-nums sm:text-5xl"
+                  padStart
+                  padLength={3}
+                />
+                <FrameTitle className="text-muted-foreground text-right text-xs font-normal">
+                  Sponsors backing outreach
+                </FrameTitle>
+              </div>
+            </FramePanel>
 
-              <CardFooter className="text-muted-foreground bg-muted px-6 py-3 text-[11px] font-medium tracking-[0.12em] uppercase">
-                <span>Direct project support</span>
-              </CardFooter>
-            </Card>
-
-            <Card variant="dark" className="justify-between border-0 p-0">
-              <CardHeader className="px-6 pt-6">
-                <div className="flex items-center gap-2 text-[10px] font-medium tracking-[0.14em] text-white/75 uppercase">
-                  <HiOutlineHeart className="text-accent size-4" aria-hidden="true" />
+            <FramePanel className="flex flex-col justify-between gap-4 rounded-lg p-6">
+              <FrameHeader className="flex-row items-center justify-between p-0">
+                <div className="text-muted-foreground flex items-center gap-2 text-[10px] font-medium tracking-[0.14em] uppercase">
+                  <HiOutlineHeart className="text-primary size-4" aria-hidden="true" />
                   <span>03 · Mission</span>
                 </div>
-              </CardHeader>
+                <span className="text-primary font-mono text-[10px] tracking-[0.12em] uppercase">
+                  Shared vision
+                </span>
+              </FrameHeader>
 
-              <CardContent className="px-6 py-5">
-                <div className="block font-medium leading-none tracking-[-0.04em] tabular-nums">
-                  <Counter
-                    fromNumber={0}
-                    number={partners}
-                    thousandSeparator=","
-                    inViewMargin="-50px"
-                    className="font-mono text-4xl text-white sm:text-5xl"
-                    padStart
-                    padLength={3}
-                  />
-                </div>
-                <p className="mt-2 text-sm text-white/75">
-                  Partners walking alongside us in service
-                </p>
-              </CardContent>
-
-              <CardFooter className="border-white/10 bg-black/20 px-6 py-3 text-[11px] font-medium tracking-[0.12em] text-white/70 uppercase">
-                <span className={cn("text-accent")}>Shared vision</span>
-              </CardFooter>
-            </Card>
-          </div>
+              <div className="flex items-baseline justify-between gap-4">
+                <Counter
+                  fromNumber={0}
+                  number={partners}
+                  thousandSeparator=","
+                  inViewMargin="-50px"
+                  className="text-foreground font-mono text-4xl font-medium tracking-[-0.04em] tabular-nums sm:text-5xl"
+                  padStart
+                  padLength={3}
+                />
+                <FrameTitle className="text-muted-foreground text-right text-xs font-normal">
+                  Partners in service
+                </FrameTitle>
+              </div>
+            </FramePanel>
+          </Frame>
         </div>
       </Container>
     </section>

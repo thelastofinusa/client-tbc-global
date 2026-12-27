@@ -8,7 +8,7 @@ import type React from "react";
 import { siteConfig } from "~/config/site.config";
 import { type ToggleId, useToggle } from "../providers/toggle";
 
-type LogoTone = "black" | "white" | "original";
+type LogoTone = "auto" | "black" | "white" | "original";
 
 export const LogoComponent: React.FC<{
   className?: string;
@@ -16,21 +16,23 @@ export const LogoComponent: React.FC<{
   toggleId?: ToggleId;
   imgSize?: number;
   tone?: LogoTone;
-  /** @deprecated Use `tone="black"` or `tone="original"` instead. */
+  /** @deprecated Use `tone="auto"` or `tone="original"` instead. */
   grayscale?: boolean;
 }> = ({ path = "/", className, toggleId = "menu", imgSize = 38, tone, grayscale = true }) => {
   const { close } = useToggle(toggleId);
   const prefix = siteConfig.title.replace(/\s*Global Ministries$/i, "").trim();
   const suffix = siteConfig.title.endsWith("Global Ministries") ? "Global Ministries" : "";
 
-  const resolvedTone: LogoTone = tone ?? (grayscale ? "black" : "original");
+  const resolvedTone: LogoTone = tone ?? (grayscale ? "auto" : "original");
 
   const toneClass =
-    resolvedTone === "black"
-      ? "brightness-0"
-      : resolvedTone === "white"
-        ? "brightness-0 invert"
-        : undefined;
+    resolvedTone === "auto"
+      ? "brightness-0 dark:invert"
+      : resolvedTone === "black"
+        ? "brightness-0"
+        : resolvedTone === "white"
+          ? "brightness-0 invert"
+          : undefined;
 
   return (
     <Link

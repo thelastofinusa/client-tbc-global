@@ -9,7 +9,7 @@ export const Eyebrow: React.FC<{
 }> = ({ label, line = true, className, lineClass }) => {
   return (
     <div className={cn("flex items-center gap-3", className)}>
-      {line && <span className={cn("bg-accent h-px w-7", lineClass)} />}
+      {line && <span className={cn("bg-primary h-px w-7", lineClass)} />}
       <p className="text-[9px] font-semibold tracking-[0.16em] uppercase">
         <span>{label}</span>
       </p>

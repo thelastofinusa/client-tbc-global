@@ -1,16 +1,22 @@
-/** biome-ignore-all lint/a11y/useAnchorContent: <explanation> */
-/** biome-ignore-all lint/suspicious/noArrayIndexKey: <explanation> */
 "use client";
 
 import { cn } from "cn";
-import { ArrowUpRightIcon, FlameIcon } from "lucide-react";
+import { FlameIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import React from "react";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FramePanel,
+  FrameTitle,
+} from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
-import { Card } from "~/components/shadcn/card";
 import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
+import { urlFor } from "~/sanity/lib/image";
 import type { ExpressionQueryResult } from "~/sanity/queries/expressions.query";
 
 function ExpressionsHeader() {
@@ -42,32 +48,24 @@ function ExpressionsSkeleton() {
         <ExpressionsHeader />
 
         <div className="mt-10 columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
-          {heights.map((imgHeight, i) => {
-            const isLast = i === heights.length - 1;
-            return (
-              <Card
-                key={i}
-                className={cn(
-                  "break-inside-avoid p-6",
-                  isLast ? "bg-navy border-navy" : "border-line bg-card",
-                )}
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <Skeleton className="h-4 w-8" />
-                    <Skeleton className="h-4 w-16 rounded-sm" />
-                  </div>
-                  <Skeleton className="h-7 w-2/3" />
-                  <div className="space-y-2">
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-5/6" />
-                  </div>
-                  {!isLast && <Skeleton className={cn("w-full rounded-sm", imgHeight)} />}
-                  {isLast && <Skeleton className="h-10 w-40 rounded-sm" />}
+          {heights.map((imgHeight) => (
+            <Frame key={imgHeight} stacked className="break-inside-avoid rounded-xl">
+              <FramePanel className="overflow-hidden rounded-lg p-0">
+                <Skeleton className={cn("w-full rounded-none", imgHeight)} />
+              </FramePanel>
+              <FramePanel className="space-y-4 rounded-lg p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <Skeleton className="h-4 w-8" />
+                  <Skeleton className="h-4 w-16 rounded-sm" />
                 </div>
-              </Card>
-            );
-          })}
+                <Skeleton className="h-7 w-2/3" />
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-5/6" />
+                </div>
+              </FramePanel>
+            </Frame>
+          ))}
         </div>
       </Container>
     </section>
@@ -105,138 +103,85 @@ export const Expressions = () => {
 
   if (loading) return <ExpressionsSkeleton />;
 
-  const lastIndex = expressions.length - 1;
-
   return (
     <section id="expressions" className="bg-secondary scroll-mt-20 py-14 md:py-20">
       <Container>
         <ExpressionsHeader />
 
         {expressions.length === 0 ? (
-          <div className="border-line bg-card mt-10 flex flex-col items-start gap-4 rounded-sm border border-dashed p-8">
-            <span className="bg-muted text-primary grid size-11 place-items-center rounded-sm">
-              <FlameIcon size={20} />
-            </span>
-            <h3 className="font-serif text-xl font-extrabold tracking-[-0.03em]">
-              Our expressions are being announced
-            </h3>
-            <p className="text-muted-foreground max-w-md text-sm leading-relaxed">
-              Each one is a gathering where the house’s culture is lived out. Join us this week and
-              be the first to hear when they open.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button variant="red" nativeButton={false} render={<a href="#services" />}>
-                <span>See the weekly schedule</span>
-              </Button>
-              <Button
-                variant="brand-outline"
-                nativeButton={false}
-                render={<Link href="/sign-up" />}
-              >
-                <span>Join the family</span>
-              </Button>
-            </div>
-          </div>
+          <Frame stacked className="mt-10 rounded-xl">
+            <FramePanel className="flex flex-col items-start gap-4 rounded-lg border-dashed p-8">
+              <span className="bg-muted text-primary grid size-11 place-items-center rounded-lg">
+                <FlameIcon size={20} />
+              </span>
+              <FrameTitle className="font-serif text-xl font-extrabold tracking-[-0.03em]">
+                Our expressions are being announced
+              </FrameTitle>
+              <FrameDescription className="max-w-md text-sm leading-relaxed">
+                Each one is a gathering where the house’s culture is lived out. Join us this week
+                and be the first to hear when they open.
+              </FrameDescription>
+            </FramePanel>
+          </Frame>
         ) : (
-          <ol className="mt-10 columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
-            {expressions.map((item, index) => {
-              const isLast = index === lastIndex;
-              const imageUrl = item.image?.asset?.url;
-              const imageAlt = item.image?.alt ?? item.title;
+          <ol className="mt-10 columns-1 gap-4 space-y-4 sm:columns-2 lg:columns-3">
+            {expressions.map((item) => {
+              const imageAlt = item.image?.alt ?? item.title ?? "";
+              const bannerUrl = item.image
+                ? urlFor(item.image)
+                    .width(item.image.asset?.metadata?.dimensions?.width ?? 1600)
+                    .height(item.image.asset?.metadata?.dimensions?.height ?? 800)
+                    .auto("format")
+                    .quality(85)
+                    .url()
+                : null;
 
               return (
-                <Card
-                  key={item._id}
-                  className={cn(
-                    "group break-inside-avoid transition-all duration-200 p-0 gap-0",
-                    isLast
-                      ? "bg-navy border-navy text-white"
-                      : "border-line bg-card hover:border-foreground hover:-translate-y-0.5",
-                  )}
-                >
-                  {imageUrl && !isLast && (
-                    // biome-ignore lint/performance/noImgElement: Sanity CDN image
-                    <img
-                      src={imageUrl}
-                      alt={imageAlt}
-                      loading="lazy"
-                      decoding="async"
-                      className="border-line block h-auto w-full border-b object-cover"
-                    />
-                  )}
+                <li key={item._id} className="break-inside-avoid">
+                  <Frame
+                    stacked
+                    className="group rounded-xl transition-transform duration-200 hover:-translate-y-0.5"
+                  >
+                    {bannerUrl && (
+                      <FramePanel className="bg-muted overflow-hidden rounded-lg p-0">
+                        <Image
+                          src={bannerUrl}
+                          alt={imageAlt}
+                          width={item.image?.asset?.metadata?.dimensions?.width}
+                          height={item.image?.asset?.metadata?.dimensions?.height}
+                          loading="lazy"
+                          decoding="async"
+                          className="block h-auto w-full object-cover"
+                        />
+                      </FramePanel>
+                    )}
 
-                  <div className="p-6">
-                    <div className="flex items-center justify-between gap-3">
-                      <span
-                        className={cn(
-                          "font-mono text-xs font-bold tracking-[0.2em]",
-                          isLast ? "text-accent" : "text-primary",
-                        )}
-                      >
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
+                    <FramePanel className="rounded-lg p-6">
+                      <FrameTitle className="group-hover:text-primary font-serif text-2xl leading-[1.08] font-extrabold tracking-[-0.03em] transition-colors">
+                        {item.title}
+                      </FrameTitle>
 
-                      {item.schedule && (
-                        <span
-                          className={cn(
-                            "rounded-sm border px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] uppercase",
-                            isLast
-                              ? "border-white/20 bg-white/10 text-white"
-                              : "border-line bg-background text-muted-foreground",
-                          )}
-                        >
-                          {item.schedule}
-                        </span>
+                      {item.tagline && (
+                        <FrameDescription className="mt-2.5 text-sm leading-relaxed">
+                          {item.tagline}
+                        </FrameDescription>
                       )}
-                    </div>
 
-                    <h3
-                      className={cn(
-                        "mt-5 font-serif font-extrabold tracking-[-0.03em]",
-                        isLast
-                          ? "text-3xl leading-[1.05] text-white"
-                          : "group-hover:text-primary text-2xl leading-[1.08] transition-colors",
+                      {item.description && (
+                        <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+                          {item.description}
+                        </p>
                       )}
-                    >
-                      {item.title}
-                    </h3>
+                    </FramePanel>
 
-                    {item.tagline && (
-                      <p
-                        className={cn(
-                          "mt-2.5 text-sm leading-relaxed",
-                          isLast ? "text-white/75" : "text-muted-foreground",
-                        )}
-                      >
-                        {item.tagline}
-                      </p>
+                    {item.schedule && (
+                      <FrameFooter className="text-muted-foreground flex-row items-center justify-between px-6 py-3 font-mono text-[10px] font-medium tracking-[0.12em] uppercase">
+                        <span>Expression</span>
+                        <span>{item.schedule}</span>
+                      </FrameFooter>
                     )}
-
-                    {item.description && (
-                      <p
-                        className={cn(
-                          "mt-2 text-sm leading-relaxed",
-                          isLast ? "text-white/70" : "text-muted-foreground",
-                        )}
-                      >
-                        {item.description}
-                      </p>
-                    )}
-
-                    {isLast && (
-                      <div className="mt-6">
-                        <Button
-                          variant="red"
-                          nativeButton={false}
-                          render={<Link href="#services" />}
-                        >
-                          <span>See the schedule</span>
-                          <ArrowUpRightIcon size={15} />
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                </Card>
+                  </Frame>
+                </li>
               );
             })}
           </ol>

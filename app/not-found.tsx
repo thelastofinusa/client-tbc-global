@@ -30,7 +30,7 @@ export default function NotFound() {
               <BackButton fallbackHref="/" label="Take Me Back" />
 
               <Button
-                variant="brand-outline"
+                variant="outline"
                 size="lg"
                 nativeButton={false}
                 render={<Link href="/services" />}
