@@ -11,6 +11,14 @@ import { FcGoogle } from "react-icons/fc";
 import { HiOutlineUser, HiOutlineUserGroup } from "react-icons/hi2";
 import { ImEye, ImEyeBlocked } from "react-icons/im";
 import { MdOutlineAlternateEmail, MdPin } from "react-icons/md";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
 import { Field, FieldError, FieldGroup } from "~/components/shadcn/field";
 import {
@@ -109,7 +117,7 @@ const defaultValuesByType = {
 const LastUsedBadge: React.FC<{ className?: string }> = ({ className }) => (
   <span
     className={cn(
-      "border-background pointer-events-none absolute -top-2 right-2.5 rounded-[6px] border px-2 py-1 text-[8px] leading-none font-semibold uppercase tracking-wide",
+      "border-background pointer-events-none absolute -top-2 right-2.5 rounded-md border px-2 py-0.5 font-mono text-[8px] leading-none font-bold tracking-wider uppercase",
       className,
     )}
   >
@@ -130,7 +138,7 @@ function AuthActionButton({
   badgeClassName,
 }: {
   type?: "button" | "submit";
-  variant: "outline" | "red" | "dark";
+  variant: "outline" | "default" | "dark";
   onClick?: () => void;
   disabled: boolean;
   isLoading: boolean;
@@ -312,7 +320,6 @@ export const AuthForm: React.FC<{
         });
         if (res?.error) throw res.error;
 
-        // Send verification success email
         try {
           await fetch("/api/email/verification/success", {
             method: "POST",
@@ -320,7 +327,6 @@ export const AuthForm: React.FC<{
             body: JSON.stringify({ email }),
           });
         } catch (err) {
-          // Don't block the user if the success email fails to send
           console.error("Failed to send verification success email:", err);
         }
 
@@ -435,279 +441,288 @@ export const AuthForm: React.FC<{
     type === "verify-email" ? (form.watch("email" as never) as unknown as string) : "";
 
   return (
-    <form
-      id={`auth-form-${type}`}
-      onSubmit={form.handleSubmit(onSubmit)}
-      className="flex flex-col gap-6"
-    >
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-3">
-          <Eyebrow lineClass="bg-primary" label={copy.eyebrow} />
-          {type === "sign-in" && (
-            <Link
-              href={
-                buildHref(forgotPasswordHref, next) as React.ComponentProps<typeof Link>["href"]
+    <Frame stacked className="w-full rounded-xl">
+      <FramePanel className="rounded-lg p-6 sm:p-8">
+        <form
+          id={`auth-form-${type}`}
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="flex flex-col gap-6"
+        >
+          <FrameHeader className="gap-1.5 p-0">
+            <div className="flex items-center justify-between gap-3">
+              <Eyebrow lineClass="bg-primary" label={copy.eyebrow} />
+              {type === "sign-in" && (
+                <Link
+                  href={
+                    buildHref(forgotPasswordHref, next) as React.ComponentProps<typeof Link>["href"]
+                  }
+                  className="text-muted-foreground hover:text-primary font-mono text-[10px] tracking-widest uppercase underline-offset-4 transition-colors hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              )}
+            </div>
+
+            <FrameTitle className="mt-2 font-serif text-3xl leading-[1.05] font-extrabold tracking-[-0.06em]">
+              {isOtpStep ? "Reset your password" : copy.title}
+            </FrameTitle>
+
+            <FrameDescription className="text-sm leading-relaxed">
+              {isOtpStep && forgotValues ? (
+                <>
+                  Enter the code emailed to{" "}
+                  <span className="text-foreground font-medium">{forgotValues.email}</span> and
+                  choose a new password.
+                </>
+              ) : isVerify && emailFromQuery ? (
+                <>
+                  Enter the verification code sent to{" "}
+                  <span className="text-foreground font-medium">{emailFromQuery}</span>.
+                </>
+              ) : (
+                copy.description
+              )}
+            </FrameDescription>
+          </FrameHeader>
+
+          {isSocialAllowed && (
+            <>
+              <AuthActionButton
+                variant="dark"
+                onClick={google}
+                disabled={formLoading}
+                isLoading={pending === "google"}
+                loadingTxt="Redirecting.."
+                icon={<FcGoogle className="size-4.5" />}
+                label="Continue with Google"
+                showLastUsed={lastMethod === "google" && pending !== "google"}
+                badgeClassName="bg-primary text-primary-foreground"
+              />
+
+              <div className="flex items-center gap-4">
+                <Separator orientation="horizontal" className="flex-1" />
+                <span className="text-muted-foreground font-mono text-[10px] tracking-wider uppercase">
+                  or use your email
+                </span>
+                <Separator orientation="horizontal" className="flex-1" />
+              </div>
+            </>
+          )}
+
+          <FieldGroup className="gap-3">
+            {type === "sign-up" && (
+              <div className="grid grid-cols-2 gap-3">
+                <Controller
+                  name="firstName"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <InputGroup className="bg-background">
+                        <InputGroupAddon>
+                          <HiOutlineUser />
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          {...field}
+                          id={`auth-first-name-${type}`}
+                          type="text"
+                          aria-invalid={fieldState.invalid}
+                          placeholder="First Name"
+                          autoComplete="given-name"
+                          disabled={formLoading}
+                        />
+                      </InputGroup>
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    </Field>
+                  )}
+                />
+
+                <Controller
+                  name="lastName"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <InputGroup className="bg-background">
+                        <InputGroupAddon>
+                          <HiOutlineUserGroup />
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          {...field}
+                          id={`auth-last-name-${type}`}
+                          type="text"
+                          aria-invalid={fieldState.invalid}
+                          placeholder="Last Name"
+                          autoComplete="family-name"
+                          disabled={formLoading}
+                        />
+                      </InputGroup>
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    </Field>
+                  )}
+                />
+              </div>
+            )}
+
+            {!isOtpStep && (
+              <Controller
+                name="email"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <InputGroup className="bg-background">
+                      <InputGroupAddon>
+                        <MdOutlineAlternateEmail />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        {...field}
+                        id={`auth-email-${type}`}
+                        type="email"
+                        aria-invalid={fieldState.invalid}
+                        placeholder="you@example.com"
+                        autoComplete="email"
+                        disabled={formLoading || (isVerify && Boolean(emailFromQuery))}
+                      />
+                    </InputGroup>
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+            )}
+
+            {((isForgot && isOtpStep) || isVerify) && (
+              <Controller
+                name="otp"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <InputGroup className="bg-background">
+                      <InputGroupAddon>
+                        <MdPin />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        {...field}
+                        id={`auth-otp-${type}`}
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        aria-invalid={fieldState.invalid}
+                        placeholder="6-digit code"
+                        disabled={formLoading}
+                        className="tracking-widest"
+                      />
+                    </InputGroup>
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+            )}
+
+            {(!isForgot && !isVerify) || isOtpStep ? (
+              <Controller
+                name="password"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid} className="gap-1.5">
+                    <InputGroup className="bg-background">
+                      <InputGroupAddon>
+                        <AiOutlineLock />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        {...field}
+                        id={`auth-password-${type}`}
+                        type={showPassword ? "text" : "password"}
+                        aria-invalid={fieldState.invalid}
+                        placeholder={type === "sign-in" ? "Your password" : "At least 8 characters"}
+                        disabled={formLoading}
+                        autoComplete={type === "sign-in" ? "current-password" : "new-password"}
+                      />
+                      <InputGroupAddon align="inline-end">
+                        <InputGroupButton
+                          type="button"
+                          disabled={formLoading}
+                          aria-label={showPassword ? "Hide password" : "Show password"}
+                          onClick={() => setShowPassword((prev) => !prev)}
+                        >
+                          {showPassword ? <ImEye /> : <ImEyeBlocked />}
+                        </InputGroupButton>
+                      </InputGroupAddon>
+                    </InputGroup>
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+            ) : null}
+
+            {error && (
+              <div
+                role="alert"
+                className="border-destructive/30 bg-destructive/10 rounded-lg border p-3"
+              >
+                <p className="text-destructive text-[13px] font-medium">{error}</p>
+              </div>
+            )}
+
+            <AuthActionButton
+              type="submit"
+              variant="default"
+              disabled={formLoading}
+              isLoading={pending === "email" || form.formState.isSubmitting}
+              loadingTxt={
+                isOtpStep ? (copy.resetLoadingLabel ?? copy.loadingLabel) : copy.loadingLabel
               }
-              className="hover:text-primary text-[10px] tracking-widest uppercase underline-offset-4 hover:underline"
-            >
-              Forgot password?
-            </Link>
-          )}
-        </div>
-
-        <h2 className="mt-2 font-serif text-3xl leading-[1.05] font-extrabold tracking-[-0.06em]">
-          {isOtpStep ? "Reset your password" : copy.title}
-        </h2>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          {isOtpStep && forgotValues ? (
-            <>
-              Enter the code emailed to{" "}
-              <span className="text-foreground font-medium">{forgotValues.email}</span> and choose a
-              new password.
-            </>
-          ) : isVerify && emailFromQuery ? (
-            <>
-              Enter the verification code sent to{" "}
-              <span className="text-foreground font-medium">{emailFromQuery}</span>.
-            </>
-          ) : (
-            copy.description
-          )}
-        </p>
-      </div>
-
-      {isSocialAllowed && (
-        <>
-          <AuthActionButton
-            variant="dark"
-            onClick={google}
-            disabled={formLoading}
-            isLoading={pending === "google"}
-            loadingTxt="Redirecting.."
-            icon={<FcGoogle className="size-4.5" />}
-            label="Continue with Google"
-            showLastUsed={lastMethod === "google" && pending !== "google"}
-            badgeClassName="bg-primary text-white"
-          />
-
-          <div className="flex items-center gap-4">
-            <Separator orientation="horizontal" className="flex-1" />
-            <span className="text-muted-foreground text-xs">or use your email</span>
-            <Separator orientation="horizontal" className="flex-1" />
-          </div>
-        </>
-      )}
-
-      <FieldGroup className="gap-3">
-        {type === "sign-up" && (
-          <div className="grid grid-cols-2 gap-3">
-            <Controller
-              name="firstName"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <InputGroup className="bg-card">
-                    <InputGroupAddon>
-                      <HiOutlineUser />
-                    </InputGroupAddon>
-                    <InputGroupInput
-                      {...field}
-                      id={`auth-first-name-${type}`}
-                      type="text"
-                      aria-invalid={fieldState.invalid}
-                      placeholder="First Name"
-                      autoComplete="given-name"
-                      disabled={formLoading}
-                    />
-                  </InputGroup>
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
+              label={isOtpStep ? (copy.resetSubmitLabel ?? copy.submitLabel) : copy.submitLabel}
+              showLastUsed={isSocialAllowed && lastMethod === "email" && !formLoading}
+              badgeClassName="bg-destructive text-destructive-foreground"
             />
 
-            <Controller
-              name="lastName"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <InputGroup className="bg-card">
-                    <InputGroupAddon>
-                      <HiOutlineUserGroup />
-                    </InputGroupAddon>
-                    <InputGroupInput
-                      {...field}
-                      id={`auth-last-name-${type}`}
-                      type="text"
-                      aria-invalid={fieldState.invalid}
-                      placeholder="Last Name"
-                      autoComplete="family-name"
-                      disabled={formLoading}
-                    />
-                  </InputGroup>
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
-            />
-          </div>
-        )}
-
-        {!isOtpStep && (
-          <Controller
-            name="email"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <InputGroup className="bg-card">
-                  <InputGroupAddon>
-                    <MdOutlineAlternateEmail />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    {...field}
-                    id={`auth-email-${type}`}
-                    type="email"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                    disabled={formLoading || (isVerify && Boolean(emailFromQuery))}
-                  />
-                </InputGroup>
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
+            {isVerify && (
+              <div className="text-muted-foreground mt-1 flex justify-center text-xs">
+                <button
+                  type="button"
+                  disabled={formLoading || !verifyEmailValue.trim()}
+                  onClick={() => resendVerificationCode(verifyEmailValue)}
+                  className="hover:text-foreground underline underline-offset-4 disabled:opacity-50"
+                >
+                  Resend code
+                </button>
+              </div>
             )}
-          />
-        )}
 
-        {((isForgot && isOtpStep) || isVerify) && (
-          <Controller
-            name="otp"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <InputGroup className="bg-card">
-                  <InputGroupAddon>
-                    <MdPin />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    {...field}
-                    id={`auth-otp-${type}`}
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="6-digit code"
-                    disabled={formLoading}
-                    className="tracking-widest"
-                  />
-                </InputGroup>
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
+            {isForgot && isOtpStep && forgotValues && (
+              <div className="text-muted-foreground mt-1 flex justify-center gap-4 text-xs">
+                <button
+                  type="button"
+                  disabled={formLoading}
+                  onClick={() => sendResetCode(forgotValues.email)}
+                  className="hover:text-foreground underline underline-offset-4"
+                >
+                  Resend code
+                </button>
+                <button
+                  type="button"
+                  disabled={formLoading}
+                  onClick={() => {
+                    setError(null);
+                    form.reset({
+                      step: "request",
+                      email: forgotValues.email,
+                    });
+                  }}
+                  className="hover:text-foreground underline underline-offset-4"
+                >
+                  Use another email
+                </button>
+              </div>
             )}
-          />
-        )}
+          </FieldGroup>
+        </form>
+      </FramePanel>
 
-        {(!isForgot && !isVerify) || isOtpStep ? (
-          <Controller
-            name="password"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid} className="gap-1.5">
-                <InputGroup className="bg-card">
-                  <InputGroupAddon>
-                    <AiOutlineLock />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    {...field}
-                    id={`auth-password-${type}`}
-                    type={showPassword ? "text" : "password"}
-                    aria-invalid={fieldState.invalid}
-                    placeholder={type === "sign-in" ? "Your password" : "At least 8 characters"}
-                    disabled={formLoading}
-                    autoComplete={type === "sign-in" ? "current-password" : "new-password"}
-                  />
-                  <InputGroupAddon align="inline-end">
-                    <InputGroupButton
-                      type="button"
-                      disabled={formLoading}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                      onClick={() => setShowPassword((prev) => !prev)}
-                    >
-                      {showPassword ? <ImEye /> : <ImEyeBlocked />}
-                    </InputGroupButton>
-                  </InputGroupAddon>
-                </InputGroup>
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
-          />
-        ) : null}
-
-        {error && (
-          <div
-            role="alert"
-            className="border-destructive/30 bg-destructive/10 rounded-lg border p-3"
-          >
-            <p className="text-destructive text-[13px] font-medium">{error}</p>
-          </div>
-        )}
-
-        <AuthActionButton
-          type="submit"
-          variant="red"
-          disabled={formLoading}
-          isLoading={pending === "email" || form.formState.isSubmitting}
-          loadingTxt={isOtpStep ? (copy.resetLoadingLabel ?? copy.loadingLabel) : copy.loadingLabel}
-          label={isOtpStep ? (copy.resetSubmitLabel ?? copy.submitLabel) : copy.submitLabel}
-          showLastUsed={isSocialAllowed && lastMethod === "email" && !formLoading}
-          badgeClassName="bg-destructive text-destructive-foreground"
-        />
-
-        {isVerify && (
-          <div className="text-muted-foreground mt-1 flex justify-center text-xs">
-            <button
-              type="button"
-              disabled={formLoading || !verifyEmailValue.trim()}
-              onClick={() => resendVerificationCode(verifyEmailValue)}
-              className="hover:text-foreground underline underline-offset-4 disabled:opacity-50"
-            >
-              Resend code
-            </button>
-          </div>
-        )}
-
-        {isForgot && isOtpStep && forgotValues && (
-          <div className="text-muted-foreground mt-1 flex justify-center gap-4 text-xs">
-            <button
-              type="button"
-              disabled={formLoading}
-              onClick={() => sendResetCode(forgotValues.email)}
-              className="hover:text-foreground underline underline-offset-4"
-            >
-              Resend code
-            </button>
-            <button
-              type="button"
-              disabled={formLoading}
-              onClick={() => {
-                setError(null);
-                form.reset({
-                  step: "request",
-                  email: forgotValues.email,
-                });
-              }}
-              className="hover:text-foreground underline underline-offset-4"
-            >
-              Use another email
-            </button>
-          </div>
-        )}
-      </FieldGroup>
-
-      <div className="border-line text-muted-foreground flex flex-col items-center gap-1.5 border-t pt-6 text-center text-xs sm:text-[13px]">
+      <FrameFooter className="text-muted-foreground flex-col items-center gap-1.5 px-6 py-4 text-center text-xs sm:px-8 sm:text-[13px]">
         <FooterItem config={copy.footer.primary} next={next} />
         {copy.footer.secondary ? (
           <FooterItem config={copy.footer.secondary} next={next} emphasizeLink={false} />
         ) : null}
-      </div>
-    </form>
+      </FrameFooter>
+    </Frame>
   );
 };

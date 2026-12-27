@@ -1,17 +1,13 @@
-import { cn } from "cn";
+import { cn } from "cn"
 
-function Skeleton({
-  className,
-  noPulse,
-  ...props
-}: React.ComponentProps<"div"> & { noPulse?: boolean }) {
+function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="skeleton"
-      className={cn("rounded-md bg-muted", noPulse ? "animate-none" : "animate-pulse", className)}
+      className={cn("animate-pulse rounded-md bg-muted", className)}
       {...props}
     />
-  );
+  )
 }
 
-export { Skeleton };
+export { Skeleton }

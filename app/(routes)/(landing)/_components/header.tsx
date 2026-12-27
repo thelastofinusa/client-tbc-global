@@ -134,12 +134,7 @@ export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
                     >
                       Log in
                     </Button>
-                    <Button
-                      variant="red"
-                      size="sm"
-                      nativeButton={false}
-                      render={<Link href="/sign-up" />}
-                    >
+                    <Button size="sm" nativeButton={false} render={<Link href="/sign-up" />}>
                       <span>Join the family</span>
                     </Button>
                   </div>
@@ -189,7 +184,6 @@ export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
                         </Button>
                         <Button
                           type="button"
-                          variant="red"
                           size="sm"
                           isLoading={signingOut}
                           loadingTxt="Signing out.."
@@ -356,7 +350,6 @@ export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
                             </Button>
                             <Button
                               type="button"
-                              variant="red"
                               size="sm"
                               isLoading={signingOut}
                               loadingTxt="Signing out.."

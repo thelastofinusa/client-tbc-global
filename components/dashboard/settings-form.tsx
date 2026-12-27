@@ -1,11 +1,18 @@
 "use client";
 
 import * as React from "react";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "~/components/reui/frame";
 import type { DashboardViewer } from "~/lib/dashboard/access";
 import { updateUserProfile } from "~/lib/dashboard/actions";
 import { sleep } from "~/lib/utils";
 import { Button } from "../shadcn/button";
-import { Card } from "../shadcn/card";
 import { Input } from "../shadcn/input";
 import { Label } from "../shadcn/label";
 import { toast } from "../shadcn/toast";
@@ -129,116 +136,133 @@ export function SettingsForm({ viewer }: SettingsFormProps) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Personal Details Card */}
-      <Card variant="surface" className="gap-6 p-6">
-        <div>
-          <h2 className="font-serif text-xl font-bold">Personal details</h2>
-          <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-            Update your profile and contact details. Your sign-in email can't be changed here.
-          </p>
-        </div>
+    <form onSubmit={handleProfileSubmit} className="flex flex-col gap-6">
+      <Frame stacked className="rounded-xl">
+        <FramePanel className="gap-6 rounded-lg p-6 sm:p-7">
+          <FrameHeader className="gap-1 p-0">
+            <FrameTitle className="font-serif text-xl font-bold tracking-[-0.02em]">
+              Personal details
+            </FrameTitle>
+            <FrameDescription className="text-sm leading-relaxed">
+              Update your profile and contact details. Your sign-in email can&apos;t be changed
+              here.
+            </FrameDescription>
+          </FrameHeader>
 
-        <form onSubmit={handleProfileSubmit} className="flex flex-col gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="settings-name">Full name</Label>
-              <Input
-                id="settings-name"
-                name="name"
-                placeholder="Your full name"
-                value={values.name}
-                onChange={handleFieldChange("name")}
-                required
-              />
+          <div className="mt-6 flex flex-col gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="settings-name">Full name</Label>
+                <Input
+                  id="settings-name"
+                  name="name"
+                  placeholder="Your full name"
+                  value={values.name}
+                  onChange={handleFieldChange("name")}
+                  className="bg-background"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="settings-email">Email address</Label>
+                <Input
+                  id="settings-email"
+                  name="email"
+                  type="email"
+                  disabled
+                  readOnly
+                  defaultValue={viewer.email}
+                  aria-describedby="settings-email-help"
+                  className="bg-background"
+                />
+                <p id="settings-email-help" className="text-muted-foreground text-xs">
+                  Email is tied to your authenticated account.
+                </p>
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="settings-email">Email address</Label>
-              <Input
-                id="settings-email"
-                name="email"
-                type="email"
-                disabled
-                readOnly
-                defaultValue={viewer.email}
-                aria-describedby="settings-email-help"
-              />
-              <p id="settings-email-help" className="text-muted-foreground text-xs">
-                Email is tied to your authenticated account.
-              </p>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="settings-location">Location</Label>
+                <Input
+                  id="settings-location"
+                  name="location"
+                  placeholder="e.g. Kudenda, Kaduna"
+                  value={values.location}
+                  onChange={handleFieldChange("location")}
+                  className="bg-background"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="settings-phone">Phone number</Label>
+                <Input
+                  id="settings-phone"
+                  name="phone"
+                  type="tel"
+                  placeholder="+234 ..."
+                  value={values.phone}
+                  onChange={handleFieldChange("phone")}
+                  className="bg-background"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="settings-address">Address</Label>
+                <Input
+                  id="settings-address"
+                  name="address"
+                  placeholder="Street address, area"
+                  value={values.address}
+                  onChange={handleFieldChange("address")}
+                  className="bg-background"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="settings-birthday">Birthday</Label>
+                <Input
+                  id="settings-birthday"
+                  name="birthday"
+                  type="date"
+                  value={values.birthday}
+                  onChange={handleFieldChange("birthday")}
+                  className="bg-background"
+                />
+              </div>
             </div>
           </div>
+        </FramePanel>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="settings-location">Location</Label>
-              <Input
-                id="settings-location"
-                name="location"
-                placeholder="e.g. Kudenda, Kaduna"
-                value={values.location}
-                onChange={handleFieldChange("location")}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="settings-phone">Phone number</Label>
-              <Input
-                id="settings-phone"
-                name="phone"
-                type="tel"
-                placeholder="+234 ..."
-                value={values.phone}
-                onChange={handleFieldChange("phone")}
-              />
-            </div>
-          </div>
+        <FrameFooter className="flex-row items-center justify-between gap-3 px-6 py-3.5 sm:px-7">
+          <span className="text-muted-foreground font-mono text-[10px] font-medium tracking-[0.12em] uppercase">
+            {isDirty ? "Unsaved changes" : "All changes saved"}
+          </span>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="settings-address">Address</Label>
-              <Input
-                id="settings-address"
-                name="address"
-                placeholder="Street address, area"
-                value={values.address}
-                onChange={handleFieldChange("address")}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="settings-birthday">Birthday</Label>
-              <Input
-                id="settings-birthday"
-                name="birthday"
-                type="date"
-                value={values.birthday}
-                onChange={handleFieldChange("birthday")}
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 pt-2">
-            <Button
-              type="submit"
-              variant="red"
-              disabled={!isDirty || isSavingProfile}
-              isLoading={isSavingProfile}
-              loadingTxt="Saving..."
-            >
-              Save changes
-            </Button>
+          <div className="flex items-center gap-2.5">
             {isDirty && (
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
                 disabled={isSavingProfile}
                 onClick={handleCancel}
               >
                 Cancel
               </Button>
             )}
+            <Button
+              type="submit"
+              size="sm"
+              disabled={!isDirty || isSavingProfile}
+              isLoading={isSavingProfile}
+              loadingTxt="Saving..."
+            >
+              Save changes
+            </Button>
           </div>
-        </form>
-      </Card>
-    </div>
+        </FrameFooter>
+      </Frame>
+    </form>
   );
 }

@@ -2,10 +2,17 @@
 "use client";
 
 import { cn } from "cn";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, ClockIcon } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { RiMapPinRangeLine } from "react-icons/ri";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FramePanel,
+  FrameTitle,
+} from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
@@ -64,13 +71,7 @@ function ServicesHeroIntro() {
         welcome waiting for you.
       </p>
 
-      <Button
-        variant="dark"
-        size="lg"
-        className="mt-8"
-        nativeButton={false}
-        render={<Link href="/services" />}
-      >
+      <Button size="lg" className="mt-8" nativeButton={false} render={<Link href="/services" />}>
         <span>Plan your visit</span>
         <ChevronRightIcon size={16} />
       </Button>
@@ -80,23 +81,24 @@ function ServicesHeroIntro() {
 
 function GatheringsSkeleton() {
   return (
-    <div className="space-y-4">
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div
-          key={i}
-          className="border-line bg-card flex items-center justify-between gap-4 rounded-xs border p-5 shadow-[4px_4px_0px_0px_var(--color-line)]"
-        >
-          <div className="flex items-center gap-4">
-            <div className="bg-secondary h-12 w-14 rounded-xs motion-safe:animate-pulse" />
-            <div className="space-y-2">
-              <div className="bg-secondary h-5 w-44 rounded-xs motion-safe:animate-pulse" />
-              <div className="bg-secondary h-3.5 w-28 rounded-xs motion-safe:animate-pulse" />
-            </div>
-          </div>
-          <div className="bg-secondary hidden h-7 w-24 rounded-xs sm:block motion-safe:animate-pulse" />
-        </div>
-      ))}
-    </div>
+    <Frame variant="inverse" dense className="rounded-xl">
+      <ol className="divide-border divide-y">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <li key={i}>
+            <FramePanel className="flex flex-col gap-4 rounded-none border-0 px-5 py-5 shadow-none sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-muted h-12 w-12 shrink-0 rounded-full motion-safe:animate-pulse" />
+                <div className="space-y-2">
+                  <div className="bg-muted h-5 w-44 rounded-md motion-safe:animate-pulse" />
+                  <div className="bg-muted h-3.5 w-28 rounded-md motion-safe:animate-pulse" />
+                </div>
+              </div>
+              <div className="bg-muted hidden h-5 w-28 rounded-md sm:block motion-safe:animate-pulse" />
+            </FramePanel>
+          </li>
+        ))}
+      </ol>
+    </Frame>
   );
 }
 
@@ -152,67 +154,135 @@ export const ServicesHeroComponent = () => {
             {loading ? (
               <GatheringsSkeleton />
             ) : gatherings.length === 0 ? (
-              <div className="border-line bg-card rounded-xs border border-dashed p-8 text-sm text-muted-foreground">
-                Our schedule is being updated. Check back shortly.
-              </div>
+              <Frame variant="inverse" spacing="lg" className="rounded-xl">
+                <FramePanel className="border-dashed py-10 text-center">
+                  <FrameDescription>
+                    Our schedule is being updated. Check back shortly.
+                  </FrameDescription>
+                </FramePanel>
+              </Frame>
             ) : (
-              <ol className="space-y-4">
-                {gatherings.map(({ id, badge, kindLabel, title, time, location, highlight }) => (
-                  <li
-                    key={id}
-                    className={cn(
-                      "flex flex-col gap-4 rounded-xs border p-5 transition-transform duration-150 sm:flex-row sm:items-center sm:justify-between sm:p-6",
-                      highlight
-                        ? "border-foreground bg-card shadow-[6px_6px_0px_0px_var(--color-primary)]"
-                        : "border-line bg-card shadow-[4px_4px_0px_0px_var(--color-line)] hover:-translate-x-0.5 hover:-translate-y-0.5",
-                    )}
-                  >
-                    <div className="flex items-start gap-4 sm:items-center sm:gap-5">
-                      <div
-                        className={cn(
-                          "flex h-14 w-16 shrink-0 flex-col items-center justify-center rounded-xs border font-mono",
-                          highlight
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-line bg-muted/60 text-foreground",
-                        )}
-                      >
-                        <span className="text-xs font-extrabold tracking-[0.14em]">{badge}</span>
-                        <span
+              <Frame variant="inverse" stacked spacing="default" className="rounded-xl shadow-sm">
+                <FramePanel className="p-0 overflow-hidden rounded-lg">
+                  <ol className="divide-border divide-y">
+                    {gatherings.map(
+                      ({ id, badge, kindLabel, title, time, location, highlight }) => (
+                        <li
+                          key={id}
                           className={cn(
-                            "mt-0.5 text-[9px] tracking-[0.12em] uppercase",
-                            highlight ? "text-primary-foreground/80" : "text-muted-foreground",
+                            "group relative flex flex-col gap-4 px-5 py-5 transition-colors duration-150 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5",
+                            highlight
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-card hover:bg-muted/40",
                           )}
                         >
-                          {highlight ? "Main" : kindLabel.slice(0, 6)}
-                        </span>
-                      </div>
+                          <div className="flex items-start gap-4 sm:items-center sm:gap-5">
+                            <div
+                              className={cn(
+                                "flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-full border font-mono",
+                                highlight
+                                  ? "border-primary-foreground/30 bg-primary-foreground/12 text-primary-foreground"
+                                  : "border-border bg-muted/60 text-foreground",
+                              )}
+                            >
+                              <span className="text-[10px] font-bold tracking-[0.12em]">
+                                {badge}
+                              </span>
+                              <span
+                                className={cn(
+                                  "text-[8px] tracking-[0.1em] uppercase",
+                                  highlight
+                                    ? "text-primary-foreground/80"
+                                    : "text-muted-foreground",
+                                )}
+                              >
+                                {highlight ? "Main" : kindLabel.slice(0, 5)}
+                              </span>
+                            </div>
 
-                      <div className="min-w-0">
-                        <h3 className="font-serif text-xl leading-tight font-extrabold tracking-[-0.03em] sm:text-2xl">
-                          {title}
-                        </h3>
-                        <p className="text-muted-foreground mt-1.5 flex items-center gap-1.5 text-xs">
-                          <RiMapPinRangeLine
-                            size={13}
-                            className="text-primary shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span className="truncate">{location}</span>
-                        </p>
-                      </div>
-                    </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <FrameTitle
+                                  className={cn(
+                                    "font-serif text-lg leading-tight font-extrabold tracking-[-0.03em] sm:text-xl",
+                                    highlight && "text-primary-foreground",
+                                  )}
+                                >
+                                  {title}
+                                </FrameTitle>
+                                {highlight && (
+                                  <span className="border-primary-foreground/30 bg-primary-foreground/15 text-primary-foreground rounded-full border px-2 py-0.5 font-mono text-[9px] font-semibold tracking-[0.12em] uppercase">
+                                    Featured
+                                  </span>
+                                )}
+                              </div>
 
-                    <div className="flex items-center justify-between border-t pt-3 sm:border-t-0 sm:pt-0 sm:text-right">
-                      <span className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase sm:hidden">
-                        Time
-                      </span>
-                      <span className="font-mono text-xs font-bold tracking-[0.06em] whitespace-nowrap">
-                        {time}
-                      </span>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+                              <FrameDescription
+                                className={cn(
+                                  "mt-1 flex items-center gap-1.5 text-xs",
+                                  highlight && "text-primary-foreground/80",
+                                )}
+                              >
+                                <RiMapPinRangeLine
+                                  size={13}
+                                  className={cn(
+                                    "shrink-0",
+                                    highlight ? "text-primary-foreground" : "text-primary",
+                                  )}
+                                  aria-hidden="true"
+                                />
+                                <span className="truncate">{location}</span>
+                              </FrameDescription>
+                            </div>
+                          </div>
+
+                          <div
+                            className={cn(
+                              "flex items-center justify-between border-t pt-3 sm:border-t-0 sm:pt-0 sm:text-right",
+                              highlight ? "border-primary-foreground/20" : "border-border/70",
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "font-mono text-[10px] tracking-[0.14em] uppercase sm:hidden",
+                                highlight ? "text-primary-foreground/75" : "text-muted-foreground",
+                              )}
+                            >
+                              Time
+                            </span>
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-[0.04em] whitespace-nowrap",
+                                highlight ? "text-primary-foreground" : "text-foreground",
+                              )}
+                            >
+                              <ClockIcon
+                                size={13}
+                                className={cn(
+                                  "shrink-0",
+                                  highlight ? "text-primary-foreground/80" : "text-primary",
+                                )}
+                              />
+                              <span>{time}</span>
+                            </span>
+                          </div>
+                        </li>
+                      ),
+                    )}
+                  </ol>
+                </FramePanel>
+
+                <FrameFooter className="flex-row items-center justify-between px-4 py-3 text-[10px] font-medium tracking-[0.15em] uppercase">
+                  <span>{gatherings.length} weekly gatherings</span>
+                  <Link
+                    href="/services"
+                    className="text-primary inline-flex items-center gap-1 transition-opacity hover:opacity-80"
+                  >
+                    <span>Full schedule</span>
+                    <ChevronRightIcon size={13} />
+                  </Link>
+                </FrameFooter>
+              </Frame>
             )}
           </div>
         </div>

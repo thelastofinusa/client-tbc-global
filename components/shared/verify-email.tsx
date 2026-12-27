@@ -86,7 +86,6 @@ export function VerifyEmailDialog() {
         <div className="mt-2 flex flex-col gap-2">
           <Button
             type="button"
-            variant="red"
             disabled={sending || !email}
             isLoading={sending}
             loadingTxt="Sending.."

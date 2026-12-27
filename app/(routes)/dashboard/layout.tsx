@@ -50,17 +50,17 @@ function DashboardLoadingShell() {
     <SidebarProvider className="relative h-dvh min-h-0 w-full overflow-hidden">
       <Sidebar variant="inset" className="absolute h-full">
         <SidebarHeader>
-          <Skeleton noPulse className="h-11 w-full rounded-md" />
+          <Skeleton className="h-11 w-full rounded-md bg-card" />
         </SidebarHeader>
         <SidebarContent role="navigation" aria-label="Dashboard navigation" className="pt-2">
           {LOADING_GROUP_COUNTS.map((itemCount, index) => (
             <SidebarGroup key={index} className="last-of-type:mt-auto">
-              <Skeleton noPulse className="h-3 w-24 rounded-sm mb-1" />
+              <Skeleton className="h-3 w-24 rounded-sm  bg-card mb-1" />
               <SidebarGroupContent>
                 <SidebarMenu className="gap-1">
                   {Array.from({ length: itemCount }).map((_, itemIndex) => (
                     <SidebarMenuItem key={itemIndex}>
-                      <Skeleton noPulse className="rounded-md w-full h-10" />
+                      <Skeleton className="rounded-md bg-card w-full h-10" />
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>
@@ -69,10 +69,9 @@ function DashboardLoadingShell() {
           ))}
         </SidebarContent>
         <SidebarFooter>
-          <SidebarSeparator className="mx-0" />
           <SidebarMenu>
             <SidebarMenuItem>
-              <Skeleton noPulse className="rounded-md w-full h-11" />
+              <Skeleton className="rounded-md bg-card w-full h-11" />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
@@ -92,11 +91,11 @@ function DashboardLoadingShell() {
                   className="space-y-3 p-4 gap-0 bg-sidebar! border-0! shadow-none!"
                 >
                   <div className="flex items-center justify-between">
-                    <Skeleton noPulse className="h-4 w-24 rounded-sm" />
-                    <Skeleton noPulse className="size-5 rounded-md" />
+                    <Skeleton className="h-4 w-24 rounded-sm bg-card" />
+                    <Skeleton className="size-5 rounded-md bg-card" />
                   </div>
-                  <Skeleton noPulse className="h-7 w-20 rounded-md" />
-                  <Skeleton noPulse className="h-3 w-32 rounded-sm" />
+                  <Skeleton className="h-7 w-20 rounded-md bg-card" />
+                  <Skeleton className="h-3 w-32 rounded-sm bg-card" />
                 </Card>
               ))}
             </div>
@@ -104,12 +103,12 @@ function DashboardLoadingShell() {
             {/* Main content / table panel */}
             <Card className="flex-1 space-y-4 gap-0 p-4 bg-sidebar! border-0! shadow-none!">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <Skeleton noPulse className="h-9 w-full max-w-xs rounded-md" />
-                <Skeleton noPulse className="h-9 w-24 rounded-md" />
+                <Skeleton className="h-9 w-full max-w-xs bg-card rounded-md" />
+                <Skeleton className="h-9 w-24 rounded-md bg-card" />
               </div>
               <div className="space-y-3">
                 {Array.from({ length: 5 }).map((_, index) => (
-                  <Skeleton noPulse key={index} className="h-12 w-full rounded-md" />
+                  <Skeleton key={index} className="h-12 w-full bg-card rounded-md" />
                 ))}
               </div>
             </Card>

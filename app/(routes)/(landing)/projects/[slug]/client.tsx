@@ -1,14 +1,11 @@
 "use client";
 
 import { CalendarDaysIcon } from "lucide-react";
-import Image from "next/image";
 import React from "react";
-import { GoFlame } from "react-icons/go";
 import { RiMapPinRangeLine } from "react-icons/ri";
-import { QuickHero, QuickHeroSkeleton } from "~/app/(routes)/(landing)/_components/quick-hero";
-import { Card } from "~/components/shadcn/card";
 import { urlFor } from "~/sanity/lib/image";
 import type { ProjectQueryResult } from "~/sanity/queries/project.query";
+import { QuickHero, QuickHeroSkeleton } from "../../_components/quick-hero";
 import { MainContent } from "../_components/content";
 
 const STATUS_LABELS: Record<NonNullable<ProjectQueryResult["status"]>, string> = {
@@ -100,7 +97,12 @@ export function ProjectDetailsClient({ slug }: { slug: string }) {
   const statusLabel = project.status ? STATUS_LABELS[project.status] : "Active";
   const timelineLabel = formatTimeline(project.timeline);
   const bannerUrl = project.bannerImage
-    ? urlFor(project.bannerImage).width(1600).height(800).auto("format").quality(85).url()
+    ? urlFor(project.bannerImage)
+        .width(project.bannerImage.asset?.metadata?.dimensions?.width ?? 1600)
+        .height(project.bannerImage.asset?.metadata?.dimensions?.height ?? 800)
+        .auto("format")
+        .quality(85)
+        .url()
     : null;
   const bannerAlt = project.bannerImage?.alt || project.title || "Project banner";
   const raisedLabel = formatNairaCompact(project.progress?.raisedAmount);
@@ -118,7 +120,6 @@ export function ProjectDetailsClient({ slug }: { slug: string }) {
         title={project.title ?? "Untitled Project"}
         description={project.summary ?? ""}
         metaCard={{
-          variant: "surface",
           items: [
             ...(project.location?.name
               ? [
@@ -154,13 +155,8 @@ export function ProjectDetailsClient({ slug }: { slug: string }) {
             ? {
                 src: bannerUrl,
                 alt: bannerAlt,
-                badge: (
-                  <>
-                    <GoFlame size={13} className="text-accent" />
-                    {project.code ?? "PRJ"} · {project.category ?? "Project"}
-                  </>
-                ),
                 title: bannerAlt,
+                caption: `${project.code ?? "PRJ"} · ${project.category ?? "Project"}`,
               }
             : undefined
         }

@@ -1,101 +1,115 @@
 "use client";
 
+import { cn } from "cn";
 import { Loader } from "lucide-react";
 import * as React from "react";
 import { RiMapPinRangeLine } from "react-icons/ri";
+import { Frame, FrameFooter, FramePanel } from "~/components/reui/frame";
 import { siteConfig } from "~/config/site.config";
-import { Button, buttonVariants } from "../shadcn/button";
+import { buttonVariants } from "../shadcn/button";
 
 type MapEmbedProps = {
   className?: string;
-  /** Match the surrounding surface: "dark" for navy/footer, "light" for card/body */
-  variant?: "dark" | "light";
+  frameClassName?: string;
+  panelClassName?: string;
+  footerClassName?: string;
+  /** Optional content rendered inside the frame's footer */
+  footer?: React.ReactNode;
   /** Tighter spacing for smaller slots like footer columns */
   compact?: boolean;
+  shouldLoad?: boolean;
 };
 
 /**
  * Google Maps is heavy, so it only loads when someone asks for it. Without
  * this, every page on the site downloads the map even if nobody looks at it.
  */
-export function MapEmbed({ className, variant = "dark", compact = false }: MapEmbedProps) {
-  const [loaded, setLoaded] = React.useState(false);
+export function MapEmbed({
+  className,
+  frameClassName,
+  panelClassName,
+  footerClassName,
+  footer,
+  compact = false,
+  shouldLoad = false,
+}: MapEmbedProps) {
+  const [loaded, setLoaded] = React.useState(shouldLoad);
   const [iframeReady, setIframeReady] = React.useState(false);
 
-  const isDark = variant === "dark";
-
-  if (loaded) {
-    return (
-      <div className={`relative size-full overflow-hidden ${isDark ? "bg-navy" : "bg-muted"}`}>
-        {!iframeReady && (
-          <div
-            className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 ${
-              isDark ? "bg-navy text-white/75" : "bg-muted text-muted-foreground"
-            }`}
-          >
-            <Loader
-              size={18}
-              className={isDark ? "text-accent animate-spin" : "text-primary animate-spin"}
-              aria-hidden="true"
-            />
-            <span className="font-mono text-[10px] font-bold tracking-[0.18em] uppercase">
-              Loading map
-            </span>
-          </div>
-        )}
-        <iframe
-          title={`${siteConfig.title} location on Google Maps`}
-          src={siteConfig.map.embed}
-          loading="lazy"
-          onLoad={() => setIframeReady(true)}
-          referrerPolicy="no-referrer-when-downgrade"
-          className={className ?? "size-full border-0"}
-        />
-      </div>
-    );
-  }
-
   return (
-    <button
-      type="button"
-      onClick={() => setLoaded(true)}
-      className={`group relative flex size-full cursor-pointer items-center justify-center overflow-hidden transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset ${
-        isDark
-          ? "bg-navy text-white hover:bg-navy/95 focus-visible:ring-accent"
-          : "bg-card text-foreground hover:bg-muted focus-visible:ring-primary"
-      } ${compact ? "p-4" : "p-6"}`}
+    <Frame
+      stacked={Boolean(footer)}
+      variant="default"
+      className={cn("size-full rounded-xl", frameClassName)}
     >
-      {/* Subtle dotted matrix backdrop */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 ${
-          isDark
-            ? "bg-[radial-gradient(rgba(255,255,255,0.12)_1px,transparent_1px)] bg-[size:18px_18px]"
-            : "bg-[radial-gradient(rgba(0,0,0,0.1)_1px,transparent_1px)] bg-[size:18px_18px]"
-        }`}
-      />
+      <FramePanel
+        className={cn("relative size-full flex-1 overflow-hidden rounded-lg p-0", panelClassName)}
+      >
+        {loaded ? (
+          <>
+            {!iframeReady && (
+              <div className="bg-muted text-muted-foreground absolute inset-0 z-10 flex flex-col items-center justify-center gap-1">
+                <Loader size={18} className="animate-spin" aria-hidden="true" />
+                <span className="text-[11px] font-semibold">Loading Map</span>
+              </div>
+            )}
+            <iframe
+              title={`${siteConfig.title} location on Google Maps`}
+              src={siteConfig.map.embed}
+              loading="lazy"
+              onLoad={() => setIframeReady(true)}
+              referrerPolicy="no-referrer-when-downgrade"
+              className={cn("size-full border-0", className)}
+            />
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setLoaded(true)}
+            className="group bg-card text-foreground hover:bg-muted/60 focus-visible:ring-ring relative flex size-full cursor-pointer items-center justify-center overflow-hidden transition-colors focus-visible:ring-0 focus-visible:ring-inset focus-visible:outline-none"
+          >
+            {/* Subtle dotted matrix backdrop */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-[size:18px_18px] opacity-75"
+            />
 
-      {/* Centered crosshair hairlines */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 ${
-          isDark ? "bg-white/10" : "bg-border"
-        }`}
-      />
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 ${
-          isDark ? "bg-white/10" : "bg-border"
-        }`}
-      />
+            {/* Centered crosshair hairlines */}
+            <span
+              aria-hidden="true"
+              className="bg-border pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2"
+            />
+            <span
+              aria-hidden="true"
+              className="bg-border pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2"
+            />
 
-      {/* Crisp solid pin chip + label */}
-      <div className="bg-navy z-10 h-10 w-max">
-        <div className={buttonVariants({ variant: "glass" })}>
-          <RiMapPinRangeLine size={13} aria-hidden="true" />
-          <span>{compact ? "Load Map" : "Show map"}</span>
-        </div>
-      </div>
-    </button>
+            {/* Floating trigger chip */}
+            <div className="bg-card relative z-10 rounded-md p-px">
+              <div
+                className={cn(
+                  buttonVariants({ variant: "dark" }),
+                  "gap-2 text-[11px] font-semibold",
+                )}
+              >
+                <RiMapPinRangeLine className="size-3.5" aria-hidden="true" />
+                <span>{compact ? "Load Map" : "Show map"}</span>
+              </div>
+            </div>
+          </button>
+        )}
+      </FramePanel>
+
+      {footer && (
+        <FrameFooter
+          className={cn(
+            "text-muted-foreground flex-row items-center justify-between px-5 py-3 text-[10px] font-medium tracking-[0.14em] uppercase sm:px-6",
+            footerClassName,
+          )}
+        >
+          {footer}
+        </FrameFooter>
+      )}
+    </Frame>
   );
 }

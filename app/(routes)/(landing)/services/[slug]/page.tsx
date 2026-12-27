@@ -8,8 +8,16 @@ import React from "react";
 import { GoFlame } from "react-icons/go";
 import { RiMapPinRangeLine } from "react-icons/ri";
 import { QuickHero } from "~/app/(routes)/(landing)/_components/quick-hero";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
-import { Card } from "~/components/shadcn/card";
+import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 import { urlFor } from "~/sanity/lib/image";
@@ -38,13 +46,15 @@ function ServiceDetailsSkeleton() {
       <section className="py-16 md:py-24">
         <Container className="grid gap-10 lg:grid-cols-[1fr_360px] lg:items-start">
           <div className="space-y-4">
-            <div className="bg-secondary h-4 w-36 rounded-xs motion-safe:animate-pulse" />
-            <div className="bg-secondary h-12 w-3/4 rounded-xs motion-safe:animate-pulse" />
-            <div className="bg-secondary h-5 w-full max-w-xl rounded-xs motion-safe:animate-pulse" />
+            <Skeleton className="h-4 w-36 rounded-md" />
+            <Skeleton className="h-12 w-3/4 rounded-lg" />
+            <Skeleton className="h-5 w-full max-w-xl rounded-md" />
           </div>
-          <Card variant="shadow" className="h-64 p-6">
-            <div className="bg-secondary h-full w-full rounded-xs motion-safe:animate-pulse" />
-          </Card>
+          <Frame stacked className="rounded-xl">
+            <FramePanel className="h-64 rounded-lg p-6">
+              <Skeleton className="h-full w-full rounded-md" />
+            </FramePanel>
+          </Frame>
         </Container>
       </section>
     </main>
@@ -83,6 +93,14 @@ async function ServiceDetailsContent({
       ? event.location.mapUrl
       : undefined;
 
+  const statusLabel = event.isCancelled
+    ? "Event Cancelled"
+    : registrationState === "full"
+      ? "Registration Full"
+      : registrationState === "closed"
+        ? "Registration Closed"
+        : "Free Entry";
+
   return (
     <main className="bg-background text-foreground">
       <QuickHero
@@ -103,7 +121,7 @@ async function ServiceDetailsContent({
               ? {
                   label: "Register",
                   href: registerHref,
-                  variant: "red",
+                  variant: "default",
                   icon: <TicketIcon className="size-4" />,
                 }
               : undefined,
@@ -115,8 +133,8 @@ async function ServiceDetailsContent({
                 alt: bannerAlt,
                 badge: (
                   <>
-                    <GoFlame size={13} className="text-accent" />
-                    {event.registrationEnabled && "Registration Ongoing"}
+                    <GoFlame size={13} className="text-primary" />
+                    {event.registrationEnabled ? "Registration Ongoing" : "Gathering"}
                   </>
                 ),
                 title: bannerAlt,
@@ -126,83 +144,89 @@ async function ServiceDetailsContent({
       />
 
       <section className="bg-secondary py-12 md:py-16">
-        <Container className="grid gap-10 lg:grid-cols-[1fr_360px] lg:items-start">
-          <div className="space-y-10">
-            <div className="space-y-4">
-              <Eyebrow label="About This Gathering" className="text-primary" />
-              <h2 className="font-serif text-3xl font-extrabold tracking-[-0.03em]">
-                What this gathering is about
-              </h2>
-              <div className="text-foreground/85 mt-4 space-y-4 text-sm leading-relaxed sm:text-base">
+        <Container className="grid gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
+          <Frame stacked className="rounded-xl">
+            <FramePanel className="rounded-lg p-6 sm:p-8">
+              <FrameHeader className="gap-2 p-0">
+                <Eyebrow label="About This Gathering" className="text-primary" />
+                <FrameTitle className="font-serif text-3xl font-extrabold tracking-[-0.03em]">
+                  What this gathering is about
+                </FrameTitle>
+              </FrameHeader>
+
+              <FrameDescription className="text-foreground/85 mt-5 space-y-4 text-sm leading-relaxed sm:text-base">
                 {event.about && event.about.length > 0 ? (
                   event.about.map((item, idx) => <p key={idx}>{item}</p>)
                 ) : (
                   <p>{event.summary}</p>
                 )}
-              </div>
-            </div>
-          </div>
+              </FrameDescription>
+            </FramePanel>
+          </Frame>
 
           <aside className="space-y-6 lg:sticky lg:top-32">
-            <Card variant="shadow" className="gap-0 p-6">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-primary font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
-                  {event.registrationEnabled ? "Admission Pass" : "Special Event"}
-                </span>
-                {event.slug && (
-                  <span className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
-                    #{event.slug.slice(0, 6)}
+            <Frame stacked className="rounded-xl">
+              <FramePanel className="rounded-lg p-6">
+                <FrameHeader className="flex-row items-center justify-between gap-2 p-0">
+                  <span className="text-primary font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
+                    {event.registrationEnabled ? "Admission Pass" : "Special Event"}
                   </span>
-                )}
-              </div>
-
-              <div className="mt-5 flex items-baseline justify-between gap-4">
-                <p className="text-xl leading-none font-semibold">{timeLabel}</p>
-                <p className="text-right text-sm font-medium">{dateLabel}</p>
-              </div>
-
-              <div className="border-line my-5 flex items-start gap-2.5 border-t border-dashed pt-4">
-                <MapPinIcon className="text-primary mt-0.5 size-4 shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
-                    Venue
-                  </p>
-                  <p className="mt-0.5 text-sm font-medium">{locationName}</p>
-                  {mapHref && (
-                    <a
-                      href={mapHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary mt-1.5 inline-block text-xs font-semibold underline underline-offset-4"
-                    >
-                      Open map directions
-                    </a>
+                  {event.slug && (
+                    <span className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
+                      #{event.slug.slice(0, 6)}
+                    </span>
                   )}
-                </div>
-              </div>
+                </FrameHeader>
 
-              {canRegister && registerHref ? (
-                <Button
-                  variant="red"
-                  size="lg"
-                  nativeButton={false}
-                  render={<Link href={registerHref} />}
-                  className="w-full"
-                >
-                  <span>Claim Spot — {event.title}</span>
-                </Button>
-              ) : (
-                registrationState !== "none" && (
-                  <p className="text-muted-foreground text-center font-mono text-xs tracking-[0.1em] uppercase">
-                    {event.isCancelled
-                      ? "Event Cancelled"
-                      : registrationState === "full"
-                        ? "Registration Full"
-                        : "Registration Closed"}
-                  </p>
-                )
-              )}
-            </Card>
+                <div className="mt-5 flex items-baseline justify-between gap-4">
+                  <p className="text-xl leading-none font-semibold">{timeLabel}</p>
+                  <p className="text-right text-sm font-medium">{dateLabel}</p>
+                </div>
+
+                <div className="border-border my-5 flex items-start gap-2.5 border-t border-dashed pt-4">
+                  <MapPinIcon className="text-primary mt-0.5 size-4 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
+                      Venue
+                    </p>
+                    <p className="mt-0.5 text-sm font-medium">{locationName}</p>
+                    {mapHref && (
+                      <a
+                        href={mapHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary mt-1.5 inline-block text-xs font-semibold underline underline-offset-4"
+                      >
+                        Open map directions
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                {canRegister && registerHref ? (
+                  <Button
+                    size="lg"
+                    nativeButton={false}
+                    render={<Link href={registerHref} />}
+                    className="w-full"
+                  >
+                    <TicketIcon className="size-4" aria-hidden="true" />
+                    <span>Claim Spot — {event.title}</span>
+                  </Button>
+                ) : (
+                  registrationState !== "none" && (
+                    <p className="text-muted-foreground text-center font-mono text-xs tracking-[0.1em] uppercase">
+                      {statusLabel}
+                    </p>
+                  )
+                )}
+              </FramePanel>
+
+              <FrameFooter className="text-muted-foreground flex-row items-center justify-between px-6 py-3 font-mono text-[10px] font-medium tracking-[0.12em] uppercase">
+                <span>{statusLabel}</span>
+                <span>{locationName}</span>
+              </FrameFooter>
+            </Frame>
           </aside>
         </Container>
       </section>

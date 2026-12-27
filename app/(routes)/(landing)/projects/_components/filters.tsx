@@ -104,23 +104,20 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
       : "Open goal";
 
   return (
-    <Card
-      variant="border"
-      className="group bg-card relative flex h-full flex-col gap-0 overflow-visible rounded-2xl p-0 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
-    >
+    <Card className="group relative flex h-full flex-col gap-0 overflow-visible rounded-2xl p-0 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
       {/* Top Dossier Strip */}
-      <CardHeader className="border-line relative flex w-full flex-row items-center justify-between gap-2 space-y-0 border-b border-dashed px-6 pt-5 pb-4">
+      <CardHeader className="relative flex w-full flex-row items-center justify-between gap-2 space-y-0 border-b border-dashed px-6 pt-5 pb-4">
         <span
           aria-hidden="true"
-          className="bg-secondary group-hover:bg-primary transition-colors duration-300 ease-out border-line pointer-events-none absolute top-full -left-2.5 z-10 size-5 -translate-y-1/2 rounded-full border"
+          className="bg-secondary group-hover:bg-primary transition-colors duration-300 ease-out pointer-events-none absolute top-full -left-2.5 z-10 size-5 -translate-y-1/2 rounded-full border"
         />
         <span
           aria-hidden="true"
-          className="bg-secondary group-hover:bg-primary transition-colors duration-300 ease-out border-line pointer-events-none absolute top-full -right-2.5 z-10 size-5 -translate-y-1/2 rounded-full border"
+          className="bg-secondary group-hover:bg-primary transition-colors duration-300 ease-out pointer-events-none absolute top-full -right-2.5 z-10 size-5 -translate-y-1/2 rounded-full border"
         />
 
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="bg-navy text-accent shrink-0 rounded-md px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider">
+          <span className="bg-border text-muted-foreground shrink-0 rounded-md px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider">
             {project.code ?? "PRJ"}
           </span>
           {project.category && (
@@ -164,7 +161,7 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
           </div>
 
           {thumbSrc && (
-            <div className="bg-navy border-line relative size-16 shrink-0 rotate-2 overflow-hidden rounded-lg border-2 shadow-sm transition-transform duration-300 group-hover:scale-105 group-hover:rotate-0">
+            <div className="bg-secondary relative size-16 shrink-0 rotate-2 overflow-hidden rounded-md border transition-transform duration-300 group-hover:scale-105 group-hover:rotate-0">
               <Image
                 src={thumbSrc}
                 alt={thumbAlt}
@@ -187,7 +184,7 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
 
       {/* Bottom Ledger Metric + Action pinned to bottom */}
       <CardFooter className="mt-auto flex w-full flex-col items-stretch gap-4 px-6 rounded-b-2xl">
-        <div className="border-line flex items-center justify-between gap-3 rounded-xl border p-3.5">
+        <div className="flex items-center justify-between gap-3 rounded-xl border p-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <RadialProgress percentage={percentage} />
             <div className="min-w-0">
@@ -252,7 +249,7 @@ export const Filters = ({
   return (
     <section className="py-14 md:py-20 bg-secondary">
       <Container>
-        <div className="border-line flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-center">
           <div>
             <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
               Filter initiatives
@@ -273,7 +270,7 @@ export const Filters = ({
                 "rounded-full border px-4 py-2 text-xs font-semibold transition-colors",
                 selectedSlug === "all"
                   ? "bg-navy border-navy text-white"
-                  : "border-line bg-card text-foreground/80 hover:border-foreground/30 hover:text-foreground",
+                  : "bg-card text-foreground/80 hover:border-foreground/30 hover:text-foreground",
               )}
             >
               All
@@ -292,7 +289,7 @@ export const Filters = ({
                     "rounded-full border px-4 py-2 text-xs font-semibold transition-colors",
                     active
                       ? "bg-navy border-navy text-white"
-                      : "border-line bg-card text-foreground/80 hover:border-foreground/30 hover:text-foreground",
+                      : "bg-card text-foreground/80 hover:border-foreground/30 hover:text-foreground",
                   )}
                 >
                   {category.title}

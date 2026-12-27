@@ -414,7 +414,6 @@ export const OverviewClient = () => {
                   </Button>
                   <Button
                     type="button"
-                    variant="red"
                     size="sm"
                     isLoading={signingOut}
                     loadingTxt="Signing out.."

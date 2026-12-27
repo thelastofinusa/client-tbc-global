@@ -29,7 +29,7 @@ function ProjectsListSkeleton() {
       <Container size="lg">
         <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} variant="border" className="bg-card flex h-full flex-col rounded-2xl p-0">
+            <Card key={i} className="bg-card flex h-full flex-col rounded-2xl p-0">
               <CardHeader className="border-line flex flex-row items-center justify-between border-b border-dashed px-6 py-4">
                 <div className="flex items-center gap-2.5">
                   <Skeleton className="h-5 w-20 rounded-md" />
@@ -51,10 +51,10 @@ function ProjectsListSkeleton() {
                 </div>
               </CardContent>
               <CardFooter className="flex flex-col items-stretch gap-4 px-6 pb-6">
-                <Skeleton noPulse className="h-16 w-full rounded-xl" />
+                <Skeleton className="h-16 w-full rounded-xl" />
                 <div className="flex justify-between">
-                  <Skeleton noPulse className="h-4 w-28" />
-                  <Skeleton noPulse className="h-4 w-24" />
+                  <Skeleton className="h-4 w-28" />
+                  <Skeleton className="h-4 w-24" />
                 </div>
               </CardFooter>
             </Card>

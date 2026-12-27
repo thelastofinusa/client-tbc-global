@@ -3,8 +3,8 @@ import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type React from "react";
+import { Frame, FrameFooter, FramePanel } from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
-import { Card } from "~/components/shadcn/card";
 import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
@@ -23,7 +23,7 @@ export type QuickHeroMetaItem = {
 };
 
 export type QuickHeroMetaCard = {
-  variant?: React.ComponentProps<typeof Card>["variant"];
+  variant?: "default" | "shadow";
   items: QuickHeroMetaItem[];
   secondaryItems?: QuickHeroMetaItem[];
   action?: QuickHeroAction;
@@ -36,7 +36,6 @@ export type QuickHeroFooterMedia = {
   title?: string;
   caption?: string;
   imageClassName?: string;
-  variant?: React.ComponentProps<typeof Card>["variant"];
 };
 
 export type QuickHeroProps = {
@@ -105,30 +104,29 @@ export const QuickHero = ({
                   )}
 
                   {metaCard && (
-                    <Card
-                      variant={metaCard.variant ?? "shadow"}
-                      className="flex w-full flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-6"
-                    >
-                      <div className="min-w-0 space-y-2.5">
-                        <MetaRow items={metaCard.items} />
-                        {metaCard.secondaryItems && metaCard.secondaryItems.length > 0 && (
-                          <MetaRow items={metaCard.secondaryItems} />
-                        )}
-                      </div>
+                    <Frame className="rounded-xl">
+                      <FramePanel className="flex flex-col gap-4 rounded-lg p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-6">
+                        <div className="min-w-0 space-y-2.5">
+                          <MetaRow items={metaCard.items} />
+                          {metaCard.secondaryItems && metaCard.secondaryItems.length > 0 && (
+                            <MetaRow items={metaCard.secondaryItems} />
+                          )}
+                        </div>
 
-                      {metaCard.action && (
-                        <Button
-                          variant={metaCard.action.variant ?? "red"}
-                          size="lg"
-                          nativeButton={false}
-                          render={<Link href={metaCard.action.href} />}
-                          className="shrink-0"
-                        >
-                          {metaCard.action.icon}
-                          <span>{metaCard.action.label}</span>
-                        </Button>
-                      )}
-                    </Card>
+                        {metaCard.action && (
+                          <Button
+                            variant={metaCard.action.variant ?? "default"}
+                            size="lg"
+                            nativeButton={false}
+                            render={<Link href={metaCard.action.href} />}
+                            className="shrink-0"
+                          >
+                            {metaCard.action.icon}
+                            <span>{metaCard.action.label}</span>
+                          </Button>
+                        )}
+                      </FramePanel>
+                    </Frame>
                   )}
                 </div>
               )}
@@ -137,7 +135,7 @@ export const QuickHero = ({
                 <div className="flex shrink-0 flex-row items-center gap-2.5">
                   {primaryAction && (
                     <Button
-                      variant={primaryAction.variant ?? "red"}
+                      variant={primaryAction.variant ?? "default"}
                       size="lg"
                       nativeButton={false}
                       render={<Link href={primaryAction.href} />}
@@ -168,46 +166,43 @@ export const QuickHero = ({
 
         {footer && (
           <Container size="lg" className="mt-6 sm:mt-8">
-            <Card
-              variant={footer.variant ?? "shadow"}
-              className="relative aspect-[4/3] w-full overflow-hidden p-0 sm:aspect-[21/10]"
-            >
-              <Image
-                src={footer.src}
-                alt={footer.alt}
-                className={
-                  footer.imageClassName ??
-                  "pointer-events-none absolute inset-0 size-full object-cover object-[center_62%] max-md:object-[57%_center]"
-                }
-                fill
-                loading="eager"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/15 to-transparent"
-              />
+            <Frame stacked className="rounded-xl">
+              <FramePanel className="relative aspect-4/3 w-full overflow-hidden rounded-lg p-0 sm:aspect-21/10">
+                <Image
+                  src={footer.src}
+                  alt={footer.alt}
+                  className={
+                    footer.imageClassName ??
+                    "pointer-events-none absolute inset-0 size-full object-cover object-[center_62%] max-md:object-[57%_center]"
+                  }
+                  fill
+                  loading="eager"
+                />
+              </FramePanel>
 
-              {footer.badge && (
-                <span className="bg-navy absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-white uppercase sm:top-5 sm:left-5">
-                  {footer.badge}
-                </span>
-              )}
+              {(footer.badge || footer.title || footer.caption) && (
+                <FrameFooter className="flex-col items-start justify-between gap-2 px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+                  <div className="flex flex-wrap items-center gap-3">
+                    {footer.badge && (
+                      <span className="border-border bg-muted text-foreground inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.12em] uppercase">
+                        {footer.badge}
+                      </span>
+                    )}
+                    {footer.title && (
+                      <p className="text-foreground font-serif text-lg leading-tight font-bold tracking-[-0.02em] sm:text-xl">
+                        {footer.title}
+                      </p>
+                    )}
+                  </div>
 
-              {(footer.title || footer.caption) && (
-                <div className="absolute inset-x-4 bottom-4 flex flex-col justify-between gap-1 text-white sm:inset-x-6 sm:bottom-5 sm:flex-row sm:items-end">
-                  {footer.title && (
-                    <p className="font-serif text-lg leading-tight font-bold tracking-[-0.02em] sm:text-xl">
-                      {footer.title}
-                    </p>
-                  )}
                   {footer.caption && (
-                    <p className="text-[11px] tracking-[0.14em] text-white/80 uppercase">
+                    <p className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
                       {footer.caption}
                     </p>
                   )}
-                </div>
+                </FrameFooter>
               )}
-            </Card>
+            </Frame>
           </Container>
         )}
       </div>
@@ -232,35 +227,47 @@ export const QuickHeroSkeleton = ({
     <section className="relative overflow-hidden" aria-busy="true" aria-label="Loading">
       <div className="py-14 md:py-20">
         <Container>
-          <div className="border-line flex flex-col gap-5 sm:gap-6 sm:pb-10">
-            <Skeleton className="bg-secondary border-border/10 h-4 w-28 rounded-md border" />
+          <div className="border-border flex flex-col gap-5 sm:gap-6 sm:pb-10">
+            <Skeleton className="h-4 w-28 rounded-md" />
 
             <div className="max-w-xl space-y-2.5">
-              <Skeleton className="bg-secondary border-border/10 h-12 w-full rounded-lg border sm:h-16" />
-              <Skeleton className="bg-secondary border-border/10 h-12 w-4/5 rounded-lg border sm:h-16" />
+              <Skeleton className="h-12 w-full rounded-lg sm:h-16" />
+              <Skeleton className="h-12 w-4/5 rounded-lg sm:h-16" />
             </div>
 
             <div className="flex flex-col gap-5 pt-1 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
               {hasAside ? (
                 <div className="min-w-0 flex-1">
-                  <Skeleton className="bg-secondary border-border/10 h-24 w-full rounded-2xl border" />
+                  <Frame className="rounded-xl">
+                    <FramePanel className="rounded-lg p-5">
+                      <Skeleton className="h-16 w-full rounded-md" />
+                    </FramePanel>
+                  </Frame>
                 </div>
               ) : (
                 <div className="min-w-0 max-w-xl flex-1 space-y-4">
                   <div className="space-y-2">
-                    <Skeleton className="bg-secondary border-border/10 h-4 w-full rounded-md border" />
-                    <Skeleton className="bg-secondary border-border/10 h-4 w-11/12 rounded-md border" />
+                    <Skeleton className="h-4 w-full rounded-md" />
+                    <Skeleton className="h-4 w-11/12 rounded-md" />
                   </div>
                   {hasMetaCard && (
-                    <Skeleton className="bg-secondary border-border/10 h-20 w-full rounded-2xl border" />
+                    <Frame className="rounded-xl">
+                      <FramePanel className="flex flex-col gap-4 rounded-lg p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                        <div className="space-y-2.5">
+                          <Skeleton className="h-4 w-44 rounded-md" />
+                          <Skeleton className="h-4 w-60 rounded-md" />
+                        </div>
+                        <Skeleton className="h-11 w-28 shrink-0 rounded-lg" />
+                      </FramePanel>
+                    </Frame>
                   )}
                 </div>
               )}
 
               {!hasAside && hasActions && (
                 <div className="flex shrink-0 flex-row items-center gap-2.5">
-                  <Skeleton className="bg-secondary border-border/10 h-11 w-40 rounded-lg border" />
-                  <Skeleton className="bg-secondary border-border/10 h-11 w-36 rounded-lg border" />
+                  <Skeleton className="h-11 w-40 rounded-lg" />
+                  <Skeleton className="h-11 w-36 rounded-lg" />
                 </div>
               )}
             </div>
@@ -269,7 +276,15 @@ export const QuickHeroSkeleton = ({
 
         {hasFooter && (
           <Container size="lg" className="mt-6 sm:mt-8">
-            <Skeleton className="bg-secondary border-border/10 aspect-[4/3] w-full rounded-2xl border sm:aspect-[21/10]" />
+            <Frame stacked className="rounded-xl">
+              <FramePanel className="aspect-4/3 w-full overflow-hidden rounded-lg p-0 sm:aspect-21/10">
+                <Skeleton className="size-full rounded-none" />
+              </FramePanel>
+              <FrameFooter className="flex-col items-start justify-between gap-2 px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+                <Skeleton className="h-6 w-56 rounded-md" />
+                <Skeleton className="h-4 w-28 rounded-md" />
+              </FrameFooter>
+            </Frame>
           </Container>
         )}
       </div>

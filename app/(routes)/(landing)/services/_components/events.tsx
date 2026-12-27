@@ -6,7 +6,14 @@ import { ArrowUpRightIcon, ClockIcon, MapPinIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import React from "react";
-import { Card } from "~/components/shadcn/card";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "~/components/reui/frame";
 import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
@@ -27,92 +34,105 @@ const EventCard: React.FC<{ event: EventQueryResult }> = ({ event }) => {
   const isOpen = registration === "open" && !event.isCancelled;
   const href = event.slug ? (`/services/${event.slug}` as Route) : undefined;
 
-  const content = (
-    <Card
-      variant="shadow"
+  const frameContent = (
+    <Frame
+      stacked
       className={cn(
-        "flex h-full flex-col gap-5 p-6 shadow-md transition-transform duration-200 sm:flex-row sm:p-7",
+        "flex h-full rounded-xl transition-transform duration-200",
         href && "group-hover:-translate-y-0.5",
         event.isCancelled && "opacity-60",
       )}
     >
-      <div className="border-line flex shrink-0 items-baseline gap-3 border-b pb-4 sm:w-28 sm:flex-col sm:items-start sm:gap-1 sm:border-r sm:border-b-0 sm:pr-5 sm:pb-0">
-        <span className="text-primary font-mono text-xs font-bold tracking-[0.2em]">
-          {date.month}
-        </span>
-        <span className="font-serif text-4xl leading-none font-extrabold tracking-[-0.04em]">
-          {date.day}
-        </span>
-      </div>
-
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-5">
-        <div>
-          {event.expression?.title && (
-            <p className="text-muted-foreground font-mono text-[10px] font-bold tracking-[0.16em] uppercase">
-              {event.expression.title}
-            </p>
-          )}
-          <h3 className="mt-2 font-serif text-2xl leading-[1.1] font-extrabold tracking-[-0.03em] sm:text-[1.7rem]">
-            {event.title}
-          </h3>
-          {event.summary && (
-            <p className="text-muted-foreground mt-2.5 line-clamp-2 text-sm leading-relaxed">
-              {event.summary}
-            </p>
-          )}
+      <FramePanel className="flex flex-1 flex-col gap-5 rounded-lg p-6 sm:flex-row sm:p-7">
+        {/* Date rail */}
+        <div className="border-border flex shrink-0 items-baseline gap-3 border-b pb-4 sm:w-24 sm:flex-col sm:items-start sm:gap-1 sm:border-r sm:border-b-0 sm:pr-5 sm:pb-0">
+          <span className="text-primary font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
+            {date.month}
+          </span>
+          <span className="font-serif text-4xl leading-none font-extrabold tracking-[-0.04em]">
+            {date.day}
+          </span>
         </div>
 
-        <div className="space-y-3 border-t pt-4">
-          <p className="text-[11px] font-semibold uppercase">{date.label}</p>
+        {/* Details */}
+        <div className="flex min-w-0 flex-1 flex-col justify-between gap-5">
+          <div>
+            {event.expression?.title && (
+              <FrameHeader className="p-0">
+                <span className="text-muted-foreground font-mono text-[10px] font-semibold tracking-[0.16em] uppercase">
+                  {event.expression.title}
+                </span>
+              </FrameHeader>
+            )}
 
-          <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium">
-            <span className="inline-flex items-center gap-1.5">
-              <ClockIcon size={13} className="shrink-0" aria-hidden="true" />
-              {getEventTime(event)}
-            </span>
-            {event.venue && (
-              <span className="inline-flex items-center gap-1.5">
-                <MapPinIcon size={13} className="shrink-0" aria-hidden="true" />
-                {event.venue}
-              </span>
+            <FrameTitle className="group-hover:text-primary mt-2 font-serif text-2xl leading-[1.1] font-extrabold tracking-[-0.03em] transition-colors sm:text-[1.65rem]">
+              {event.title}
+            </FrameTitle>
+
+            {event.summary && (
+              <FrameDescription className="mt-2.5 line-clamp-2 text-sm leading-relaxed">
+                {event.summary}
+              </FrameDescription>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <span
-              className={cn(
-                "rounded-xs border px-2.5 py-1 text-[11px] font-semibold tracking-[0.06em]",
-                isOpen
-                  ? "border-primary/30 bg-primary/10 text-primary"
-                  : "border-line bg-muted text-foreground",
+          <div className="border-border space-y-2.5 border-t pt-4">
+            <p className="text-foreground font-mono text-[10px] font-semibold tracking-[0.12em] uppercase">
+              {date.label}
+            </p>
+
+            <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium">
+              <span className="inline-flex items-center gap-1.5 font-mono">
+                <ClockIcon size={13} className="text-primary shrink-0" aria-hidden="true" />
+                {getEventTime(event)}
+              </span>
+              {event.venue && (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPinIcon size={13} className="text-primary shrink-0" aria-hidden="true" />
+                  <span className="truncate">{event.venue}</span>
+                </span>
               )}
-            >
-              {chipLabel}
-            </span>
-
-            {href && (
-              <span className="text-primary inline-flex shrink-0 items-center gap-1 text-[11px] font-bold tracking-[0.12em] uppercase">
-                <span>View details</span>
-                <ArrowUpRightIcon
-                  className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </span>
-            )}
+            </div>
           </div>
         </div>
-      </div>
-    </Card>
+      </FramePanel>
+
+      <FrameFooter className="flex-row items-center justify-between gap-3 px-6 py-3.5">
+        <span
+          className={cn(
+            "rounded-md border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase",
+            isOpen
+              ? "border-primary/30 bg-primary/10 text-primary"
+              : "border-border bg-muted text-muted-foreground",
+          )}
+        >
+          {chipLabel}
+        </span>
+
+        {href && (
+          <span className="text-primary inline-flex shrink-0 items-center gap-1 font-mono text-[10px] font-bold tracking-[0.14em] uppercase">
+            <span>View details</span>
+            <ArrowUpRightIcon
+              className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </span>
+        )}
+      </FrameFooter>
+    </Frame>
   );
 
   if (!href) {
-    return <li className="h-full">{content}</li>;
+    return <li className="h-full">{frameContent}</li>;
   }
 
   return (
     <li className="h-full">
-      <Link href={href} className="group block h-full focus:outline-none">
-        {content}
+      <Link
+        href={href}
+        className="group focus-visible:ring-ring block h-full rounded-xl focus-visible:ring-2 focus-visible:outline-none"
+      >
+        {frameContent}
       </Link>
     </li>
   );
@@ -120,29 +140,32 @@ const EventCard: React.FC<{ event: EventQueryResult }> = ({ event }) => {
 
 function EventsSectionSkeleton() {
   return (
-    <ul className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2">
+    <ul className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-2">
       {Array.from({ length: 2 }).map((_, i) => (
         <li key={i} className="h-full">
-          <Card className="flex h-full flex-col gap-5 p-6 shadow-md sm:flex-row sm:p-7">
-            <div className="border-line flex shrink-0 items-baseline gap-3 border-b pb-4 sm:w-28 sm:flex-col sm:items-start sm:gap-2 sm:border-r sm:border-b-0 sm:pr-5 sm:pb-0">
-              <Skeleton className="h-3.5 w-10 rounded-xs" />
-              <Skeleton className="h-10 w-14 rounded-xs" />
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col justify-between gap-5">
-              <div className="space-y-2.5">
-                <Skeleton className="h-3 w-28 rounded-xs" />
-                <Skeleton className="h-7 w-3/4 rounded-xs" />
-                <Skeleton className="h-4 w-full rounded-xs" />
+          <Frame stacked className="h-full rounded-xl">
+            <FramePanel className="flex flex-1 flex-col gap-5 rounded-lg p-6 sm:flex-row sm:p-7">
+              <div className="border-border flex shrink-0 items-baseline gap-3 border-b pb-4 sm:w-24 sm:flex-col sm:items-start sm:gap-2 sm:border-r sm:border-b-0 sm:pr-5 sm:pb-0">
+                <Skeleton className="h-3.5 w-10 rounded-md" />
+                <Skeleton className="h-10 w-14 rounded-md" />
               </div>
-              <div className="space-y-3 border-t pt-4">
-                <Skeleton className="h-3 w-36 rounded-xs" />
-                <div className="flex items-center justify-between gap-3">
-                  <Skeleton className="h-6 w-28 rounded-xs" />
-                  <Skeleton className="h-4 w-24 rounded-xs" />
+              <div className="flex min-w-0 flex-1 flex-col justify-between gap-5">
+                <div className="space-y-2.5">
+                  <Skeleton className="h-3 w-28 rounded-md" />
+                  <Skeleton className="h-7 w-3/4 rounded-md" />
+                  <Skeleton className="h-4 w-full rounded-md" />
+                </div>
+                <div className="border-border space-y-2.5 border-t pt-4">
+                  <Skeleton className="h-3 w-36 rounded-md" />
+                  <Skeleton className="h-4 w-48 rounded-md" />
                 </div>
               </div>
-            </div>
-          </Card>
+            </FramePanel>
+            <FrameFooter className="flex-row items-center justify-between px-6 py-3.5 sm:px-7">
+              <Skeleton className="h-5 w-28 rounded-md" />
+              <Skeleton className="h-4 w-20 rounded-md" />
+            </FrameFooter>
+          </Frame>
         </li>
       ))}
     </ul>
@@ -194,13 +217,15 @@ export const EventsSection: React.FC = () => {
           {loading ? (
             <EventsSectionSkeleton />
           ) : events.length === 0 ? (
-            <div className="border-line bg-card mt-10 rounded-sm border border-dashed p-8">
-              <p className="text-muted-foreground text-sm">
-                No upcoming events right now. Check back soon.
-              </p>
-            </div>
+            <Frame stacked className="mt-10 rounded-xl">
+              <FramePanel className="rounded-lg border-dashed p-8">
+                <FrameDescription className="text-sm">
+                  No upcoming events right now. Check back soon.
+                </FrameDescription>
+              </FramePanel>
+            </Frame>
           ) : (
-            <ul className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <ul className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-2">
               {events.map((event) => (
                 <EventCard key={event._id} event={event} />
               ))}

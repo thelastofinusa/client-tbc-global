@@ -12,8 +12,14 @@ import {
 import type { Route } from "next";
 import Link from "next/link";
 import type React from "react";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+} from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
-import { Card } from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 import { urlFor } from "~/sanity/lib/image";
@@ -95,36 +101,46 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
 
             {/* Purpose of the Project */}
             {project.purpose && (
-              <Card variant="border" className="p-6 sm:p-8">
-                <div className="text-primary flex items-center gap-2 text-[11px] font-bold tracking-wider uppercase">
-                  <TargetIcon className="size-4" />
-                  <span>Purpose &amp; Objectives</span>
-                </div>
-                {project.purpose.heading && (
-                  <h2 className="mt-2 font-serif text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">
-                    {project.purpose.heading}
-                  </h2>
-                )}
-                {project.purpose.description && (
-                  <p className="text-muted-foreground mt-3 text-sm leading-relaxed sm:text-base">
-                    {project.purpose.description}
-                  </p>
-                )}
+              <Frame stacked className="rounded-xl">
+                <FramePanel className="rounded-lg p-6 sm:p-8">
+                  <FrameHeader className="border-border flex-row items-center gap-2 border-b p-0 pb-4">
+                    <TargetIcon className="text-primary size-4" aria-hidden="true" />
+                    <span className="text-primary font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
+                      Purpose &amp; Objectives
+                    </span>
+                  </FrameHeader>
 
-                {objectives.length > 0 && (
-                  <ul className="border-line mt-6 space-y-3 border-t pt-6">
-                    {objectives.map((objective, idx) => (
-                      <li
-                        key={`${objective}-${idx}`}
-                        className="flex items-start gap-2 text-sm leading-relaxed"
-                      >
-                        <CheckCircle2Icon className="text-primary mt-1 size-4 shrink-0" />
-                        <span>{objective}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Card>
+                  {project.purpose.heading && (
+                    <h2 className="mt-5 font-serif text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">
+                      {project.purpose.heading}
+                    </h2>
+                  )}
+                  {project.purpose.description && (
+                    <FrameDescription className="mt-3 text-sm leading-relaxed sm:text-base">
+                      {project.purpose.description}
+                    </FrameDescription>
+                  )}
+
+                  {objectives.length > 0 && (
+                    <ul className="border-border mt-6 space-y-3 border-t pt-6">
+                      {objectives.map((objective, idx) => (
+                        <li
+                          key={`${objective}-${idx}`}
+                          className="flex items-start gap-2.5 text-sm leading-relaxed"
+                        >
+                          <CheckCircle2Icon className="text-primary mt-0.5 size-4 shrink-0" />
+                          <span>{objective}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </FramePanel>
+
+                <FrameFooter className="text-muted-foreground flex-row items-center justify-between px-6 py-3.5 text-[10px] font-medium tracking-[0.12em] uppercase sm:px-8">
+                  <span>{objectives.length} Objectives</span>
+                  <span>{locationName}</span>
+                </FrameFooter>
+              </Frame>
             )}
 
             {/* Project Gallery */}
@@ -137,12 +153,12 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
                       Project Gallery
                     </h2>
                   </div>
-                  <span className="text-muted-foreground text-xs font-semibold">
+                  <span className="text-muted-foreground font-mono text-[11px] font-medium tracking-[0.08em] uppercase">
                     {gallery.length} {gallery.length === 1 ? "photo" : "photos"}
                   </span>
                 </div>
 
-                <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {gallery.map((photo) => {
                     if (!photo.asset) return null;
                     const src = urlFor(photo)
@@ -153,24 +169,25 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
                       .url();
 
                     return (
-                      <figure
-                        key={photo._key}
-                        className="bg-card border-line group overflow-hidden rounded-xl border"
-                      >
-                        <div className="bg-muted aspect-4/3 overflow-hidden">
-                          <img
-                            src={src}
-                            alt={photo.alt || project.title || "Project photo"}
-                            loading="lazy"
-                            decoding="async"
-                            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                        </div>
-                        {photo.caption && (
-                          <figcaption className="text-muted-foreground p-3.5 text-xs leading-relaxed">
-                            {photo.caption}
-                          </figcaption>
-                        )}
+                      <figure key={photo._key} className="group">
+                        <Frame stacked spacing="xs" className="rounded-xl">
+                          <FramePanel className="bg-muted aspect-4/3 overflow-hidden rounded-lg p-0">
+                            <img
+                              src={src}
+                              alt={photo.alt || project.title || "Project photo"}
+                              loading="lazy"
+                              decoding="async"
+                              className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          </FramePanel>
+                          {photo.caption && (
+                            <FrameFooter className="px-3.5 py-2.5">
+                              <figcaption className="text-muted-foreground text-xs leading-relaxed">
+                                {photo.caption}
+                              </figcaption>
+                            </FrameFooter>
+                          )}
+                        </Frame>
                       </figure>
                     );
                   })}
@@ -180,121 +197,145 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
           </div>
 
           {/* Right Aside: Progress & Support */}
-          <aside className="space-y-6 lg:sticky lg:top-32">
-            {/* Progress Card */}
-            <Card variant="shadow" className="p-6 gap-0">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground text-[11px] font-bold tracking-wider uppercase">
-                  Project Progress
-                </span>
-                <span className="text-primary font-mono text-xl font-extrabold">{percentage}%</span>
-              </div>
-
-              {/* Progress Bar */}
-              <div className="bg-muted mt-3 h-2.5 w-full overflow-hidden rounded-full">
-                <div
-                  className="bg-primary h-full rounded-full transition-all"
-                  style={{ width: `${percentage}%` }}
-                />
-              </div>
-
-              <div className="mt-4 flex items-baseline justify-between gap-2">
-                {goalAmount != null ? (
-                  <div>
-                    <p className="text-2xl font-extrabold tracking-[-0.03em]">{raisedLabel}</p>
-                    <p className="text-muted-foreground text-xs">
-                      raised of <strong>{formatNaira(goalAmount)}</strong> goal
-                    </p>
-                  </div>
-                ) : (
-                  <p className="font-mono text-2xl font-extrabold tracking-[-0.03em]">
-                    {percentage}%
-                    <span className="text-muted-foreground ml-1.5 text-xs font-normal">
-                      complete
-                    </span>
-                  </p>
-                )}
-
-                <div className="text-muted-foreground flex items-center gap-1.5 text-xs font-semibold">
-                  <UsersIcon size={14} className="text-primary" />
-                  <span>
-                    {supportersCount}+ {supportersCount === 1 ? "partner" : "partners"}
+          <aside className="space-y-5 lg:sticky lg:top-32">
+            {/* Progress Frame */}
+            <Frame stacked className="rounded-xl">
+              <FramePanel className="rounded-lg p-6">
+                <FrameHeader className="flex-row items-center justify-between p-0">
+                  <span className="text-muted-foreground font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
+                    Project Progress
                   </span>
-                </div>
-              </div>
+                  <span className="text-primary font-mono text-xl font-extrabold tabular-nums">
+                    {percentage}%
+                  </span>
+                </FrameHeader>
 
-              {/* Milestones */}
-              {milestones.length > 0 && (
-                <div className="border-line mt-6 border-t pt-5">
-                  <h3 className="text-[11px] font-bold tracking-wider uppercase">Key Milestones</h3>
-                  <ul className="mt-3.5 space-y-3">
-                    {milestones.map((milestone) => (
-                      <li
-                        key={milestone._key}
-                        className="flex items-start gap-2.5 text-xs leading-relaxed"
-                      >
-                        {milestone.completed ? (
-                          <CheckCircle2Icon size={15} className="text-green mt-0.5 shrink-0" />
-                        ) : (
-                          <CircleDashedIcon
-                            size={15}
-                            className="text-muted-foreground mt-0.5 shrink-0"
-                          />
-                        )}
-                        <span
-                          className={
-                            milestone.completed
-                              ? "text-foreground font-medium"
-                              : "text-muted-foreground"
-                          }
+                {/* Progress Bar */}
+                <div className="bg-muted mt-3 h-2 w-full overflow-hidden rounded-full">
+                  <div
+                    className="bg-primary h-full rounded-full transition-all"
+                    style={{ width: `${percentage}%` }}
+                  />
+                </div>
+
+                <div className="mt-5 flex items-baseline justify-between gap-2">
+                  {goalAmount != null ? (
+                    <div>
+                      <p className="font-mono text-2xl font-extrabold tracking-[-0.03em] tabular-nums">
+                        {raisedLabel}
+                      </p>
+                      <p className="text-muted-foreground mt-0.5 text-xs">
+                        raised of{" "}
+                        <strong className="text-foreground">{formatNaira(goalAmount)}</strong> goal
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="font-mono text-2xl font-extrabold tracking-[-0.03em] tabular-nums">
+                      {percentage}%
+                      <span className="text-muted-foreground ml-1.5 font-sans text-xs font-normal">
+                        complete
+                      </span>
+                    </p>
+                  )}
+
+                  <div className="text-muted-foreground flex items-center gap-1.5 font-mono text-[11px] font-semibold">
+                    <UsersIcon size={14} className="text-primary" aria-hidden="true" />
+                    <span>
+                      {supportersCount}+ {supportersCount === 1 ? "partner" : "partners"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Milestones */}
+                {milestones.length > 0 && (
+                  <div className="border-border mt-6 border-t pt-5">
+                    <h3 className="text-muted-foreground font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
+                      Key Milestones
+                    </h3>
+                    <ul className="mt-3.5 space-y-3">
+                      {milestones.map((milestone) => (
+                        <li
+                          key={milestone._key}
+                          className="flex items-start gap-2.5 text-xs leading-relaxed"
                         >
-                          {milestone.label}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </Card>
+                          {milestone.completed ? (
+                            <CheckCircle2Icon
+                              size={15}
+                              className="text-primary mt-0.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <CircleDashedIcon
+                              size={15}
+                              className="text-muted-foreground mt-0.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span
+                            className={
+                              milestone.completed
+                                ? "text-foreground font-medium"
+                                : "text-muted-foreground"
+                            }
+                          >
+                            {milestone.label}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </FramePanel>
 
-            {/* Support Card */}
+              <FrameFooter className="text-muted-foreground flex-row items-center justify-between px-6 py-3 text-[10px] font-medium tracking-[0.12em] uppercase">
+                <span>{isComplete ? "Completed" : "Active"}</span>
+                <span>{project.code ?? "Initiative"}</span>
+              </FrameFooter>
+            </Frame>
+
+            {/* Support Frame */}
             {!isComplete && (
-              <Card variant="shadow" className="p-6 gap-0">
-                <div className="text-accent flex items-center gap-2 text-[11px] font-bold tracking-wider uppercase">
-                  <HeartHandshakeIcon className="size-4" />
-                  <span>Support This Initiative</span>
-                </div>
+              <Frame stacked className="rounded-xl">
+                <FramePanel className="bg-primary text-primary-foreground border-primary/40 rounded-lg p-6">
+                  <FrameHeader className="flex-row items-center gap-2 p-0">
+                    <HeartHandshakeIcon
+                      className="text-primary-foreground/85 size-4"
+                      aria-hidden="true"
+                    />
+                    <span className="text-primary-foreground/85 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
+                      Support This Initiative
+                    </span>
+                  </FrameHeader>
 
-                <h3 className="mt-2 font-serif text-xl font-extrabold tracking-[-0.03em]">
-                  Partner with us on {project.code ?? "this project"}
-                </h3>
+                  <h3 className="mt-3 font-serif text-xl leading-snug font-extrabold tracking-[-0.03em]">
+                    Partner with us on {project.code ?? "this project"}
+                  </h3>
 
-                <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                  Give toward this project or volunteer your time with our team in {locationName}.
-                </p>
+                  <FrameDescription className="text-primary-foreground/85 mt-2 text-sm leading-relaxed">
+                    Give toward this project or volunteer your time with our team in {locationName}.
+                  </FrameDescription>
+                </FramePanel>
 
-                <div className="mt-5 flex gap-2.5">
+                <FrameFooter className="flex-row gap-2 p-2">
                   <Button
-                    variant="red"
-                    size="lg"
                     nativeButton={false}
                     render={<Link href={partnerHref} />}
                     className="flex-1"
                   >
-                    <span>Support This Project</span>
-                    <ArrowUpRightIcon />
+                    <span>Support Project</span>
+                    <ArrowUpRightIcon size={16} />
                   </Button>
 
                   <Button
                     variant="outline"
-                    size="lg"
                     nativeButton={false}
                     render={<Link href="/services" />}
+                    className="w-auto"
                   >
-                    <span>Plan Your Visit</span>
+                    <span>Plan Visit</span>
                   </Button>
-                </div>
-              </Card>
+                </FrameFooter>
+              </Frame>
             )}
           </aside>
         </div>
