@@ -1,0 +1,68 @@
+export type Role = "super_admin" | "admin" | "usher" | "media" | "attendee";
+
+export type MemberStatus = "pending" | "approved" | "rejected" | "suspended";
+
+export interface Member {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  role: Role;
+  /** Everyone registers as an attendee now, so this always equals `role`. Kept for older components. */
+  requestedRole: Role;
+  status: MemberStatus;
+  joinedAt: string; // ISO date
+  approvedAt: string | null; // ISO timestamp
+  /** 0–100, share of closed sessions in the last 8 weeks (after approval) they were present at. */
+  attendanceRate: number;
+  lastAttended: string | null; // ISO date
+}
+
+export interface ChurchService {
+  id: string;
+  name: string;
+  kind: "weekly" | "special";
+  day: string;
+  time: string;
+  location: string;
+  expected: number;
+}
+
+export type SupporterType = "partner" | "sponsor";
+export type SupporterPlan = "weekly" | "monthly" | "one_time";
+export type SupporterStatus = "pledged" | "confirmed" | "declined" | "cancelled";
+
+export interface Supporter {
+  id: string;
+  type: SupporterType;
+  name: string;
+  email: string;
+  phone?: string;
+  plan: SupporterPlan;
+  projectTitle?: string;
+  referenceCode: string;
+  status: SupporterStatus;
+  intendedAmountKobo: number | null;
+  /** Sum of recorded payments, in kobo. */
+  totalPaidKobo: number;
+  anonymous: boolean;
+  message?: string;
+  submittedAt: string; // ISO timestamp
+  supportingSince: string | null;
+}
+
+/** @deprecated use Supporter */
+export type Submission = Supporter;
+/** @deprecated use SupporterStatus */
+export type SubmissionStatus = SupporterStatus;
+
+/** What an usher may see: names only, no contact details. */
+export interface SessionRosterEntry {
+  id: string;
+  name: string;
+  isVisitor: boolean;
+  status: "present" | "excused";
+  method: "scan" | "manual" | "ticket";
+  at: number;
+}

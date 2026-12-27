@@ -8,6 +8,7 @@ import { DashboardAccountMenu } from "~/components/dashboard/account-menu";
 import { DashboardBreadcrumbs } from "~/components/dashboard/breadcrumbs";
 import { dashboardNav } from "~/components/dashboard/nav-config";
 import { DashboardSidebarNav } from "~/components/dashboard/sidebar-nav";
+import SignInRedirect from "~/components/dashboard/sign-in-redirect";
 import { Button } from "~/components/shadcn/button";
 import { Card } from "~/components/shadcn/card";
 import {
@@ -28,11 +29,9 @@ import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { LogoComponent } from "~/components/shared/logo";
 import { siteConfig } from "~/config/site.config";
-import { auth } from "~/lib/auth/server";
-import type { Role } from "~/lib/dashboard/access-control";
+import { getDashboardViewer } from "~/lib/dashboard/access";
 import { getPendingCount } from "~/lib/dashboard/data";
 import { ROLE_META } from "~/lib/dashboard/roles";
-import { getInitials } from "~/lib/utils";
 
 export const metadata: Metadata = {
   title: {
@@ -123,9 +122,10 @@ function DashboardLoadingShell() {
 }
 
 async function DashboardShell(props: { children?: React.ReactNode }) {
-  const session = await auth.getSession();
+  const viewer = await getDashboardViewer();
+  if (!viewer) return <SignInRedirect />;
 
-  const pendingCount = session.data?.user.role === "super_admin" ? await getPendingCount() : 0;
+  const pendingCount = viewer.baseRole === "super_admin" ? await getPendingCount() : 0;
 
   return (
     <SidebarProvider className="relative h-dvh min-h-0 w-full overflow-hidden">
@@ -134,17 +134,17 @@ async function DashboardShell(props: { children?: React.ReactNode }) {
           <LogoComponent />
         </SidebarHeader>
         <SidebarContent role="navigation" aria-label="Dashboard navigation">
-          <DashboardSidebarNav role={session.data?.user.role as Role} pendingCount={pendingCount} />
+          <DashboardSidebarNav role={viewer.role} pendingCount={pendingCount} />
         </SidebarContent>
         <SidebarFooter>
           <SidebarSeparator className="mx-0" />
           <DashboardAccountMenu
             user={{
-              fullName: session.data?.user.name as string,
-              email: session.data?.user.email as string,
-              imageUrl: session.data?.user.image as string,
-              initials: getInitials(session.data?.user.name as string),
-              roleLabel: ROLE_META[session.data?.user.role as Role].label,
+              fullName: viewer.fullName,
+              email: viewer.email,
+              imageUrl: viewer.imageUrl,
+              initials: viewer.initials,
+              roleLabel: ROLE_META[viewer.role].label,
             }}
           />
         </SidebarFooter>
@@ -157,9 +157,6 @@ async function DashboardShell(props: { children?: React.ReactNode }) {
               <SidebarTrigger variant="outline" size="icon-xs" className="-ml-1" />
               <DashboardBreadcrumbs />
               <div className="ml-auto flex items-center gap-2">
-                {/* {viewer.baseRole === "super_admin" && (
-                  <RoleSwitcher role={viewer.role} baseRole={viewer.baseRole} />
-                )} */}
                 <Button
                   size="sm"
                   nativeButton={false}

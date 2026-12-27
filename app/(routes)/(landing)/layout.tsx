@@ -1,16 +1,16 @@
 import { Suspense } from "react";
 import { AuthStateProvider } from "~/components/providers/auth-state";
-import { getUser } from "~/lib/auth/server";
+import { getDashboardViewer } from "~/lib/dashboard/access";
 import { Footer } from "./_components/footer";
 import { Header } from "./_components/header";
 
 async function HeaderWithAuth() {
-  const user = await getUser();
-  const canAccess = user?.role === "admin" || user?.role === "super_admin";
+  const viewer = await getDashboardViewer();
+  const canAccess = viewer ? viewer.baseRole === "admin" || viewer.baseRole === "super_admin" : false;
 
   return (
-    <AuthStateProvider signedIn={Boolean(user)}>
-      <Header canAccessStudio={Boolean(canAccess)} />
+    <AuthStateProvider signedIn={Boolean(viewer)}>
+      <Header canAccessStudio={canAccess} />
     </AuthStateProvider>
   );
 }

@@ -29,6 +29,13 @@
       "when": 1798106845521,
       "tag": "0003_mighty_odin",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798279064611,
+      "tag": "0004_equal_mandroid",
+      "breakpoints": true
     }
   ]
 }

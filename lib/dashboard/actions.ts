@@ -1,0 +1,427 @@
+"use server";
+
+import { and, eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { db } from "~/db";
+import {
+  members,
+  notifications,
+  supporterPayments,
+  supporters,
+  appSettings,
+  user as userTable,
+} from "~/db/schema";
+import { requireAccess, requireAuth, requireSuperAdmin } from "./access";
+import { type AppSettings, getAppSettings } from "./data";
+import { PREVIEW_COOKIE } from "./preview";
+import { makeReferenceCode } from "./reference";
+import { ROLES } from "./roles";
+import { audit, notifyUsers } from "./side-effects";
+import type { MemberStatus, Role, SupporterPlan, SupporterType } from "./types";
+
+/* ─────────────────────────────────────────────────────────────
+ * Profile
+ * ───────────────────────────────────────────────────────────── */
+
+export async function updateUserProfile(data: {
+  name: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  location?: string;
+  address?: string;
+  birthday?: string;
+}) {
+  const viewer = await requireAuth();
+
+  const name =
+    data.name.trim() ||
+    [data.firstName, data.lastName].filter(Boolean).join(" ").trim() ||
+    viewer.fullName;
+
+  await db.update(userTable).set({ name, updatedAt: new Date() }).where(eq(userTable.id, viewer.id));
+  await db
+    .update(members)
+    .set({
+      fullName: name,
+      phone: data.phone?.trim() || null,
+      location: data.location?.trim() || null,
+      address: data.address?.trim() || null,
+      birthday: data.birthday?.trim() || null,
+    })
+    .where(eq(members.userId, viewer.id));
+
+  revalidatePath("/dashboard", "layout");
+  revalidatePath("/dashboard/settings");
+  return { success: true };
+}
+
+/** Call after sign-up succeeds to save the phone number and the privacy consent. */
+export async function completeRegistration(data: { phone?: string; consent: boolean }) {
+  const viewer = await requireAuth();
+  if (!data.consent) throw new Error("Please accept the privacy notice to continue.");
+
+  await db
+    .update(members)
+    .set({ phone: data.phone?.trim() || null, privacyConsentAt: new Date() })
+    .where(eq(members.userId, viewer.id));
+
+  revalidatePath("/dashboard", "layout");
+  return { success: true };
+}
+
+/* ─────────────────────────────────────────────────────────────
+ * Members (super admin only)
+ * ───────────────────────────────────────────────────────────── */
+
+async function findMemberByEmail(email: string) {
+  const [target] = await db
+    .select({ id: userTable.id, role: members.role, status: members.status })
+    .from(userTable)
+    .innerJoin(members, eq(members.userId, userTable.id))
+    .where(eq(userTable.email, email.toLowerCase()))
+    .limit(1);
+  return target ?? null;
+}
+
+async function updateMember(
+  email: string,
+  change: { role?: Role; status?: MemberStatus; statusReason?: string | null },
+) {
+  const viewer = await requireSuperAdmin();
+  const key = email.toLowerCase();
+
+  if (key === viewer.email.toLowerCase()) {
+    // Approving yourself is harmless. Demoting or suspending yourself could
+    // lock everyone out of the dashboard, so that stays blocked.
+    const demoting = change.role !== undefined && change.role !== "super_admin";
+    const suspending = change.status !== undefined && change.status !== "approved";
+    if (demoting || suspending) {
+      throw new Error(
+        "You can't demote or suspend your own account. Use “View as” to preview other roles.",
+      );
+    }
+  }
+
+  const target = await findMemberByEmail(key);
+  if (!target) throw new Error("That member no longer exists.");
+
+  const approving = change.status === "approved" && target.status !== "approved";
+
+  await db
+    .update(members)
+    .set({ ...change, ...(approving ? { approvedAt: new Date(), approvedBy: viewer.id } : {}) })
+    .where(eq(members.userId, target.id));
+
+  await audit({
+    actorId: viewer.id,
+    action: change.role && change.role !== target.role ? "member.role_changed" : "member.updated",
+    targetType: "member",
+    targetId: target.id,
+    meta: {
+      before: { role: target.role, status: target.status },
+      after: { role: change.role ?? target.role, status: change.status ?? target.status },
+    },
+  });
+
+  if (approving) {
+    await notifyUsers([target.id], {
+      type: "approval",
+      title: "You're approved",
+      body: "Welcome to the family. You can now check in at services.",
+      href: "/dashboard",
+    });
+    // Also email the member here (Resend), then write email_log.
+  }
+
+  revalidatePath("/dashboard", "layout");
+}
+
+export async function setMemberRole(email: string, role: Role) {
+  if (!ROLES.includes(role)) throw new Error("Unknown role.");
+  await updateMember(email, { role });
+}
+
+export async function approveMember(email: string, role: Role) {
+  if (!ROLES.includes(role)) throw new Error("Unknown role.");
+  await updateMember(email, { role, status: "approved", statusReason: null });
+}
+
+export async function setMemberStatus(email: string, status: MemberStatus) {
+  await updateMember(email, { status });
+}
+
+export async function rejectMember(email: string, reason?: string) {
+  await updateMember(email, { status: "rejected", statusReason: reason?.trim() || null });
+}
+
+/** Deletes an account entirely (their check-ins and notes go with them). */
+export async function removeMember(email: string) {
+  const viewer = await requireSuperAdmin();
+  const key = email.toLowerCase();
+
+  if (key === viewer.email.toLowerCase()) {
+    throw new Error("You can't remove your own account here.");
+  }
+
+  const target = await findMemberByEmail(key);
+  if (target?.role === "super_admin") {
+    throw new Error("Super admins can't be removed from the dashboard.");
+  }
+
+  await db.delete(userTable).where(eq(userTable.email, key));
+  await audit({
+    actorId: viewer.id,
+    action: "member.removed",
+    targetType: "member",
+    targetId: target?.id,
+  });
+  revalidatePath("/dashboard", "layout");
+}
+
+/* ─────────────────────────────────────────────────────────────
+ * "View as" preview (cookie only, never touches the database)
+ * ───────────────────────────────────────────────────────────── */
+
+export async function setPreviewRole(role: Role) {
+  const viewer = await requireSuperAdmin();
+  if (!ROLES.includes(role)) throw new Error("Unknown role.");
+
+  const store = await cookies();
+  if (role === viewer.baseRole) {
+    store.delete(PREVIEW_COOKIE);
+  } else {
+    store.set(PREVIEW_COOKIE, role, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 8,
+    });
+  }
+
+  revalidatePath("/dashboard", "layout");
+}
+
+/* ─────────────────────────────────────────────────────────────
+ * Supporters (sponsors and partners). The site takes no payments:
+ * an admin records money after checking the bank.
+ * ───────────────────────────────────────────────────────────── */
+
+function revalidateSupporters() {
+  revalidatePath("/dashboard/sponsors");
+  revalidatePath("/dashboard/partners");
+  revalidatePath("/"); // public counters
+}
+
+/** Records the first (or any later) payment. The first one confirms the pledge. */
+export async function confirmSupporter(input: {
+  id: string;
+  amountKobo: number;
+  paidAt?: string;
+  bankReference?: string;
+  note?: string;
+}) {
+  const [row] = await db.select().from(supporters).where(eq(supporters.id, input.id)).limit(1);
+  if (!row) throw new Error("That pledge no longer exists.");
+
+  const viewer = await requireAccess(row.type === "partner" ? "partners" : "sponsors");
+
+  if (!Number.isInteger(input.amountKobo) || input.amountKobo <= 0) {
+    throw new Error("Enter the amount received, in kobo.");
+  }
+  if (row.status === "declined" || row.status === "cancelled") {
+    throw new Error("Reopen this pledge before recording a payment.");
+  }
+
+  // Payment first: if the status update fails, nothing is counted without money behind it.
+  await db.insert(supporterPayments).values({
+    supporterId: row.id,
+    amountKobo: input.amountKobo,
+    paidAt: input.paidAt ? new Date(input.paidAt) : new Date(),
+    bankReference: input.bankReference?.trim() || null,
+    note: input.note?.trim() || null,
+    recordedBy: viewer.id,
+  });
+
+  if (row.status !== "confirmed") {
+    await db
+      .update(supporters)
+      .set({ status: "confirmed", confirmedAt: new Date(), confirmedBy: viewer.id })
+      .where(eq(supporters.id, row.id));
+  }
+
+  await audit({
+    actorId: viewer.id,
+    action: "supporter.payment_recorded",
+    targetType: "supporter",
+    targetId: row.id,
+    meta: { amountKobo: input.amountKobo, first: row.status !== "confirmed" },
+  });
+  // Send the receipt email here (Resend), then write email_log.
+  revalidateSupporters();
+  return { success: true };
+}
+
+export async function setSupporterStatus(
+  id: string,
+  status: "pledged" | "declined" | "cancelled",
+  reason?: string,
+) {
+  const [row] = await db
+    .select({ type: supporters.type })
+    .from(supporters)
+    .where(eq(supporters.id, id))
+    .limit(1);
+  if (!row) throw new Error("That pledge no longer exists.");
+
+  const viewer = await requireAccess(row.type === "partner" ? "partners" : "sponsors");
+
+  await db
+    .update(supporters)
+    .set({ status, declinedReason: status === "declined" ? reason?.trim() || null : null })
+    .where(eq(supporters.id, id));
+
+  await audit({
+    actorId: viewer.id,
+    action: `supporter.${status}`,
+    targetType: "supporter",
+    targetId: id,
+  });
+  revalidateSupporters();
+  return { success: true };
+}
+
+/** Backfills someone who already supports the church, so the public counters are honest at launch. */
+export async function addExistingSupporter(input: {
+  type: SupporterType;
+  fullName: string;
+  email: string;
+  phone?: string;
+  plan: SupporterPlan;
+  projectId?: string;
+  projectTitle?: string;
+  amountKobo?: number;
+  supportingSince?: string;
+}) {
+  const viewer = await requireAccess(input.type === "partner" ? "partners" : "sponsors");
+
+  const fullName = input.fullName.trim();
+  const email = input.email.trim().toLowerCase();
+  if (!fullName || !email) throw new Error("Name and email are required.");
+  if (input.type === "sponsor" && !input.projectId) {
+    throw new Error("Choose the project this sponsor supports.");
+  }
+
+  const settings = await getAppSettings();
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const [row] = await db
+        .insert(supporters)
+        .values({
+          type: input.type,
+          projectId: input.projectId ?? null,
+          projectTitle: input.projectTitle ?? null,
+          fullName,
+          email,
+          phone: input.phone?.trim() || null,
+          plan: input.plan,
+          referenceCode: makeReferenceCode(settings.referencePrefix, input.type),
+          status: "confirmed",
+          source: "admin",
+          supportingSince: input.supportingSince || null,
+          confirmedAt: new Date(),
+          confirmedBy: viewer.id,
+        })
+        .returning({ id: supporters.id });
+
+      if (row && input.amountKobo && input.amountKobo > 0) {
+        await db.insert(supporterPayments).values({
+          supporterId: row.id,
+          amountKobo: input.amountKobo,
+          paidAt: new Date(),
+          recordedBy: viewer.id,
+          note: "Added by an admin",
+        });
+      }
+
+      await audit({
+        actorId: viewer.id,
+        action: "supporter.added",
+        targetType: "supporter",
+        targetId: row?.id,
+      });
+      revalidateSupporters();
+      return { success: true };
+    } catch (err) {
+      // Retry only when the random reference code collided.
+      if (attempt === 2 || !String(err).includes("reference_code")) throw err;
+    }
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+ * Settings (super admin only) and notifications
+ * ───────────────────────────────────────────────────────────── */
+
+export type AppSettingsPatch = Partial<Omit<AppSettings, "id" | "updatedAt" | "updatedBy">>;
+
+export async function updateAppSettings(patch: AppSettingsPatch) {
+  const viewer = await requireSuperAdmin();
+  const next: AppSettingsPatch = { ...patch };
+
+  if (next.qrRefreshSeconds !== undefined && ![15, 30, 60, 120].includes(next.qrRefreshSeconds)) {
+    throw new Error("QR refresh must be 15, 30, 60 or 120 seconds.");
+  }
+  if (next.autoCloseAfterHours !== undefined && next.autoCloseAfterHours < 1) {
+    throw new Error("Sessions must stay open for at least one hour.");
+  }
+  if (next.notifyEmails) {
+    next.notifyEmails = [
+      ...new Set(
+        next.notifyEmails
+          .map((value) => value.trim().toLowerCase())
+          .filter((value) => /^\S+@\S+\.\S+$/.test(value)),
+      ),
+    ];
+  }
+
+  await getAppSettings(); // makes sure the row exists
+  await db
+    .update(appSettings)
+    .set({ ...next, updatedBy: viewer.id })
+    .where(eq(appSettings.id, 1));
+
+  // Log which settings changed, never their values (bank details are sensitive).
+  await audit({
+    actorId: viewer.id,
+    action: "settings.updated",
+    targetType: "app_settings",
+    meta: { keys: Object.keys(next) },
+  });
+
+  revalidatePath("/dashboard/settings");
+  return { success: true };
+}
+
+/** Marks the given notifications (or all of the viewer's) as read. */
+export async function markNotificationsRead(ids?: string[]) {
+  const viewer = await requireAuth();
+  const rows = await db
+    .select({ id: notifications.id })
+    .from(notifications)
+    .where(and(eq(notifications.userId, viewer.id)));
+
+  const wanted = new Set(ids ?? rows.map((row) => row.id));
+  for (const row of rows) {
+    if (!wanted.has(row.id)) continue;
+    await db
+      .update(notifications)
+      .set({ readAt: new Date() })
+      .where(and(eq(notifications.id, row.id), eq(notifications.userId, viewer.id)));
+  }
+
+  revalidatePath("/dashboard", "layout");
+}

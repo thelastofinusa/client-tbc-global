@@ -1,3 +1,7 @@
-import { auth } from "~/lib/auth/server";
+import { auth } from "~/lib/auth/auth";
 
-export const { GET, POST, PUT, PATCH, DELETE } = auth.handler();
+export const GET = auth.handler;
+export const POST = auth.handler;
+export const PUT = auth.handler;
+export const PATCH = auth.handler;
+export const DELETE = auth.handler;

@@ -22,9 +22,14 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 - **Next.js 16** (App Router, Turbopack, React 19, React Compiler), package manager **bun**.
 - Path alias: `~/` → repo root (`tsconfig.json` `paths: { "~/*": ["./*"] }`).
-- Auth: **Neon Auth** (`@neon/auth`), NOT Better Auth. Handler at `app/api/auth/[...path]/route.ts`. Server helpers in `lib/auth/server.ts` (`getUser`, `requireUser`, `requireAdmin`).
+- Auth: **Better Auth** (`better-auth`), NOT Neon Auth. Handler at `app/api/auth/[...path]/route.ts`. Server helpers in `lib/auth/auth.ts` (`auth` instance) and `lib/auth/access.ts` (`getDashboardViewer`, `requireAuth`, `requireSuperAdmin`, `requireApproved`, `requireAccess`). Client helpers in `lib/auth/client.ts` (`authClient`, `useSession`, `signOut`).
 - CMS: **Sanity v7** + `next-sanity`. Schemas in `sanity/schemas/`, GROQ queries in `sanity/queries/`, client in `sanity/lib/client.ts`, fetch wrapper in `sanity/lib/fetch.ts`.
-- DB: **Neon Serverless Postgres** + **Drizzle ORM**. `db/index.ts` imports `"server-only"` — Drizzle access is server-only.
+- DB: **Neon Serverless Postgres** + **Drizzle ORM**. `db/index.ts` — Drizzle access is server-side (no longer `server-only` so the Better Auth client can import `auth`).
+- Auth env vars: `BETTER_AUTH_URL` (defaults to `http://localhost:3000` in dev), `BETTER_AUTH_SECRET` (required), `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (Google OAuth), `SUPER_ADMIN_EMAILS` (comma-separated, verified emails become super admins), `ATTENDANCE_QR_SECRET` (falls back to `BETTER_AUTH_SECRET`), `GMAIL_USER`/`GMAIL_APP_PASSWORD` (Gmail SMTP for sending verification OTPs via nodemailer).
+- Email OTP is configured via the `emailOTP` plugin with `sendVerificationOnSignUp: true` and `requireEmailVerification: true`. OTPs are sent via Gmail SMTP (nodemailer, host `smtp.gmail.com:587`) using `GMAIL_USER`/`GMAIL_APP_PASSWORD`. The `sendVerificationOTP` callback in `lib/auth/auth.ts` `fetch`es to `/api/email/verification/send`. Email templates use React Email components in `components/email/` (`verification-otp.tsx`, `verification-success.tsx`), rendered via `@react-email/render` and sent through API routes in `app/api/email/verification/send/route.tsx` and `app/api/email/verification/success/route.tsx`.
+- If OTP sending fails, the error is surfaced as a toast and no redirect occurs (both on sign-up and in the verify-email dialog). After successful verification, a "verification successful" email is sent (failure doesn't block the user).
+- Settings page (`app/(routes)/dashboard/settings/page.tsx`): opts out of instant prerendering (`export const instant = false`) because `getDashboardViewer()` calls `connection()`. `SettingsForm` receives `viewer` prop and pre-populates name, email, location, phone, address, birthday fields. Submits via `updateUserProfile()` server action.
+- Lint/format: **Biome** (`bun lint` / `bun format`). TypeScript strict, no separate `typecheck` script — `next build` type-checks.
 - Lint/format: **Biome** (`bun lint` / `bun format`). TypeScript strict, no separate `typecheck` script — `next build` type-checks.
 
 ## Conventions
@@ -40,8 +45,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Server-only data access
 
 - `db/index.ts` imports `"server-only"`. Never import `db` or anything from `db/schema.ts` in a client component or a route that can be statically prerendered.
-- `lib/auth/server.ts` reads cookies → callers inside `<Suspense>`. It calls `connection()` (from `next/server`) to opt out of static prerendering before the Neon SDK touches cookies.
-- `lib/auth/client.ts` (`authClient`) is `"use client"`; talks to same-origin `/api/auth` proxy.
+- `lib/auth/auth.ts` reads cookies → callers inside `<Suspense>`. It calls `connection()` (from `next/server`) to opt out of static prerendering before the Neon SDK touches cookies.
+- `lib/auth/client.ts` (`authClient`) is `"use client"`; talks to same-origin `/api/auth` proxy. Exports `useSession()` and `signOut()`.
 
 ## GROQ dereferencing rules
 
@@ -81,11 +86,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Gotchas discovered in the codebase
 
-- **README is stale**: it describes Better Auth / RBAC roles (`super_admin`, `usher`, `media`…) that do not exist. Auth is Neon Auth with Neon Auth admin-plugin `role` (`admin`/`user`).
+- **README is stale**: it describes Better Auth / RBAC roles (`super_admin`, `usher`, `media`…) that do not exist. Auth is now Better Auth with role data stored in the `members` table.
 - **`db:seed` is broken** (`scripts/seed.ts` missing).
 - **`sanityQuery` default revalidate 1 day**: cached Sanity data can be stale until the `"sanity"` tag is purged by a webhook.
 - **API routes call Sanity on every request** and are not revalidated; client components refetch with `cache: "no-store"` but the upstream Sanity fetch inside the route is still subject to the 86400s revalidate.
-- **Middleware** (`proxy.ts`): Neon Auth middleware; redirects signed-in users off auth routes to `/dashboard`; allows `neon_auth_session_verifier` queries through first.
+- **Middleware** (`proxy.ts`): Better Auth middleware via `auth.api.getSession()`; redirects signed-in users off auth routes to `/dashboard`, protects `/dashboard/:path*` from unsigned-in users.
 - **Service worker** (`public/sw.js`): bypasses `/studio/` and `/api/`, disabled on localhost, network-first for navigations, cache-first for static assets. Update via `SKIP_WAITING`; `PwaUpdateBanner` polls `/release.json`.
 - **PWA pull-to-refresh** (`components/pwa/pwa-pull-to-refresh.tsx`) only runs in standalone mode.
 - **`db/schema.ts`** declares `neon_auth."user"` (owned by Neon Auth) only so other tables can reference it; `drizzle.config.ts` limits migrations to the `public` schema — never create/alter `neon_auth`.

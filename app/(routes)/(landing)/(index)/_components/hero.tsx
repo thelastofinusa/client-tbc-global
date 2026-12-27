@@ -224,10 +224,10 @@ export const HomeHeroComponent: React.FC = () => {
                 fill
                 loading="eager"
               />
-              {/* <div
+              <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/25 to-black/65 sm:via-black/15 sm:to-black/50"
-              /> */}
+              />
             </Card>
 
             {/* Floating bottom plate */}

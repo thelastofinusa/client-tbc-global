@@ -5,49 +5,47 @@ import { cn } from "cn";
 import {
   CircleCheckIcon,
   InfoIcon,
-  Loader2Icon,
+  LoaderIcon,
   OctagonXIcon,
   TriangleAlertIcon,
   XIcon,
 } from "lucide-react";
-import type * as React from "react";
-import { Button } from "~/components/shadcn/button";
+import * as React from "react";
+import { Button } from "./button";
+
+export type ToastPosition =
+  | "top-left"
+  | "top-center"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-center"
+  | "bottom-right";
+
+const ToastPositionContext = React.createContext<ToastPosition>("bottom-right");
+
+function useToastPosition() {
+  return React.useContext(ToastPositionContext);
+}
+
+const VIEWPORT_POSITION_CLASSES: Record<ToastPosition, string> = {
+  "top-left": "top-4 left-4 right-4 sm:right-auto sm:w-full",
+  "top-center": "top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] sm:w-full",
+  "top-right": "top-4 right-4 left-4 sm:left-auto sm:w-full",
+  "bottom-left": "bottom-4 left-4 right-4 sm:right-auto sm:w-full",
+  "bottom-center": "bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] sm:w-full",
+  "bottom-right": "bottom-4 right-4 left-4 sm:left-auto sm:w-full",
+};
+
+const ROOT_ANCHOR_CLASSES: Record<ToastPosition, string> = {
+  "top-left": "top-0 left-0 origin-top",
+  "top-center": "top-0 left-1/2 -translate-x-1/2 origin-top",
+  "top-right": "top-0 right-0 origin-top",
+  "bottom-left": "bottom-0 left-0 origin-bottom",
+  "bottom-center": "bottom-0 left-1/2 -translate-x-1/2 origin-bottom",
+  "bottom-right": "bottom-0 right-0 origin-bottom",
+};
 
 const toast = ToastPrimitive.createToastManager();
-
-type ToastTone = {
-  kicker: string;
-  strip: string;
-  icon: React.ReactNode;
-};
-
-const TONE_MAP: Record<string, ToastTone> = {
-  success: {
-    kicker: "Confirmed",
-    strip: "bg-green text-white",
-    icon: <CircleCheckIcon aria-hidden="true" />,
-  },
-  info: {
-    kicker: "Dispatch",
-    strip: "bg-navy text-white",
-    icon: <InfoIcon aria-hidden="true" />,
-  },
-  warning: {
-    kicker: "Caution",
-    strip: "bg-accent text-navy",
-    icon: <TriangleAlertIcon aria-hidden="true" />,
-  },
-  error: {
-    kicker: "Alert",
-    strip: "bg-maroon text-white",
-    icon: <OctagonXIcon aria-hidden="true" />,
-  },
-  loading: {
-    kicker: "In Progress",
-    strip: "bg-primary text-primary-foreground",
-    icon: <Loader2Icon className="animate-spin" aria-hidden="true" />,
-  },
-};
 
 function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
   return <ToastPrimitive.Provider {...props} />;
@@ -57,12 +55,21 @@ function ToastPortal({ ...props }: ToastPrimitive.Portal.Props) {
   return <ToastPrimitive.Portal data-slot="toast-portal" {...props} />;
 }
 
-function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
+function ToastViewport({
+  className,
+  position = "bottom-right",
+  ...props
+}: ToastPrimitive.Viewport.Props & { position?: ToastPosition }) {
+  const contextPosition = useToastPosition();
+  const resolvedPosition = position ?? contextPosition;
+
   return (
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
+      data-position={resolvedPosition}
       className={cn(
-        "pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-[420px] outline-none sm:right-6 sm:bottom-6 sm:left-auto sm:mx-0 sm:w-full",
+        "pointer-events-none fixed z-50 max-w-xs outline-none",
+        VIEWPORT_POSITION_CLASSES[resolvedPosition],
         className,
       )}
       {...props}
@@ -70,26 +77,49 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
   );
 }
 
-function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
+function Toast({
+  className,
+  position,
+  ...props
+}: ToastPrimitive.Root.Props & { position?: ToastPosition }) {
+  const contextPosition = useToastPosition();
+  const resolvedPosition = position ?? contextPosition;
+  const isTop = resolvedPosition.startsWith("top");
+
   return (
     <ToastPrimitive.Root
       data-slot="toast"
+      data-position={resolvedPosition}
       className={cn(
-        "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom overflow-visible rounded-sm border border-border bg-card text-foreground shadow-[4px_4px_0_var(--border)] will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40",
-        "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.7rem] [--scale:calc(max(0,1-(var(--toast-index)*0.07)))] [--shrink:calc(1-var(--scale))]",
-        "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_460ms_cubic-bezier(0.22,1,0.36,1),opacity_240ms_ease,height_160ms_ease]",
-        "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+2px)] after:w-full after:content-['']",
-        "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]",
-        "data-limited:opacity-0 data-starting-style:[transform:translateY(150%)]",
-        "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(150%)]",
-        "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
-        "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
-        "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
-        "data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
-        "data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
-        "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
-        "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
-        "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
+        "group/toast pointer-events-auto absolute z-[calc(1000-var(--toast-index))] w-full select-none rounded-lg border bg-popover text-popover-foreground shadow-sm outline-none will-change-transform focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        ROOT_ANCHOR_CLASSES[resolvedPosition],
+        "[--gap:0.625rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--peek:0.625rem] [--scale:calc(max(0,1-(var(--toast-index)*0.08)))] [--shrink:calc(1-var(--scale))]",
+        isTop
+          ? [
+              "[--offset-y:calc(var(--toast-offset-y)+calc(var(--toast-index)*var(--gap))+var(--toast-swipe-movement-y))]",
+              "transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--peek))+(var(--shrink)*var(--height))))_scale(var(--scale))]",
+              "after:absolute after:bottom-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
+              "data-starting-style:transform-[translateY(-150%)]",
+              "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:transform-[translateY(-150%)]",
+            ]
+          : [
+              "[--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))]",
+              "transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))]",
+              "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
+              "data-starting-style:transform-[translateY(150%)]",
+              "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:transform-[translateY(150%)]",
+            ],
+        "h-(--height) [transition:transform_450ms_cubic-bezier(0.22,1,0.36,1),opacity_450ms,height_150ms]",
+        "data-expanded:transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))] data-expanded:h-(--toast-height)",
+        "data-limited:opacity-0",
+        "data-ending-style:data-[swipe-direction=down]:transform-[translateY(calc(var(--toast-swipe-movement-y)+150%))]",
+        "data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
+        "data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
+        "data-ending-style:data-[swipe-direction=up]:transform-[translateY(calc(var(--toast-swipe-movement-y)-150%))]",
+        "data-expanded:data-ending-style:data-[swipe-direction=down]:transform-[translateY(calc(var(--toast-swipe-movement-y)+150%))]",
+        "data-expanded:data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
+        "data-expanded:data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
+        "data-expanded:data-ending-style:data-[swipe-direction=up]:transform-[translateY(calc(var(--toast-swipe-movement-y)-150%))]",
         className,
       )}
       {...props}
@@ -102,7 +132,7 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
     <ToastPrimitive.Content
       data-slot="toast-content"
       className={cn(
-        "flex min-w-0 flex-1 flex-col transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
+        "flex h-full items-center gap-2.5 overflow-hidden px-3.5 py-2.5 transition-opacity duration-200 ease-out data-behind:opacity-0 data-expanded:opacity-100",
         className,
       )}
       {...props}
@@ -114,10 +144,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
   return (
     <ToastPrimitive.Title
       data-slot="toast-title"
-      className={cn(
-        "font-serif text-[16px] leading-snug font-extrabold tracking-[-0.025em] text-foreground",
-        className,
-      )}
+      className={cn("text-xs leading-tight font-medium text-foreground", className)}
       {...props}
     />
   );
@@ -127,7 +154,7 @@ function ToastDescription({ className, ...props }: ToastPrimitive.Description.Pr
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
-      className={cn("mt-0.5 text-xs leading-relaxed text-muted-foreground", className)}
+      className={cn("text-[11.5px] leading-normal text-muted-foreground", className)}
       {...props}
     />
   );
@@ -135,17 +162,14 @@ function ToastDescription({ className, ...props }: ToastPrimitive.Description.Pr
 
 function ToastAction({
   className,
-  render = <Button variant="outline" size="sm" />,
+  render = <Button variant="ghost" size="xs" />,
   ...props
 }: ToastPrimitive.Action.Props) {
   return (
     <ToastPrimitive.Action
       data-slot="toast-action"
       render={render}
-      className={cn(
-        "mt-2.5 h-7 self-start rounded-sm border-border bg-background px-2.5 text-[11px] font-semibold tracking-[0.04em] text-foreground hover:bg-muted",
-        className,
-      )}
+      className={cn("h-6 shrink-0 px-2 text-xs font-medium", className)}
       {...props}
     />
   );
@@ -154,7 +178,7 @@ function ToastAction({
 function ToastClose({
   className,
   children,
-  render = <Button variant="outline" size="icon-sm" />,
+  render = <Button variant="ghost" size="icon-xs" />,
   ...props
 }: ToastPrimitive.Close.Props) {
   return (
@@ -163,73 +187,83 @@ function ToastClose({
       aria-label="Close toast"
       render={render}
       className={cn(
-        "relative -mr-1.5 size-6 shrink-0 rounded-sm text-muted-foreground after:absolute after:-inset-1.5 after:content-[''] hover:bg-muted hover:text-foreground",
+        "relative -mr-1 size-6 shrink-0 text-muted-foreground/70 transition-colors after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
         className,
       )}
       {...props}
     >
-      {children ?? <XIcon className="size-3.5" aria-hidden="true" />}
+      {children ?? <XIcon aria-hidden="true" />}
     </ToastPrimitive.Close>
   );
 }
 
-function ToastDispatchStrip({ type }: { type: string | undefined }) {
-  const tone = type ? TONE_MAP[type] : undefined;
-  const stripClass = tone?.strip ?? "bg-muted text-foreground";
+function ToastIcon({ type }: { type: string | undefined }) {
+  const icons: Record<string, React.ReactNode> = {
+    success: (
+      <CircleCheckIcon
+        className="size-4 text-emerald-600 dark:text-emerald-400"
+        aria-hidden="true"
+      />
+    ),
+    info: <InfoIcon className="size-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />,
+    warning: (
+      <TriangleAlertIcon className="size-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+    ),
+    error: <OctagonXIcon className="text-destructive size-4" aria-hidden="true" />,
+    loading: (
+      <LoaderIcon className="text-muted-foreground size-4 animate-spin" aria-hidden="true" />
+    ),
+  };
+
+  if (!type || !icons[type]) {
+    return null;
+  }
 
   return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "flex w-10 shrink-0 items-center justify-center self-stretch border-r border-border [&_svg]:size-4",
-        stripClass,
-      )}
+    <span
+      data-slot="toast-icon"
+      className="flex shrink-0 items-center justify-center [&_svg]:pointer-events-none"
     >
-      {tone?.icon ?? <InfoIcon aria-hidden="true" />}
-    </div>
+      {icons[type]}
+    </span>
   );
 }
 
 function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager();
 
-  return toasts.map((toastItem) => {
-    const kicker = toastItem.type ? TONE_MAP[toastItem.type]?.kicker : "Notice";
-    const hasAction = Boolean(toastItem.actionProps);
-
-    return (
-      <Toast key={toastItem.id} toast={toastItem}>
-        <div className="flex h-full overflow-hidden rounded-sm">
-          <ToastDispatchStrip type={toastItem.type} />
-          <ToastContent>
-            <div className="flex items-center justify-between gap-2 border-b border-border/70 px-3.5 py-1.5">
-              <span className="text-[9px] font-bold tracking-[0.2em] text-muted-foreground uppercase">
-                {kicker}
-              </span>
-              <ToastClose />
-            </div>
-            <div className="flex flex-1 flex-col px-3.5 py-2.5">
-              <ToastTitle />
-              <ToastDescription />
-              {hasAction && <ToastAction />}
-            </div>
-          </ToastContent>
+  return toasts.map((toastItem) => (
+    <Toast key={toastItem.id} toast={toastItem}>
+      <ToastContent>
+        <ToastIcon type={toastItem.type} />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <ToastTitle />
+          <ToastDescription />
         </div>
-      </Toast>
-    );
-  });
+        <ToastAction />
+        <ToastClose />
+      </ToastContent>
+    </Toast>
+  ));
 }
 
-function Toaster({ children, toastManager = toast, ...props }: ToastPrimitive.Provider.Props) {
+function Toaster({
+  children,
+  toastManager = toast,
+  position = "bottom-right",
+  ...props
+}: ToastPrimitive.Provider.Props & { position?: ToastPosition }) {
   return (
-    <ToastProvider toastManager={toastManager} {...props}>
-      {children}
-      <ToastPortal>
-        <ToastViewport>
-          <ToastList />
-        </ToastViewport>
-      </ToastPortal>
-    </ToastProvider>
+    <ToastPositionContext.Provider value={position}>
+      <ToastProvider toastManager={toastManager} {...props}>
+        {children}
+        <ToastPortal>
+          <ToastViewport position={position}>
+            <ToastList />
+          </ToastViewport>
+        </ToastPortal>
+      </ToastProvider>
+    </ToastPositionContext.Provider>
   );
 }
 
@@ -237,18 +271,17 @@ const createToastManager = ToastPrimitive.createToastManager;
 const useToastManager = ToastPrimitive.useToastManager;
 
 export {
-  Toaster,
+  createToastManager,
   Toast,
   ToastAction,
   ToastClose,
   ToastContent,
   ToastDescription,
-  ToastList,
+  Toaster,
   ToastPortal,
   ToastProvider,
   ToastTitle,
   ToastViewport,
-  createToastManager,
   toast,
   useToastManager,
 };
