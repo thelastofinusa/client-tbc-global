@@ -1,5 +1,4 @@
 /** biome-ignore-all lint/suspicious/noArrayIndexKey: <explanation> */
-import { ExternalLinkIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type React from "react";
@@ -163,8 +162,7 @@ async function DashboardShell(props: { children?: React.ReactNode }) {
                   render={<Link href="/" />}
                   className="max-sm:hidden"
                 >
-                  <span>View website</span>
-                  <ExternalLinkIcon />
+                  <span>Back to website</span>
                 </Button>
               </div>
             </nav>

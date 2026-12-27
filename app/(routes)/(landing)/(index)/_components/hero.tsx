@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/a11y/useAriaPropsSupportedByRole: <explanation> */
 "use client";
 
 import { Image } from "keltra/image/next";
@@ -50,25 +51,28 @@ const MottoStrip: React.FC<{ variant: "mobile" | "desktop" }> = ({ variant }) =>
     const tickerItems = [...motto, ...motto];
 
     return (
-      <div className="border-foreground bg-primary -mx-4 mt-6 overflow-hidden border-y py-2.5 sm:mx-0">
+      <div
+        aria-label="Our motto"
+        className="border-line bg-secondary/40 -mx-4 mt-6 overflow-hidden border-y py-3 sm:mx-0"
+      >
         <motion.div
-          className="flex w-max items-center gap-2 pr-2"
+          className="flex w-max items-center gap-6 pr-6"
           animate={{ x: ["0%", "-50%"] }}
           transition={{
             repeat: Number.POSITIVE_INFINITY,
-            duration: 18,
+            duration: 24,
             ease: "linear",
           }}
         >
           {tickerItems.map((item, idx) => (
-            <div
-              key={`${item.num}-${idx}`}
-              className="text-primary-foreground inline-flex shrink-0 items-center gap-2"
-            >
-              <span className="font-serif text-sm font-extrabold tracking-[-0.02em] whitespace-nowrap">
+            <div key={`${item.num}-${idx}`} className="inline-flex shrink-0 items-center gap-2.5">
+              <span className="text-primary font-mono text-[10px] font-semibold tracking-[0.16em] tabular-nums">
+                {item.num}
+              </span>
+              <span className="text-foreground font-serif text-sm font-bold tracking-[-0.02em] whitespace-nowrap">
                 {item.label}
               </span>
-              <GoFlame className="ml-2 size-4 opacity-80" aria-hidden="true" />
+              <GoFlame className="text-primary/50 ml-3.5 size-3" aria-hidden="true" />
             </div>
           ))}
         </motion.div>
@@ -77,54 +81,32 @@ const MottoStrip: React.FC<{ variant: "mobile" | "desktop" }> = ({ variant }) =>
   }
 
   return (
-    <div className="border-line bg-secondary/40 border-y py-6">
-      <Container>
-        <motion.ol
-          variants={mottoContainerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          className="flex flex-wrap items-center justify-center gap-4 lg:gap-5"
-        >
-          {motto.map((item, idx) => {
-            const isAccent = idx % 2 === 1;
-            const restingRotate = isAccent ? -1 : 1;
+    <div aria-label="Our motto" className="border-line bg-background border-y">
+      <motion.ol
+        variants={mottoContainerVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.25 }}
+        className="divide-line grid grid-cols-5 divide-x"
+      >
+        {motto.map((item) => (
+          <motion.li
+            key={item.num}
+            variants={mottoItemVariants}
+            className="group relative flex cursor-default flex-col items-center justify-center gap-1.5 px-4 py-7 text-center transition-colors duration-200 hover:bg-secondary/50 lg:py-8"
+          >
+            {/* Top accent bar on hover */}
+            <span
+              aria-hidden="true"
+              className="bg-primary absolute inset-x-0 top-0 h-0.5 origin-center scale-x-0 transition-transform duration-300 ease-out group-hover:scale-x-100"
+            />
 
-            return (
-              <motion.li
-                key={item.num}
-                variants={mottoItemVariants}
-                initial={{ rotate: restingRotate }}
-                whileHover={{
-                  y: -4,
-                  rotate: 0,
-                  scale: 1.03,
-                  transition: { type: "spring", stiffness: 420, damping: 20 },
-                }}
-                whileTap={{ scale: 0.98 }}
-                className={
-                  isAccent
-                    ? "border-foreground bg-primary text-primary-foreground inline-flex cursor-default items-center gap-3 rounded-xs border px-5 py-2.5 shadow-[4px_4px_0px_0px_var(--color-foreground)]"
-                    : "border-foreground bg-card text-foreground inline-flex cursor-default items-center gap-3 rounded-xs border px-5 py-2.5 shadow-[4px_4px_0px_0px_var(--color-foreground)]"
-                }
-              >
-                <span
-                  className={
-                    isAccent
-                      ? "text-primary-foreground/80 font-mono text-xs font-extrabold tracking-[0.14em]"
-                      : "text-primary font-mono text-xs font-extrabold tracking-[0.14em]"
-                  }
-                >
-                  {item.num}
-                </span>
-                <span className="font-serif text-base font-extrabold tracking-[-0.02em] whitespace-nowrap lg:text-lg">
-                  {item.label}
-                </span>
-              </motion.li>
-            );
-          })}
-        </motion.ol>
-      </Container>
+            <span className="text-foreground text-xs leading-snug font-medium tracking-[-0.02em] transition-colors duration-200 group-hover:text-primary lg:text-sm">
+              {item.label}
+            </span>
+          </motion.li>
+        ))}
+      </motion.ol>
     </div>
   );
 };

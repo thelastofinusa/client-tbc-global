@@ -462,8 +462,7 @@ export const OverviewClient = () => {
                   size="sm"
                   variant="secondary"
                   onClick={() =>
-                    previewToastManager.add({
-                      type: "success",
+                    toast.add({
                       title: "Avatar saved",
                       description: "Your animated Gaze 3D avatar is live.",
                     })

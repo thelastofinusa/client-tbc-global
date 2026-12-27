@@ -109,7 +109,7 @@ const defaultValuesByType = {
 const LastUsedBadge: React.FC<{ className?: string }> = ({ className }) => (
   <span
     className={cn(
-      "border-background pointer-events-none absolute -top-2 right-2.5 rounded-lg border-2 px-2 py-1 text-[9px] leading-none font-semibold tracking-wide uppercase",
+      "border-background pointer-events-none absolute -top-2 right-2.5 rounded-[6px] border px-2 py-1 text-[8px] leading-none font-semibold uppercase tracking-wide",
       className,
     )}
   >
@@ -130,7 +130,7 @@ function AuthActionButton({
   badgeClassName,
 }: {
   type?: "button" | "submit";
-  variant: "outline" | "red";
+  variant: "outline" | "red" | "dark";
   onClick?: () => void;
   disabled: boolean;
   isLoading: boolean;
@@ -479,7 +479,7 @@ export const AuthForm: React.FC<{
       {isSocialAllowed && (
         <>
           <AuthActionButton
-            variant="outline"
+            variant="dark"
             onClick={google}
             disabled={formLoading}
             isLoading={pending === "google"}

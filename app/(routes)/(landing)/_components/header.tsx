@@ -267,6 +267,27 @@ export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
                     </motion.div>
                   );
                 })}
+
+                {canAccessStudio && (
+                  <motion.div variants={itemVariants}>
+                    <Link
+                      href={"/studio" as Route}
+                      onClick={close}
+                      className="group flex items-center gap-4 py-4 transition-colors"
+                    >
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-muted-foreground text-[10px] font-medium tracking-[0.16em] uppercase sm:text-xs">
+                          Sanity Studio
+                        </span>
+                        <p className="font-serif text-2xl font-medium tracking-[-0.03em] transition-colors md:text-3xl text-foreground group-hover:text-primary">
+                          Open Content Studio
+                        </p>
+                      </div>
+
+                      <ChevronRightIcon className="text-muted-foreground group-hover:text-primary ml-auto size-4 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  </motion.div>
+                )}
               </nav>
 
               <motion.div variants={itemVariants} className="mt-auto space-y-3 py-8">
@@ -295,86 +316,60 @@ export const Header: React.FC<HeaderProps> = ({ canAccessStudio = false }) => {
                     </div>
                   </Show>
 
-                  <div className="space-y-3">
-                    <Show when="signed-in">
-                      <div className="flex items-center gap-3">
-                        <Button
-                          size="lg"
-                          nativeButton={false}
-                          render={<Link href="/dashboard" />}
-                          onClick={close}
-                          className="flex-1"
-                        >
-                          Go to Dashboard
-                        </Button>
-                        <Popover open={mobileSignOutOpen} onOpenChange={setMobileSignOutOpen}>
-                          <PopoverTrigger
-                            render={
-                              <Button type="button" variant="outline" size="lg" className="w-max" />
-                            }
-                          >
-                            <LogOutIcon className="size-4" />
-                            <span>Sign out</span>
-                          </PopoverTrigger>
-                          <PopoverContent align="end" side="top" className="w-64 space-y-3 p-4">
-                            <div className="space-y-1">
-                              <p className="text-sm font-semibold">Sign out?</p>
-                              <p className="text-muted-foreground text-xs">
-                                You will need to sign back in to access your dashboard.
-                              </p>
-                            </div>
-
-                            <div className="flex items-center justify-end gap-2">
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                disabled={signingOut}
-                                onClick={() => setMobileSignOutOpen(false)}
-                              >
-                                Cancel
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="red"
-                                size="sm"
-                                isLoading={signingOut}
-                                loadingTxt="Signing out.."
-                                className="flex-1"
-                                onClick={handleSignOut}
-                              >
-                                Sign me Out
-                              </Button>
-                            </div>
-                          </PopoverContent>
-                        </Popover>
-                      </div>
-                    </Show>
+                  <Show when="signed-in">
                     <div className="flex items-center gap-3">
-                      {canAccessStudio && (
-                        <Button
-                          variant="outline"
-                          size="lg"
-                          nativeButton={false}
-                          render={<Link target="_blank" href={"/studio" as Route} />}
-                          onClick={close}
-                          className="w-max"
-                        >
-                          Open Studio
-                        </Button>
-                      )}
                       <Button
-                        render={<Link href="/install" onClick={close} />}
-                        nativeButton={false}
-                        variant="dark"
-                        className={cn("flex-1", canAccessStudio && "justify-between")}
                         size="lg"
+                        nativeButton={false}
+                        render={<Link href="/dashboard" />}
+                        onClick={close}
+                        className="flex-1"
                       >
-                        <span>Install App</span>
-                        <ChevronRightIcon className="size-4" />
+                        Go to Dashboard
                       </Button>
+                      <Popover open={mobileSignOutOpen} onOpenChange={setMobileSignOutOpen}>
+                        <PopoverTrigger
+                          render={
+                            <Button type="button" variant="outline" size="lg" className="w-max" />
+                          }
+                        >
+                          <LogOutIcon className="size-4" />
+                          <span>Sign out</span>
+                        </PopoverTrigger>
+                        <PopoverContent align="end" side="top" className="w-64 space-y-3 p-4">
+                          <div className="space-y-1">
+                            <p className="text-sm font-semibold">Sign out?</p>
+                            <p className="text-muted-foreground text-xs">
+                              You will need to sign back in to access your dashboard.
+                            </p>
+                          </div>
+
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={signingOut}
+                              onClick={() => setMobileSignOutOpen(false)}
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="red"
+                              size="sm"
+                              isLoading={signingOut}
+                              loadingTxt="Signing out.."
+                              className="flex-1"
+                              onClick={handleSignOut}
+                            >
+                              Sign me Out
+                            </Button>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
                     </div>
-                  </div>
+                  </Show>
                 </Suspense>
               </motion.div>
             </Container>

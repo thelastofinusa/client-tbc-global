@@ -147,6 +147,79 @@
   --green: #2f7d5b;
 }
 
+.dark {
+  /* Brand / legacy tokens */
+  --crimson: #c46f5c; /* lifted copper-terracotta for dark contrast */
+  --maroon: #d48876; /* warmer hover / pressed tone on dark */
+  --cream: #1c2229; /* elevated slate surface */
+  --navy: #0e1216; /* deepest charcoal */
+  --gold: #d4b47a; /* slightly brighter brass accent */
+
+  /* Surfaces */
+  --background: #101418;
+  --foreground: #eceef0;
+  --card: #161b21;
+  --card-foreground: #eceef0;
+  --popover: #1a2027;
+  --popover-foreground: #eceef0;
+
+  /* Brand */
+  --primary: #c46f5c;
+  --primary-foreground: #14181d;
+  --secondary: #1e242c;
+  --secondary-foreground: #e2e5e9;
+  --muted: #1b2028;
+  --muted-foreground: #939ba6;
+  --accent: #d4b47a;
+  --accent-foreground: #14181d;
+  --destructive: #e05a5a;
+  --destructive-foreground: #ffffff;
+
+  /* Hairline borders & focus */
+  --border: #262e38;
+  --input: #2e3743;
+  --ring: #c46f5c;
+
+  /* Charts */
+  --chart-1: #c46f5c;
+  --chart-2: #5d8aa3;
+  --chart-3: #d4b47a;
+  --chart-4: #cbd1d8;
+  --chart-5: #6c7582;
+
+  /* Dashboard sidebar */
+  --sidebar: #13181e;
+  --sidebar-foreground: #eceef0;
+  --sidebar-primary: #c46f5c;
+  --sidebar-primary-foreground: #14181d;
+  --sidebar-accent: #1e242c;
+  --sidebar-accent-foreground: #d48876;
+  --sidebar-border: #262e38;
+  --sidebar-ring: #c46f5c;
+
+  /* Elevation shadows */
+  --shadow-2xs: 0 1px 1px 0 rgb(0 0 0 / 0.25);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.38), 0 1px 2px -1px rgb(0 0 0 / 0.28);
+  --shadow: 0 4px 10px -2px rgb(0 0 0 / 0.42), 0 2px 4px -2px rgb(0 0 0 / 0.28);
+  --shadow-md: 0 8px 18px -4px rgb(0 0 0 / 0.46), 0 3px 6px -2px rgb(0 0 0 / 0.32);
+  --shadow-lg: 0 14px 28px -6px rgb(0 0 0 / 0.5), 0 4px 10px -4px rgb(0 0 0 / 0.36);
+  --shadow-xl: 0 20px 38px -8px rgb(0 0 0 / 0.55), 0 8px 16px -6px rgb(0 0 0 / 0.4);
+  --shadow-2xl: 0 28px 50px -12px rgb(0 0 0 / 0.65);
+
+  /* Overlays */
+  --white-overlay-48: rgb(255 255 255 / 0.24);
+  --white-overlay-32: rgb(255 255 255 / 0.16);
+  --white-overlay-09: rgb(255 255 255 / 0.06);
+
+  /* Legacy aliases */
+  --paper: var(--background);
+  --ink: var(--foreground);
+  --red: var(--primary);
+  --line: var(--border);
+  --green: #4ba37b;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

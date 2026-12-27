@@ -177,7 +177,7 @@ export const QuickHero = ({
                 alt={footer.alt}
                 className={
                   footer.imageClassName ??
-                  "pointer-events-none absolute inset-0 size-full object-cover object-[center_42%] max-md:object-[57%_center]"
+                  "pointer-events-none absolute inset-0 size-full object-cover object-[center_62%] max-md:object-[57%_center]"
                 }
                 fill
                 loading="eager"

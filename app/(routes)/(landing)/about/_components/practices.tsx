@@ -48,9 +48,9 @@ export const AboutPracticesComponent = () => {
         <div className="border-line bg-secondary relative mt-8 aspect-[16/9] w-full overflow-hidden border p-2 md:mt-10 md:aspect-[2.35] md:p-2.5">
           <div className="relative size-full overflow-hidden">
             <Image
-              src="/belief.avif"
+              src="/about-02.jpg"
               alt="A community gathered around a table"
-              className="pointer-events-none absolute inset-0 size-full object-cover object-center"
+              className="pointer-events-none absolute inset-0 size-full object-cover object-top"
               fill
             />
           </div>

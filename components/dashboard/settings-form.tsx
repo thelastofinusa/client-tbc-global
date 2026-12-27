@@ -114,7 +114,10 @@ export function SettingsForm({ viewer }: SettingsFormProps) {
       });
       setBaseline(normalizedCurrent);
       setValues(normalizedCurrent);
-      toast.add({ title: "Profile details updated" });
+      toast.add({
+        title: "Profile saved",
+        description: "Your changes have been updated.",
+      });
     } catch (err) {
       toast.add({
         title: "Failed to update profile",
