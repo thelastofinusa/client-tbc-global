@@ -81,7 +81,7 @@ function ServicesHeroIntro() {
 
 function GatheringsSkeleton() {
   return (
-    <Frame variant="inverse" dense className="rounded-xl">
+    <Frame variant="inverse" dense className="rounded-2xl">
       <ol className="divide-border divide-y">
         {Array.from({ length: 3 }).map((_, i) => (
           <li key={i}>
@@ -154,16 +154,16 @@ export const ServicesHeroComponent = () => {
             {loading ? (
               <GatheringsSkeleton />
             ) : gatherings.length === 0 ? (
-              <Frame variant="inverse" spacing="lg" className="rounded-xl">
-                <FramePanel className="border-dashed py-10 text-center">
+              <Frame variant="inverse" spacing="lg" className="rounded-2xl">
+                <FramePanel className="border-dashed py-10 text-center rounded-[20px]">
                   <FrameDescription>
                     Our schedule is being updated. Check back shortly.
                   </FrameDescription>
                 </FramePanel>
               </Frame>
             ) : (
-              <Frame variant="inverse" stacked spacing="default" className="rounded-xl shadow-sm">
-                <FramePanel className="p-0 overflow-hidden rounded-lg">
+              <Frame variant="inverse" stacked spacing="default" className="rounded-2xl shadow-sm">
+                <FramePanel className="p-0 overflow-hidden rounded-[20px]">
                   <ol className="divide-border divide-y">
                     {gatherings.map(
                       ({ id, badge, kindLabel, title, time, location, highlight }) => (

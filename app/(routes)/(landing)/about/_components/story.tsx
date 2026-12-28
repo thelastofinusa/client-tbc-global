@@ -46,8 +46,8 @@ export const AboutStoryComponent = () => {
           </p>
         </div>
 
-        <Frame stacked className="mt-10 rounded-xl md:mt-12">
-          <FramePanel className="overflow-hidden rounded-lg p-0">
+        <Frame stacked className="mt-10 rounded-2xl md:mt-12">
+          <FramePanel className="overflow-hidden rounded-[20px] p-0">
             <div className="divide-border grid grid-cols-1 divide-y md:grid-cols-3 md:divide-x md:divide-y-0">
               {storyChapters.map(({ step, label, text }) => (
                 <article key={step} className="flex flex-col justify-between gap-6 p-6 sm:p-8">

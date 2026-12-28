@@ -57,7 +57,7 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
 
-  --radius: 0.725rem;
+  --radius: 0.825rem;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

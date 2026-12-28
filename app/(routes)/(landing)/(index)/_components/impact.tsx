@@ -45,8 +45,8 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
 
         <div className="mt-8 grid grid-cols-1 gap-5 lg:mt-10 lg:grid-cols-12">
           {/* Primary metric: stacked hero frame */}
-          <Frame stacked className="lg:col-span-7 rounded-xl">
-            <FramePanel className="bg-primary text-primary-foreground border-primary/40 flex rounded-lg flex-col justify-between gap-8 p-6">
+          <Frame stacked className="lg:col-span-7 rounded-2xl">
+            <FramePanel className="bg-primary text-primary-foreground border-primary/40 flex rounded-[20px] flex-col justify-between gap-8 p-6">
               <FrameHeader className="p-0">
                 <div className="text-primary-foreground/80 flex items-center gap-2 text-[10px] font-medium tracking-[0.14em] uppercase">
                   <HiOutlineUsers className="size-4" aria-hidden="true" />
@@ -82,8 +82,8 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
           </Frame>
 
           {/* Secondary metrics: dense ledger rail */}
-          <Frame className="lg:col-span-5 rounded-xl">
-            <FramePanel className="flex flex-col justify-between gap-4 rounded-lg p-6">
+          <Frame className="lg:col-span-5 rounded-2xl">
+            <FramePanel className="flex flex-col justify-between gap-4 rounded-[20px] p-6">
               <FrameHeader className="flex-row items-center justify-between p-0">
                 <div className="text-muted-foreground flex items-center gap-2 text-[10px] font-medium tracking-[0.14em] uppercase">
                   <HiOutlineAcademicCap className="text-primary size-4" aria-hidden="true" />
@@ -110,7 +110,7 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
               </div>
             </FramePanel>
 
-            <FramePanel className="flex flex-col justify-between gap-4 rounded-lg p-6">
+            <FramePanel className="flex flex-col justify-between gap-4 rounded-[20px] p-6">
               <FrameHeader className="flex-row items-center justify-between p-0">
                 <div className="text-muted-foreground flex items-center gap-2 text-[10px] font-medium tracking-[0.14em] uppercase">
                   <HiOutlineHeart className="text-primary size-4" aria-hidden="true" />

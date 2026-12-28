@@ -71,8 +71,8 @@ function ServiceScheduleSkeleton() {
 
         <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Frame key={i} stacked className="h-full rounded-xl">
-              <FramePanel className="flex flex-1 flex-col justify-between gap-6 rounded-lg p-6 sm:p-7">
+            <Frame key={i} stacked className="h-full rounded-2xl">
+              <FramePanel className="flex flex-1 flex-col justify-between gap-6 rounded-[20px] p-6 sm:p-7">
                 <div className="space-y-4">
                   <div className="border-border flex items-center justify-between gap-3 border-b pb-3">
                     <Skeleton className="h-3.5 w-8 rounded-md" />
@@ -135,8 +135,8 @@ export const ServiceSchedule = () => {
         <ServiceScheduleHeader />
 
         {services.length === 0 ? (
-          <Frame stacked className="mt-10 rounded-xl">
-            <FramePanel className="rounded-lg border-dashed p-8">
+          <Frame stacked className="mt-10 rounded-2xl">
+            <FramePanel className="rounded-[20px] border-dashed p-8">
               <FrameDescription className="text-sm">
                 Our schedule is being updated. Check back shortly.
               </FrameDescription>
@@ -152,11 +152,11 @@ export const ServiceSchedule = () => {
                 <Frame
                   key={service._id}
                   stacked
-                  className="group flex h-full rounded-xl transition-transform duration-200 hover:-translate-y-0.5"
+                  className="group flex h-full rounded-2xl transition-transform duration-200 hover:-translate-y-0.5"
                 >
                   <FramePanel
                     className={cn(
-                      "flex flex-1 flex-col justify-between rounded-lg p-6 sm:p-7",
+                      "flex flex-1 flex-col justify-between rounded-[20px] p-6 sm:p-7",
                       isFeatured && "bg-primary text-primary-foreground border-primary/40",
                     )}
                   >

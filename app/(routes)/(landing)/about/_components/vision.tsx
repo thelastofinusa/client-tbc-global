@@ -17,8 +17,8 @@ export const AboutVisionComponent = () => {
       <Container className="py-14 md:py-24">
         <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
           {/* Mission */}
-          <Frame stacked className="rounded-xl md:col-span-7">
-            <FramePanel className="flex flex-col justify-between gap-8 rounded-lg p-6 sm:p-8">
+          <Frame stacked className="rounded-2xl md:col-span-7">
+            <FramePanel className="flex flex-col justify-between gap-8 rounded-[20px] p-6 sm:p-8">
               <FrameHeader className="border-border flex-row items-center justify-between gap-4 border-b p-0 pb-4">
                 <Eyebrow label="01 · Our mission" className="text-primary" />
                 <span className="text-muted-foreground font-mono text-[10px] font-medium tracking-[0.14em] uppercase">
@@ -48,8 +48,8 @@ export const AboutVisionComponent = () => {
           </Frame>
 
           {/* Vision */}
-          <Frame stacked className="rounded-xl md:col-span-5">
-            <FramePanel className="bg-primary text-primary-foreground border-primary/40 flex flex-col justify-between gap-8 rounded-lg p-6 sm:p-8">
+          <Frame stacked className="rounded-2xl md:col-span-5">
+            <FramePanel className="bg-primary text-primary-foreground border-primary/40 flex flex-col justify-between gap-8 rounded-[20px] p-6 sm:p-8">
               <FrameHeader className="border-primary-foreground/20 flex-row items-center justify-between gap-4 border-b p-0 pb-4">
                 <Eyebrow
                   label="02 · Our vision"

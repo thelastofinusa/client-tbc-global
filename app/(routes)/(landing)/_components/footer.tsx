@@ -71,7 +71,7 @@ const footerSections: FooterSection[] = [
   },
 ];
 
-export const Footer = () => {
+export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudio = false }) => {
   const pathname = usePathname();
   const [year, setYear] = React.useState<number>(2026);
 
@@ -219,6 +219,17 @@ export const Footer = () => {
                   <Link href="/dashboard" className="hover:text-primary transition-colors">
                     Member Portal
                   </Link>
+                  {canAccessStudio && (
+                    <>
+                      <Separator orientation="vertical" className="my-auto h-3 w-px" />
+                      <Link
+                        href={"/studio" as Route}
+                        className="hover:text-primary transition-colors"
+                      >
+                        Studio
+                      </Link>
+                    </>
+                  )}
                 </Show>
               </Suspense>
               <Separator orientation="vertical" className="my-auto h-3 w-px" />

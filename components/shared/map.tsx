@@ -40,10 +40,13 @@ export function MapEmbed({
     <Frame
       stacked={Boolean(footer)}
       variant="default"
-      className={cn("size-full rounded-xl", frameClassName)}
+      className={cn("size-full rounded-2xl", frameClassName)}
     >
       <FramePanel
-        className={cn("relative size-full flex-1 overflow-hidden rounded-lg p-0", panelClassName)}
+        className={cn(
+          "relative size-full flex-1 overflow-hidden rounded-[20px] p-0",
+          panelClassName,
+        )}
       >
         {loaded ? (
           <>

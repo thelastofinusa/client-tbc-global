@@ -45,8 +45,8 @@ export const AboutPracticesComponent = () => {
         </div>
 
         {/* Panoramic framed photo */}
-        <Frame spacing="xs" className="mt-8 rounded-xl md:mt-10 shadow-2xl">
-          <FramePanel className="relative aspect-[16/9] w-full overflow-hidden rounded-lg p-0 md:aspect-[2.35]">
+        <Frame spacing="xs" className="mt-8 rounded-2xl md:mt-10 shadow-2xl">
+          <FramePanel className="relative aspect-[16/9] w-full overflow-hidden rounded-[20px] p-0 md:aspect-[2.35]">
             <Image
               src="/about-02.jpg"
               alt="A community gathered around a table"
@@ -63,10 +63,10 @@ export const AboutPracticesComponent = () => {
 
             return (
               <li key={number} className="flex">
-                <Frame className="flex w-full rounded-xl shadow-2xl">
+                <Frame className="flex w-full rounded-2xl shadow-2xl">
                   <FramePanel
                     className={cn(
-                      "flex w-full flex-col justify-between rounded-lg p-6 md:p-7",
+                      "flex w-full flex-col justify-between rounded-[20px] p-6 md:p-7",
                       isMiddle && "bg-primary text-primary-foreground border-primary/40",
                     )}
                   >

@@ -5,17 +5,17 @@ import { PageHeader } from "~/components/dashboard/page-header";
 import { RoleGate } from "~/components/dashboard/role-gate";
 import { SettingsForm } from "~/components/dashboard/settings-form";
 import { getDashboardViewer } from "~/lib/dashboard/access";
+import type { DashboardSection } from "~/lib/dashboard/access-control";
 
 const navItem = dashboardNavData("/dashboard/settings");
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: navItem?.label,
   description: navItem?.description,
   alternates: navItem?.alternates,
 };
-
-// Opt out of instant prerendering because getDashboardViewer() calls connection().
-export const instant = false;
 
 async function Content() {
   const viewer = await getDashboardViewer();
@@ -24,9 +24,9 @@ async function Content() {
   return (
     <React.Fragment>
       <PageHeader
-        eyebrow="Account"
-        title="Settings"
-        description="Update your member profile information and connect with church groups."
+        eyebrow={navItem?.section as string}
+        title={navItem?.label as string}
+        description={navItem?.description as string}
       />
       <div className="max-w-3xl">
         <SettingsForm viewer={viewer} />
@@ -35,9 +35,9 @@ async function Content() {
   );
 }
 
-export default function SettingsPage() {
+export default function Page() {
   return (
-    <RoleGate section="settings">
+    <RoleGate section={navItem?.section as DashboardSection}>
       <Content />
     </RoleGate>
   );

@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
+import React from "react";
 import { dashboardNavData } from "~/components/dashboard/nav-config";
+import { PageHeader } from "~/components/dashboard/page-header";
+import { RoleGate } from "~/components/dashboard/role-gate";
+import { getDashboardViewer } from "~/lib/dashboard/access";
+import type { DashboardSection } from "~/lib/dashboard/access-control";
 
 const navItem = dashboardNavData("/dashboard/roles");
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: navItem?.label,
@@ -9,6 +16,26 @@ export const metadata: Metadata = {
   alternates: navItem?.alternates,
 };
 
+async function Content() {
+  const viewer = await getDashboardViewer();
+  if (!viewer) return null;
+
+  return (
+    <React.Fragment>
+      <PageHeader
+        eyebrow={navItem?.section as string}
+        title={navItem?.label as string}
+        description={navItem?.description as string}
+      />
+      <div>{navItem?.label}</div>
+    </React.Fragment>
+  );
+}
+
 export default function Page() {
-  return <div>{navItem?.label}</div>;
+  return (
+    <RoleGate section={navItem?.section as DashboardSection}>
+      <Content />
+    </RoleGate>
+  );
 }

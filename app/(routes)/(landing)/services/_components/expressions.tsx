@@ -49,11 +49,11 @@ function ExpressionsSkeleton() {
 
         <div className="mt-10 columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
           {heights.map((imgHeight) => (
-            <Frame key={imgHeight} stacked className="break-inside-avoid rounded-xl">
-              <FramePanel className="overflow-hidden rounded-lg p-0">
+            <Frame key={imgHeight} stacked className="break-inside-avoid rounded-2xl">
+              <FramePanel className="overflow-hidden rounded-[20px] p-0">
                 <Skeleton className={cn("w-full rounded-none", imgHeight)} />
               </FramePanel>
-              <FramePanel className="space-y-4 rounded-lg p-6">
+              <FramePanel className="space-y-4 rounded-[20px] p-6">
                 <div className="flex items-center justify-between gap-3">
                   <Skeleton className="h-4 w-8" />
                   <Skeleton className="h-4 w-16 rounded-sm" />
@@ -109,9 +109,9 @@ export const Expressions = () => {
         <ExpressionsHeader />
 
         {expressions.length === 0 ? (
-          <Frame stacked className="mt-10 rounded-xl">
-            <FramePanel className="flex flex-col items-start gap-4 rounded-lg border-dashed p-8">
-              <span className="bg-muted text-primary grid size-11 place-items-center rounded-lg">
+          <Frame stacked className="mt-10 rounded-2xl">
+            <FramePanel className="flex flex-col items-start gap-4 rounded-[20px] border-dashed p-8">
+              <span className="bg-muted text-primary grid size-11 place-items-center rounded-[20px]">
                 <FlameIcon size={20} />
               </span>
               <FrameTitle className="font-serif text-xl font-extrabold tracking-[-0.03em]">
@@ -140,10 +140,10 @@ export const Expressions = () => {
                 <li key={item._id} className="break-inside-avoid">
                   <Frame
                     stacked
-                    className="group rounded-xl transition-transform duration-200 hover:-translate-y-0.5"
+                    className="group rounded-2xl transition-transform duration-200 hover:-translate-y-0.5"
                   >
                     {bannerUrl && (
-                      <FramePanel className="bg-muted overflow-hidden rounded-lg p-0">
+                      <FramePanel className="bg-muted overflow-hidden rounded-[20px] p-0">
                         <Image
                           src={bannerUrl}
                           alt={imageAlt}
@@ -156,7 +156,7 @@ export const Expressions = () => {
                       </FramePanel>
                     )}
 
-                    <FramePanel className="rounded-lg p-6">
+                    <FramePanel className="rounded-[20px] p-6">
                       <FrameTitle className="group-hover:text-primary font-serif text-2xl leading-[1.08] font-extrabold tracking-[-0.03em] transition-colors">
                         {item.title}
                       </FrameTitle>

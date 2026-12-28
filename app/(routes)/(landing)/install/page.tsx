@@ -19,6 +19,14 @@ import Link from "next/link";
 import * as React from "react";
 import { FaAndroid, FaApple } from "react-icons/fa";
 import type { IconType } from "react-icons/lib";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
 import { Container } from "~/components/shared/container";
 import { siteConfig } from "~/config/site.config";
@@ -212,7 +220,7 @@ export default function InstallPage() {
   const active = guides[platform];
 
   return (
-    <section aria-label="Install app" className="w-full">
+    <section aria-label="Install app" className="w-full divide-y">
       <QuickHero
         eyebrow="Get the App"
         title={`Take ${siteConfig.slogan} to your home screen.`}
@@ -221,148 +229,163 @@ export default function InstallPage() {
 
       <div className="bg-secondary flex-1">
         <Container size="lg" className="py-14 md:py-24">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-            {/* Left Column: Device Selector Pills + App Card */}
-            <div className="space-y-5 lg:col-span-4 lg:sticky lg:top-24">
-              {/* Floating Pill Selector */}
-              <div
-                role="tablist"
-                aria-label="Choose your device"
-                className="border-line bg-background inline-flex w-full shadow-sm rounded-md border p-1"
-              >
-                {(Object.keys(guides) as Platform[]).map((key) => {
-                  const item = guides[key];
-                  const Icon = item.icon;
-                  const selected = platform === key;
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+            {/* Left Column: Device Selector Pills + App Summary Frame */}
+            <div className="space-y-4 lg:sticky lg:top-24 lg:col-span-4">
+              <Frame className="rounded-2xl">
+                <FramePanel className="rounded-[20px] p-1.5">
+                  <div
+                    role="tablist"
+                    aria-label="Choose your device"
+                    className="grid grid-cols-3 gap-1"
+                  >
+                    {(Object.keys(guides) as Platform[]).map((key) => {
+                      const item = guides[key];
+                      const Icon = item.icon;
+                      const selected = platform === key;
 
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setPlatform(key)}
-                      className={cn(
-                        "flex flex-1 items-center justify-center gap-1.5 rounded-sm px-3 py-2 text-xs font-semibold transition-all",
-                        selected
-                          ? "bg-foreground text-background"
-                          : "text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                      <span>{item.shortLabel}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* App Summary Panel */}
-              <div className="border-line bg-background rounded-md shadow-sm border p-6">
-                <div className="flex items-center gap-4">
-                  <div className="border-line bg-secondary relative size-12 sm:size-14 shrink-0 overflow-hidden border p-1.5">
-                    <Image
-                      src="/icons/icon-192x192.png"
-                      alt={siteConfig.title}
-                      fill
-                      sizes="56px"
-                      className="object-contain"
-                    />
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          role="tab"
+                          aria-selected={selected}
+                          onClick={() => setPlatform(key)}
+                          className={cn(
+                            "flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-all",
+                            selected
+                              ? "bg-primary text-primary-foreground"
+                              : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                          )}
+                        >
+                          <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                          <span>{item.shortLabel}</span>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <div className="min-w-0">
-                    <p className="truncate font-serif text-lg font-bold tracking-[-0.03em]">
-                      {siteConfig.title}
-                    </p>
-                    <p className="text-muted-foreground text-xs">
-                      {active.label} · {active.browser}
-                    </p>
-                  </div>
-                </div>
+                </FramePanel>
+              </Frame>
 
-                <div className="border-line mt-5 space-y-2.5 border-t pt-5">
-                  {perks.map(({ icon: Icon, label }) => (
-                    <div key={label} className="flex items-center gap-2.5 text-xs">
-                      <Icon
-                        className="text-muted-foreground size-3.5 shrink-0"
-                        aria-hidden="true"
+              <Frame stacked className="rounded-2xl">
+                <FramePanel className="rounded-[20px] p-6">
+                  <FrameHeader className="flex-row items-center gap-4 p-0">
+                    <div className="border-border bg-secondary relative size-12 shrink-0 overflow-hidden rounded-lg border p-1.5 sm:size-14">
+                      <Image
+                        src="/icons/icon-192x192.png"
+                        alt={siteConfig.title}
+                        fill
+                        sizes="56px"
+                        className="object-contain"
                       />
-                      <span>{label}</span>
                     </div>
-                  ))}
-                </div>
+                    <div className="min-w-0">
+                      <FrameTitle className="truncate font-serif text-lg font-bold tracking-[-0.03em]">
+                        {siteConfig.title}
+                      </FrameTitle>
+                      <FrameDescription className="text-xs">
+                        {active.label} · {active.browser}
+                      </FrameDescription>
+                    </div>
+                  </FrameHeader>
 
-                <div className="mt-6">
-                  {isInstalled ? (
-                    <Button
-                      variant="dark"
-                      size="lg"
-                      nativeButton={false}
-                      render={<Link href="/" />}
-                      className="w-full rounded-none"
-                    >
-                      <CheckCircle2Icon className="size-3.5" aria-hidden="true" />
-                      <span>Installed — Go Home</span>
-                      <ArrowRightIcon className="size-3.5" aria-hidden="true" />
-                    </Button>
-                  ) : deferredPrompt ? (
-                    <Button
-                      type="button"
-                      variant="dark"
-                      size="lg"
-                      disabled={isPrompting}
-                      onClick={handleNativeInstall}
-                      className="w-full rounded-none"
-                    >
-                      <DownloadIcon className="size-4" aria-hidden="true" />
-                      <span>{isPrompting ? "Installing…" : "Install App"}</span>
-                    </Button>
-                  ) : (
-                    <p className="border-line bg-secondary/60 text-muted-foreground border px-3.5 py-2.5 text-xs leading-relaxed">
-                      <strong className="text-foreground font-semibold">{active.browser}:</strong>{" "}
-                      {active.note}
-                    </p>
-                  )}
-                </div>
-              </div>
+                  <div className="border-border mt-5 space-y-2.5 border-t pt-5">
+                    {perks.map(({ icon: Icon, label }) => (
+                      <div key={label} className="flex items-center gap-2.5 text-xs">
+                        <Icon className="text-primary size-3.5 shrink-0" aria-hidden="true" />
+                        <span className="text-foreground/90 font-medium">{label}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-6">
+                    {isInstalled ? (
+                      <Button
+                        size="lg"
+                        nativeButton={false}
+                        render={<Link href="/" />}
+                        className="w-full"
+                      >
+                        <CheckCircle2Icon className="size-4" aria-hidden="true" />
+                        <span>Installed — Go Home</span>
+                        <ArrowRightIcon className="size-4" aria-hidden="true" />
+                      </Button>
+                    ) : deferredPrompt ? (
+                      <Button
+                        type="button"
+                        size="lg"
+                        disabled={isPrompting}
+                        onClick={handleNativeInstall}
+                        className="w-full"
+                      >
+                        <DownloadIcon className="size-4" aria-hidden="true" />
+                        <span>{isPrompting ? "Installing…" : "Install App"}</span>
+                      </Button>
+                    ) : (
+                      <p className="border-border bg-muted/60 text-muted-foreground rounded-lg border px-3.5 py-3 text-xs leading-relaxed">
+                        <strong className="text-foreground font-semibold">{active.browser}:</strong>{" "}
+                        {active.note}
+                      </p>
+                    )}
+                  </div>
+                </FramePanel>
+
+                <FrameFooter className="text-muted-foreground flex-row items-center justify-between px-6 py-3 font-mono text-[10px] font-medium tracking-[0.12em] uppercase">
+                  <span>Progressive Web App</span>
+                  <span>No store needed</span>
+                </FrameFooter>
+              </Frame>
             </div>
 
-            {/* Right Column: Stacked Step Cards */}
-            <div className="space-y-4 lg:col-span-8">
-              <div className="flex items-baseline justify-between">
-                <h2 className="font-serif text-2xl font-bold tracking-[-0.03em]">
-                  How to install on {active.label}
-                </h2>
-                <span className="text-muted-foreground font-mono text-xs uppercase">3 steps</span>
-              </div>
+            {/* Right Column: Stacked Step Frame */}
+            <div className="lg:col-span-8">
+              <Frame stacked className="rounded-2xl">
+                <FramePanel className="rounded-[20px] p-6 sm:p-8">
+                  <FrameHeader className="border-border flex-row items-baseline justify-between gap-4 border-b p-0 pb-5">
+                    <FrameTitle className="font-serif text-2xl font-bold tracking-[-0.03em]">
+                      How to install on {active.label}
+                    </FrameTitle>
+                    <span className="text-muted-foreground shrink-0 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
+                      {active.steps.length} steps
+                    </span>
+                  </FrameHeader>
 
-              <ol className="space-y-4">
-                {active.steps.map((step) => {
-                  const StepIcon = step.icon;
-                  return (
-                    <li
-                      key={step.code}
-                      className="border-line rounded-md shadow-sm bg-background flex items-start gap-5 border p-6"
-                    >
-                      <div className="bg-foreground text-background flex size-9 shrink-0 items-center justify-center font-mono text-xs font-bold">
-                        {step.code}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="font-serif text-xl font-bold tracking-[-0.03em]">
-                            {step.title}
-                          </h3>
-                          <span className="border-line text-muted-foreground inline-flex items-center gap-1.5 border px-2 py-0.5 text-[10px] font-semibold tracking-[0.1em] uppercase">
-                            <StepIcon className="size-3" aria-hidden="true" />
-                            <span>{step.control}</span>
-                          </span>
-                        </div>
-                        <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
-                          {step.description}
-                        </p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
+                  <ol className="divide-border mt-2 divide-y">
+                    {active.steps.map((step) => {
+                      const StepIcon = step.icon;
+                      return (
+                        <li
+                          key={step.code}
+                          className="flex items-start gap-5 py-6 first:pt-5 last:pb-1"
+                        >
+                          <div className="bg-primary text-primary-foreground flex size-9 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold">
+                            {step.code}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <h3 className="font-serif text-xl font-bold tracking-[-0.03em]">
+                                {step.title}
+                              </h3>
+                              <span className="border-border bg-muted text-muted-foreground inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase">
+                                <StepIcon className="text-primary size-3" aria-hidden="true" />
+                                <span>{step.control}</span>
+                              </span>
+                            </div>
+                            <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
+                              {step.description}
+                            </p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </FramePanel>
+
+                <FrameFooter className="text-muted-foreground flex-row items-center justify-between px-6 py-3.5 font-mono text-[10px] font-medium tracking-[0.12em] uppercase sm:px-8">
+                  <span>{active.label} Guide</span>
+                  <span>{active.browser}</span>
+                </FrameFooter>
+              </Frame>
             </div>
           </div>
         </Container>

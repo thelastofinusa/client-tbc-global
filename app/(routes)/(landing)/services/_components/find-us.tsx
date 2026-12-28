@@ -13,8 +13,8 @@ export const FindUs = () => {
       <Container>
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
           {/* Editorial copy frame */}
-          <Frame stacked className="rounded-xl lg:col-span-5">
-            <FramePanel className="flex h-full flex-col justify-between gap-4 rounded-lg p-6 sm:p-8">
+          <Frame stacked className="rounded-2xl lg:col-span-5">
+            <FramePanel className="flex h-full flex-col justify-between gap-4 rounded-[20px] p-6 sm:p-8">
               <div>
                 <Eyebrow label="Plan your visit" className="text-primary" />
                 <h2 className="mt-4 font-serif text-4xl leading-[1.02] font-extrabold tracking-[-0.055em] sm:text-5xl">

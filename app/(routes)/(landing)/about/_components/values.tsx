@@ -60,14 +60,14 @@ export const AboutValuesComponent = () => {
                 <Frame
                   key={number}
                   className={cn(
-                    "rounded-xl",
+                    "rounded-2xl",
                     isFeature && "md:row-span-2",
                     isWide && "md:col-span-2",
                   )}
                 >
                   <FramePanel
                     className={cn(
-                      "relative flex h-full justify-between flex-col overflow-hidden rounded-lg p-6",
+                      "relative flex h-full justify-between flex-col overflow-hidden rounded-[20px] p-6",
                       isFeature ? "min-h-64 " : "min-h-48",
                     )}
                   >

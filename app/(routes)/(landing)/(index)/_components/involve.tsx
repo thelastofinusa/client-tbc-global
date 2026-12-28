@@ -83,11 +83,11 @@ export const InvolvedHeroComponent = () => {
                 <Frame
                   stacked
                   spacing="lg"
-                  className="h-full rounded-xl transition-all duration-200 group-hover:-translate-y-0.5 shadow-lg group-hover:shadow-2xl"
+                  className="h-full rounded-2xl transition-all duration-200 group-hover:-translate-y-0.5 shadow-lg group-hover:shadow-2xl"
                 >
                   <FramePanel
                     className={cn(
-                      "flex flex-col justify-between gap-6 px-6 py-7 sm:px-7 rounded-lg",
+                      "flex flex-col justify-between gap-6 px-6 py-7 sm:px-7 rounded-[20px]",
                       isPrimary && "bg-primary text-primary-foreground border-primary/40",
                     )}
                   >
