@@ -7,7 +7,6 @@ import {
   ChevronDownIcon,
   Loader2Icon,
   LogOutIcon,
-  MailIcon,
   ShieldCheckIcon,
   SparklesIcon,
   XIcon,
@@ -24,7 +23,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "~/components/shadcn/popover";
-import { Separator } from "~/components/shadcn/separator";
 import { SidebarTrigger } from "~/components/shadcn/sidebar";
 import { toast } from "~/components/shadcn/toast";
 import { Container } from "~/components/shared/container";
@@ -288,7 +286,7 @@ export const DashboardHeader = () => {
                     variant="outline"
                     size="sm"
                     disabled={isPending}
-                    className="gap-2 pl-1.5"
+                    className="gap-2 rounded-full pr-2.5 pl-1.5"
                   />
                 }
               >
@@ -305,154 +303,163 @@ export const DashboardHeader = () => {
                   </AvatarFallback>
                 </Avatar>
                 <span className="max-w-28 truncate">{displayName}</span>
-                <ChevronDownIcon className="text-muted-foreground size-3.5" />
+                <ChevronDownIcon
+                  className={`text-muted-foreground size-3.5 transition-transform duration-150 ${
+                    menuOpen ? "rotate-180" : ""
+                  }`}
+                />
               </PopoverTrigger>
 
-              <PopoverContent align="end" className="w-72 p-0">
-                {/* Identity Header */}
-                <div className="flex items-center gap-3 p-4">
-                  <button
-                    type="button"
-                    onClick={handlePickFile}
-                    disabled={isPending || uploading}
-                    aria-label="Change profile picture"
-                    className="group relative size-11 shrink-0 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed"
-                  >
-                    <Avatar
-                      className={`border-line size-11 border ${
-                        draftAvatarUrl
-                          ? "ring-primary ring-2 ring-offset-2"
-                          : ""
-                      }`}
+              <PopoverContent
+                align="end"
+                sideOffset={8}
+                className="w-80 overflow-hidden rounded-2xl p-0 shadow-lg"
+              >
+                {/* Identity & Avatar Stage */}
+                <div className="bg-muted/40 border-border/70 border-b p-4">
+                  <div className="flex items-center gap-3.5">
+                    <button
+                      type="button"
+                      onClick={handlePickFile}
+                      disabled={isPending || uploading}
+                      aria-label="Change profile picture"
+                      className="group relative size-13 shrink-0 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed"
                     >
-                      <AvatarImage
-                        key={displayedImage ?? "fallback"}
-                        src={displayedImage ?? undefined}
-                        alt={displayName}
-                        referrerPolicy="no-referrer"
-                        className="object-cover"
-                      />
-                      <AvatarFallback className="bg-primary/15 text-primary font-serif text-sm font-bold">
-                        {initials}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="bg-background/90 border-line text-foreground absolute -right-0.5 -bottom-0.5 flex size-5 items-center justify-center rounded-full border shadow-sm">
-                      {uploading ? (
-                        <Loader2Icon className="size-3 animate-spin" />
-                      ) : (
-                        <CameraIcon className="size-3" />
-                      )}
-                    </span>
-                  </button>
+                      <Avatar
+                        className={`border-background size-13 border-2 shadow-sm ${
+                          draftAvatarUrl ? "ring-primary ring-2" : ""
+                        }`}
+                      >
+                        <AvatarImage
+                          key={displayedImage ?? "fallback"}
+                          src={displayedImage ?? undefined}
+                          alt={displayName}
+                          referrerPolicy="no-referrer"
+                          className="object-cover"
+                        />
+                        <AvatarFallback className="bg-primary/15 text-primary font-serif text-base font-bold">
+                          {initials}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="bg-background text-foreground border-border absolute -right-0.5 -bottom-0.5 flex size-5.5 items-center justify-center rounded-full border shadow-xs transition-transform group-hover:scale-105">
+                        {uploading ? (
+                          <Loader2Icon className="size-3 animate-spin" />
+                        ) : (
+                          <CameraIcon className="size-3" />
+                        )}
+                      </span>
+                    </button>
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <p className="truncate text-sm font-semibold">
-                        {displayName}
-                      </p>
-                      {user?.emailVerified && (
-                        <ShieldCheckIcon className="text-primary size-3.5 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <p className="truncate font-serif text-base font-bold tracking-tight">
+                          {displayName}
+                        </p>
+                        {user?.emailVerified && (
+                          <span className="bg-primary/10 text-primary inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-medium">
+                            <ShieldCheckIcon className="size-2.5" />
+                            Verified
+                          </span>
+                        )}
+                      </div>
+                      {user?.email && (
+                        <p className="text-muted-foreground mt-0.5 truncate text-xs">
+                          {user.email}
+                        </p>
                       )}
                     </div>
-                    {user?.email && (
-                      <p className="text-muted-foreground flex items-center gap-1 truncate text-xs">
-                        <MailIcon className="size-3 shrink-0" />
-                        <span className="truncate">{user.email}</span>
-                      </p>
-                    )}
                   </div>
-                </div>
 
-                <Separator />
-
-                {/* Avatar Generator */}
-                <div className="flex flex-col gap-2 p-2">
-                  <div className="flex items-center gap-1.5">
-                    <Button
+                  {/* Subtle inline DiceBear controls */}
+                  <div className="mt-3.5 flex items-center gap-1.5">
+                    <button
                       type="button"
-                      variant="outline"
-                      size="sm"
                       disabled={uploading || isPending}
                       onClick={handleGeneratePreview}
-                      className="flex-1 justify-start"
+                      className="bg-background text-foreground hover:bg-accent border-border/80 inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-50"
                     >
-                      <SparklesIcon className="size-3.5" />
+                      <SparklesIcon className="text-primary size-3" />
                       {draftAvatarUrl ? "Regenerate" : "Generate avatar"}
-                    </Button>
+                    </button>
 
                     {draftAvatarUrl && (
                       <>
                         <Button
                           type="button"
-                          size="sm"
+                          size="xs"
                           disabled={uploading || isPending}
                           isLoading={uploading}
                           loadingTxt="Saving.."
                           onClick={handleSaveDraftAvatar}
+                          className="h-7 rounded-full px-3 text-xs"
                         >
-                          <CheckIcon className="size-3.5" />
+                          <CheckIcon className="size-3" />
                           Save
                         </Button>
-                        <Button
+                        <button
                           type="button"
-                          variant="ghost"
-                          size="icon-sm"
                           disabled={uploading}
                           onClick={handleCancelDraft}
                           aria-label="Cancel avatar preview"
+                          className="text-muted-foreground hover:text-foreground hover:bg-background/80 ml-auto inline-flex size-7 items-center justify-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-50"
                         >
                           <XIcon className="size-3.5" />
-                        </Button>
+                        </button>
                       </>
                     )}
                   </div>
                 </div>
 
-                <Separator />
-
-                {/* Sign out */}
-                <div className="p-2">
+                {/* Actions */}
+                <div className="p-1.5">
                   {confirmSignOut ? (
-                    <div className="space-y-2 p-1">
-                      <p className="text-muted-foreground text-xs">
-                        Sign out of your account?
-                      </p>
+                    <div className="bg-muted/50 space-y-2.5 rounded-xl p-3">
+                      <div className="space-y-0.5">
+                        <p className="text-xs font-semibold">Sign out?</p>
+                        <p className="text-muted-foreground text-[11px]">
+                          You&apos;ll need to sign back in to access the
+                          dashboard.
+                        </p>
+                      </div>
                       <div className="flex items-center gap-2">
                         <Button
                           type="button"
                           variant="outline"
-                          size="sm"
+                          size="xs"
                           disabled={signingOut}
                           onClick={() => setConfirmSignOut(false)}
-                          className="flex-1"
+                          className="h-7 flex-1 text-xs"
                         >
                           Cancel
                         </Button>
                         <Button
                           type="button"
                           variant="destructive"
-                          size="sm"
+                          size="xs"
                           isLoading={signingOut}
                           loadingTxt="Signing out.."
                           onClick={handleSignOut}
-                          className="flex-1"
+                          className="h-7 flex-1 text-xs"
                         >
                           Sign out
                         </Button>
                       </div>
                     </div>
                   ) : (
-                    <Button
+                    <button
                       type="button"
-                      variant="ghost"
-                      size="sm"
                       disabled={signingOut || uploading}
                       onClick={() => setConfirmSignOut(true)}
-                      className="text-destructive hover:text-destructive hover:bg-destructive/10 w-full justify-start"
+                      className="text-destructive hover:bg-destructive/10 flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-50"
                     >
-                      <LogOutIcon className="size-3.5" />
-                      Sign out
-                    </Button>
+                      <span className="flex items-center gap-2">
+                        <LogOutIcon className="size-3.5" />
+                        Sign out
+                      </span>
+                      <span className="text-muted-foreground font-mono text-[10px]">
+                        Session
+                      </span>
+                    </button>
                   )}
                 </div>
               </PopoverContent>

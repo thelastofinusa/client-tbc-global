@@ -36,7 +36,12 @@ export default function RoutesLayoutClient(props: {
             <PwaPullToRefresh />
             <VerifyEmailDialog />
             {!pathname.includes("/dashboard") && (
-              <Blaze fixed layer="foreground" colors={flameColors} />
+              <Blaze
+                fixed
+                height={0.45}
+                className="hidden dark:block"
+                colors={flameColors}
+              />
             )}
           </Suspense>
           {process.env.NODE_ENV === "production" && <Analytics />}

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AuthStateProvider } from "~/components/providers/auth-state";
 import { getDashboardViewer } from "~/lib/dashboard/access";
+import { queryAllSocials } from "~/sanity/queries/socials.query";
 import { Footer } from "./_components/footer";
 import { Header } from "./_components/header";
 
@@ -18,14 +19,18 @@ async function HeaderWithAuth() {
 }
 
 async function FooterWithAuth() {
-  const viewer = await getDashboardViewer();
+  const [viewer, socials] = await Promise.all([
+    getDashboardViewer(),
+    queryAllSocials({ onlyActive: true }),
+  ]);
+
   const canAccess = viewer
     ? viewer.baseRole === "admin" || viewer.baseRole === "super_admin"
     : false;
 
   return (
     <AuthStateProvider signedIn={Boolean(viewer)}>
-      <Footer canAccessStudio={canAccess} />
+      <Footer canAccessStudio={canAccess} socials={socials} />
     </AuthStateProvider>
   );
 }

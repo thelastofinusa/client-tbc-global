@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function VerifyEmail() {
   return (
-    <React.Suspense fallback={<AuthLoading />}>
+    <React.Suspense fallback={<AuthLoading type="verify-email" />}>
       <AuthForm type="verify-email" />
     </React.Suspense>
   );

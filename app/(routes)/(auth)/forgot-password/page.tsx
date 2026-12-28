@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function ForgotPassword() {
   return (
-    <React.Suspense fallback={<AuthLoading />}>
+    <React.Suspense fallback={<AuthLoading type="forgot-password" />}>
       <AuthForm type="forgot-password" />
     </React.Suspense>
   );

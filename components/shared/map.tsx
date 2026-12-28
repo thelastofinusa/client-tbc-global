@@ -18,6 +18,17 @@ type MapEmbedProps = {
   /** Tighter spacing for smaller slots like footer columns */
   compact?: boolean;
   shouldLoad?: boolean;
+  size?:
+    | "default"
+    | "xs"
+    | "sm"
+    | "lg"
+    | "icon"
+    | "icon-xs"
+    | "icon-sm"
+    | "icon-lg"
+    | null
+    | undefined;
 };
 
 /**
@@ -32,6 +43,7 @@ export function MapEmbed({
   footer,
   compact = false,
   shouldLoad = false,
+  size = "default",
 }: MapEmbedProps) {
   const [loaded, setLoaded] = React.useState(shouldLoad);
   const [iframeReady, setIframeReady] = React.useState(false);
@@ -69,12 +81,12 @@ export function MapEmbed({
           <button
             type="button"
             onClick={() => setLoaded(true)}
-            className="group bg-card text-foreground hover:bg-muted/60 focus-visible:ring-ring relative flex size-full cursor-pointer items-center justify-center overflow-hidden transition-colors focus-visible:ring-0 focus-visible:ring-inset focus-visible:outline-none"
+            className="group bg-card text-foreground hover:bg-muted/60 focus-visible:ring-ring relative flex size-full cursor-pointer items-center justify-center overflow-hidden transition-colors focus-visible:ring-0 focus-visible:outline-none focus-visible:ring-inset"
           >
             {/* Subtle dotted matrix backdrop */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] bg-[size:18px_18px] opacity-75"
+              className="pointer-events-none absolute inset-0 bg-[size:18px_18px] bg-[radial-gradient(var(--color-border)_1px,transparent_1px)] opacity-75"
             />
 
             {/* Centered crosshair hairlines */}
@@ -91,7 +103,7 @@ export function MapEmbed({
             <div className="bg-card relative z-10 rounded-md p-px">
               <div
                 className={cn(
-                  buttonVariants({ variant: "dark" }),
+                  buttonVariants({ variant: "dark", size: size }),
                   "gap-2 text-[11px] font-semibold",
                 )}
               >
@@ -106,7 +118,7 @@ export function MapEmbed({
       {footer && (
         <FrameFooter
           className={cn(
-            "text-muted-foreground flex-row items-center justify-between px-5 py-3 text-[10px] font-medium tracking-[0.14em] uppercase sm:px-6",
+            "text-muted-foreground flex-row items-center justify-between px-5 py-3 text-[9px] font-medium tracking-[0.14em] uppercase sm:px-6",
             footerClassName,
           )}
         >
