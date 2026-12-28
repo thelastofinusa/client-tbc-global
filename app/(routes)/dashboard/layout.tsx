@@ -5,6 +5,7 @@ import type React from "react";
 import { Suspense } from "react";
 import { DashboardAccountMenu } from "~/components/dashboard/account-menu";
 import { DashboardBreadcrumbs } from "~/components/dashboard/breadcrumbs";
+import { DashboardHeader } from "~/components/dashboard/header";
 import { dashboardNav } from "~/components/dashboard/nav-config";
 import { DashboardSidebarNav } from "~/components/dashboard/sidebar-nav";
 import SignInRedirect from "~/components/dashboard/sign-in-redirect";
@@ -150,24 +151,14 @@ async function DashboardShell(props: { children?: React.ReactNode }) {
               imageUrl: viewer.imageUrl,
               initials: viewer.initials,
               roleLabel: ROLE_META[viewer.role].label,
+              emailVerified: viewer.emailVerified,
             }}
           />
         </SidebarFooter>
       </Sidebar>
 
       <SidebarInset className="min-w-0 overflow-hidden">
-        <header className="h-14 border-b">
-          <Container size="lg" className="size-full">
-            <nav className="flex h-full items-center gap-4">
-              <SidebarTrigger
-                variant="outline"
-                size="icon-xs"
-                className="-ml-1"
-              />
-              <DashboardBreadcrumbs />
-            </nav>
-          </Container>
-        </header>
+        <DashboardHeader />
 
         <div className="flex-1 overflow-auto py-6">
           <Container size="lg">{props.children}</Container>

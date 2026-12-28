@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import { format, parseISO } from "date-fns";
 import { CheckIcon, SearchIcon, XIcon } from "lucide-react";
 import * as React from "react";
@@ -23,7 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../shadcn/select";
-import { useSidebar } from "../shadcn/sidebar";
 import { Tabs, TabsList, TabsTrigger } from "../shadcn/tabs";
 import { toast } from "../shadcn/toast";
 import { MemberStatusBadge, RoleBadge } from "./badges";
@@ -47,7 +45,6 @@ export function MembersTable({
   initialMembers: Member[];
   initialFilter?: Filter;
 }) {
-  const { open } = useSidebar();
   const [members, setMembers] = React.useState<Member[]>(initialMembers);
   const [draftRoles, setDraftRoles] = React.useState<Record<string, Role>>(
     () =>
@@ -197,7 +194,6 @@ export function MembersTable({
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Filter Tabs + Search */}
       <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
         <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
           <TabsList variant="line" className="h-auto flex-wrap">
@@ -227,7 +223,6 @@ export function MembersTable({
         </div>
       </div>
 
-      {/* Member Cards Grid */}
       {visible.length === 0 ? (
         <Frame className="rounded-2xl">
           <FramePanel className="text-muted-foreground rounded-xl py-12 text-center text-sm">
@@ -235,12 +230,7 @@ export function MembersTable({
           </FramePanel>
         </Frame>
       ) : (
-        <div
-          className={cn(
-            "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3",
-            !open && "2xl:grid-cols-4",
-          )}
-        >
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((m) => {
             const selectedRole = draftRoles[m.id] ?? m.role;
             const hasRoleChange = selectedRole !== m.role;
@@ -255,7 +245,6 @@ export function MembersTable({
             return (
               <Frame key={m.id} stacked className="flex flex-col rounded-2xl">
                 <FramePanel className="flex flex-1 flex-col justify-between gap-4 rounded-xl p-5">
-                  {/* Identity & Status */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <Avatar className="size-10 shrink-0">
@@ -280,7 +269,6 @@ export function MembersTable({
                     <MemberStatusBadge status={m.status} />
                   </div>
 
-                  {/* Metadata Strip */}
                   <div className="border-border/70 grid grid-cols-3 gap-2 border-y py-3 text-xs">
                     <div className="space-y-1">
                       <span className="text-muted-foreground block font-mono text-[10px] uppercase">
@@ -306,7 +294,6 @@ export function MembersTable({
                     </div>
                   </div>
 
-                  {/* Role Assignment */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <label
@@ -352,7 +339,6 @@ export function MembersTable({
                   </div>
                 </FramePanel>
 
-                {/* Card Actions */}
                 <FrameFooter className="flex flex-row items-center gap-2 px-5 py-3">
                   {m.status === "pending" && (
                     <>

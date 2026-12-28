@@ -5,6 +5,7 @@ import {
   ExternalLinkIcon,
   LogOutIcon,
   SettingsIcon,
+  ShieldCheckIcon,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -37,6 +38,7 @@ export function DashboardAccountMenu({
     imageUrl: string;
     initials: string;
     roleLabel: string;
+    emailVerified: boolean;
   };
 }) {
   return (
@@ -56,9 +58,14 @@ export function DashboardAccountMenu({
               <AvatarFallback>{user.initials}</AvatarFallback>
             </Avatar>
             <span className="grid min-w-0 flex-1 text-left leading-tight">
-              <span className="truncate text-sm font-medium">
-                {user.fullName}
-              </span>
+              <div className="flex items-center gap-1.5">
+                <p className="truncate text-sm font-semibold">
+                  {user.fullName}
+                </p>
+                {user?.emailVerified && (
+                  <ShieldCheckIcon className="text-primary! size-3.5! shrink-0" />
+                )}
+              </div>
               <span className="text-sidebar-foreground/70 truncate text-xs">
                 {user.roleLabel}
               </span>
