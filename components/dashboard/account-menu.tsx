@@ -1,8 +1,17 @@
 "use client";
 
-import { ChevronsUpDownIcon, ExternalLinkIcon, LogOutIcon, SettingsIcon } from "lucide-react";
+import {
+  ChevronsUpDownIcon,
+  ExternalLinkIcon,
+  LogOutIcon,
+  SettingsIcon,
+} from "lucide-react";
 import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarImage } from "~/components/shadcn/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "~/components/shadcn/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +21,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/shadcn/dropdown-menu";
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "~/components/shadcn/sidebar";
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "~/components/shadcn/sidebar";
 import { authClient } from "~/lib/auth/client";
 
 export function DashboardAccountMenu({
@@ -43,16 +56,25 @@ export function DashboardAccountMenu({
               <AvatarFallback>{user.initials}</AvatarFallback>
             </Avatar>
             <span className="grid min-w-0 flex-1 text-left leading-tight">
-              <span className="truncate text-sm font-medium">{user.fullName}</span>
-              <span className="text-sidebar-foreground/70 truncate text-xs">{user.roleLabel}</span>
+              <span className="truncate text-sm font-medium">
+                {user.fullName}
+              </span>
+              <span className="text-sidebar-foreground/70 truncate text-xs">
+                {user.roleLabel}
+              </span>
             </span>
-            <ChevronsUpDownIcon className="ml-auto opacity-60" aria-hidden="true" />
+            <ChevronsUpDownIcon
+              className="ml-auto opacity-60"
+              aria-hidden="true"
+            />
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start">
             <DropdownMenuGroup>
               <DropdownMenuLabel className="flex flex-col">
                 <span>{user.fullName}</span>
-                <span className="text-muted-foreground text-xs font-normal">{user.email}</span>
+                <span className="text-muted-foreground text-xs font-normal">
+                  {user.email}
+                </span>
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

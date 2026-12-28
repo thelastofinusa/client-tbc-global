@@ -53,7 +53,10 @@ const paths = [
 
 export const InvolvedHeroComponent = () => {
   return (
-    <section aria-label="Get Involved" className="bg-secondary relative flex-1 overflow-x-clip">
+    <section
+      aria-label="Get Involved"
+      className="bg-secondary relative flex-1 overflow-x-clip"
+    >
       <Container className="py-16 md:py-24">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
@@ -66,90 +69,107 @@ export const InvolvedHeroComponent = () => {
           </div>
 
           <p className="text-muted-foreground max-w-xs text-sm leading-[1.7] md:text-right">
-            Show up, give back, or build alongside us. Start wherever feels right.
+            Show up, give back, or build alongside us. Start wherever feels
+            right.
           </p>
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-4 md:mt-10 md:grid-cols-3">
-          {paths.map(({ number, tag, icon: Icon, title, description, cta, href, tone }) => {
-            const isPrimary = tone === "primary";
+          {paths.map(
+            ({
+              number,
+              tag,
+              icon: Icon,
+              title,
+              description,
+              cta,
+              href,
+              tone,
+            }) => {
+              const isPrimary = tone === "primary";
 
-            return (
-              <Link
-                key={number}
-                href={href}
-                className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Frame
-                  stacked
-                  spacing="lg"
-                  className="h-full rounded-2xl transition-all duration-200 group-hover:-translate-y-0.5 shadow-lg group-hover:shadow-2xl"
+              return (
+                <Link
+                  key={number}
+                  href={href}
+                  className="group focus-visible:ring-ring block rounded-xl focus-visible:ring-2 focus-visible:outline-none"
                 >
-                  <FramePanel
-                    className={cn(
-                      "flex flex-col justify-between gap-6 px-6 py-7 sm:px-7 rounded-[20px]",
-                      isPrimary && "bg-primary text-primary-foreground border-primary/40",
-                    )}
+                  <Frame
+                    stacked
+                    spacing="lg"
+                    className="h-full rounded-2xl shadow-lg transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-2xl"
                   >
-                    <FrameHeader className="p-0">
-                      <div
-                        className={cn(
-                          "flex items-center gap-2 font-mono text-[10px] font-medium tracking-[0.14em] uppercase",
-                          isPrimary ? "text-primary-foreground/80" : "text-muted-foreground",
-                        )}
-                      >
-                        <Icon
-                          className={cn(
-                            "size-4",
-                            isPrimary ? "text-primary-foreground" : "text-primary",
-                          )}
-                          aria-hidden="true"
-                        />
-                        <span>
-                          {number} · {tag}
-                        </span>
-                      </div>
-                    </FrameHeader>
-
-                    <div>
-                      <FrameTitle
-                        className={cn(
-                          "font-serif text-2xl font-extrabold tracking-[-0.04em] sm:text-3xl",
-                          isPrimary && "text-primary-foreground",
-                        )}
-                      >
-                        {title}
-                      </FrameTitle>
-                      <FrameDescription
-                        className={cn(
-                          "mt-3 text-sm leading-[1.7]",
-                          isPrimary && "text-primary-foreground/85",
-                        )}
-                      >
-                        {description}
-                      </FrameDescription>
-                    </div>
-                  </FramePanel>
-
-                  <FrameFooter
-                    className={cn(
-                      "flex-row items-center justify-between rounded-b-(--frame-radius) px-4 py-2.5 text-sm font-medium",
-                      isPrimary ? "text-foreground" : "text-primary",
-                    )}
-                  >
-                    <span>{cta}</span>
-                    <ArrowRightIcon
-                      size={16}
+                    <FramePanel
                       className={cn(
-                        "transition-transform duration-200 group-hover:translate-x-1",
-                        isPrimary ? "text-primary" : "text-current",
+                        "flex flex-col justify-between gap-6 px-6 py-7 sm:px-7 rounded-[20px]",
+                        isPrimary &&
+                          "bg-primary text-primary-foreground border-primary/40",
                       )}
-                    />
-                  </FrameFooter>
-                </Frame>
-              </Link>
-            );
-          })}
+                    >
+                      <FrameHeader className="p-0">
+                        <div
+                          className={cn(
+                            "flex items-center gap-2 font-mono text-[10px] font-medium tracking-[0.14em] uppercase",
+                            isPrimary
+                              ? "text-primary-foreground/80"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <Icon
+                            className={cn(
+                              "size-4",
+                              isPrimary
+                                ? "text-primary-foreground"
+                                : "text-primary",
+                            )}
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {number} · {tag}
+                          </span>
+                        </div>
+                      </FrameHeader>
+
+                      <div>
+                        <FrameTitle
+                          className={cn(
+                            "font-serif text-2xl font-extrabold tracking-[-0.04em] sm:text-3xl",
+                            isPrimary && "text-primary-foreground",
+                          )}
+                        >
+                          {title}
+                        </FrameTitle>
+                        <FrameDescription
+                          className={cn(
+                            "mt-3 text-sm leading-[1.7]",
+                            isPrimary && "text-primary-foreground/85",
+                          )}
+                        >
+                          {description}
+                        </FrameDescription>
+                      </div>
+                    </FramePanel>
+
+                    <FrameFooter
+                      className={cn(
+                        "flex-row items-center justify-between rounded-b-(--frame-radius) px-4 py-2.5 text-sm font-medium",
+                        isPrimary ? "text-foreground" : "text-primary",
+                      )}
+                    >
+                      <span>{cta}</span>
+                      <ArrowRightIcon
+                        size={16}
+                        className={cn(
+                          "transition-transform duration-200 group-hover:translate-x-1",
+                          isPrimary ? "text-primary" : "text-current",
+                        )}
+                      />
+                    </FrameFooter>
+                  </Frame>
+                </Link>
+              );
+            },
+          )}
         </div>
       </Container>
     </section>

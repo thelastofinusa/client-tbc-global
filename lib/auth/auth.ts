@@ -51,7 +51,10 @@ export const auth = betterAuth({
   // Church fields (role, status, phone...) live in the `members` table, not on the auth user.
   session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
   account: {
-    accountLinking: { enabled: true, trustedProviders: ["google", "email-password"] },
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google", "email-password"],
+    },
   },
   socialProviders: googleProvider,
   emailAndPassword: {

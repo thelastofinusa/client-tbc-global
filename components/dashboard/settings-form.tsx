@@ -58,8 +58,12 @@ export function SettingsForm({ viewer }: SettingsFormProps) {
     birthday: viewerBirthday,
   } = viewer;
 
-  const [baseline, setBaseline] = React.useState<ProfileValues>(() => toProfileValues(viewer));
-  const [values, setValues] = React.useState<ProfileValues>(() => toProfileValues(viewer));
+  const [baseline, setBaseline] = React.useState<ProfileValues>(() =>
+    toProfileValues(viewer),
+  );
+  const [values, setValues] = React.useState<ProfileValues>(() =>
+    toProfileValues(viewer),
+  );
   const [isSavingProfile, setIsSavingProfile] = React.useState(false);
 
   const valuesRef = React.useRef(values);
@@ -85,11 +89,18 @@ export function SettingsForm({ viewer }: SettingsFormProps) {
     if (!wasDirty) {
       setValues(next);
     }
-  }, [viewerFullName, viewerLocation, viewerPhone, viewerAddress, viewerBirthday]);
+  }, [
+    viewerFullName,
+    viewerLocation,
+    viewerPhone,
+    viewerAddress,
+    viewerBirthday,
+  ]);
 
   const normalizedCurrent = normalizeProfileValues(values);
   const normalizedBaseline = normalizeProfileValues(baseline);
-  const isDirty = JSON.stringify(normalizedCurrent) !== JSON.stringify(normalizedBaseline);
+  const isDirty =
+    JSON.stringify(normalizedCurrent) !== JSON.stringify(normalizedBaseline);
 
   function handleFieldChange(field: keyof ProfileValues) {
     return (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -144,8 +155,8 @@ export function SettingsForm({ viewer }: SettingsFormProps) {
               Personal details
             </FrameTitle>
             <FrameDescription className="text-sm leading-relaxed">
-              Update your profile and contact details. Your sign-in email can&apos;t be changed
-              here.
+              Update your profile and contact details. Your sign-in email
+              can&apos;t be changed here.
             </FrameDescription>
           </FrameHeader>
 
@@ -175,7 +186,10 @@ export function SettingsForm({ viewer }: SettingsFormProps) {
                   aria-describedby="settings-email-help"
                   className="bg-background"
                 />
-                <p id="settings-email-help" className="text-muted-foreground text-xs">
+                <p
+                  id="settings-email-help"
+                  className="text-muted-foreground text-xs"
+                >
                   Email is tied to your authenticated account.
                 </p>
               </div>

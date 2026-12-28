@@ -61,7 +61,9 @@ self.addEventListener("activate", (event) => {
         .keys()
         .then((keys) =>
           Promise.all(
-            keys.filter((key) => key.startsWith("tbcg-pwa-")).map((key) => caches.delete(key)),
+            keys
+              .filter((key) => key.startsWith("tbcg-pwa-"))
+              .map((key) => caches.delete(key)),
           ),
         )
         .then(() => self.registration.unregister()),
@@ -73,7 +75,11 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))),
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME)
+            .map((key) => caches.delete(key)),
+        ),
       )
       .then(() => self.clients.claim()),
   );
@@ -94,17 +100,24 @@ self.addEventListener("fetch", (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            caches
+              .open(CACHE_NAME)
+              .then((cache) => cache.put(event.request, copy));
           }
           return response;
         })
-        .catch(() => caches.match(event.request).then((res) => res || caches.match("/"))),
+        .catch(() =>
+          caches.match(event.request).then((res) => res || caches.match("/")),
+        ),
     );
     return;
   }
 
   // Cache-first for static assets
-  if (url.pathname.startsWith("/_next/static/") || CACHEABLE_PATHS.has(url.pathname)) {
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    CACHEABLE_PATHS.has(url.pathname)
+  ) {
     event.respondWith(
       caches.match(event.request).then(
         (cached) =>
@@ -112,7 +125,9 @@ self.addEventListener("fetch", (event) => {
           fetch(event.request).then((response) => {
             if (response.ok) {
               const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+              caches
+                .open(CACHE_NAME)
+                .then((cache) => cache.put(event.request, copy));
             }
             return response;
           }),

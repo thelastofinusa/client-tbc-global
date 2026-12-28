@@ -50,17 +50,21 @@ function DashboardLoadingShell() {
     <SidebarProvider className="relative h-dvh min-h-0 w-full overflow-hidden">
       <Sidebar variant="inset" className="absolute h-full">
         <SidebarHeader>
-          <Skeleton className="h-11 w-full rounded-md bg-card" />
+          <Skeleton className="bg-card h-11 w-full rounded-md" />
         </SidebarHeader>
-        <SidebarContent role="navigation" aria-label="Dashboard navigation" className="pt-2">
+        <SidebarContent
+          role="navigation"
+          aria-label="Dashboard navigation"
+          className="pt-2"
+        >
           {LOADING_GROUP_COUNTS.map((itemCount, index) => (
             <SidebarGroup key={index} className="last-of-type:mt-auto">
-              <Skeleton className="h-3 w-24 rounded-sm  bg-card mb-1" />
+              <Skeleton className="bg-card mb-1 h-3 w-24 rounded-sm" />
               <SidebarGroupContent>
                 <SidebarMenu className="gap-1">
                   {Array.from({ length: itemCount }).map((_, itemIndex) => (
                     <SidebarMenuItem key={itemIndex}>
-                      <Skeleton className="rounded-md bg-card w-full h-10" />
+                      <Skeleton className="bg-card h-10 w-full rounded-md" />
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>
@@ -71,7 +75,7 @@ function DashboardLoadingShell() {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <Skeleton className="rounded-md bg-card w-full h-11" />
+              <Skeleton className="bg-card h-11 w-full rounded-md" />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
@@ -88,27 +92,30 @@ function DashboardLoadingShell() {
               {Array.from({ length: 4 }).map((_, index) => (
                 <Card
                   key={index}
-                  className="space-y-3 p-4 gap-0 bg-sidebar! border-0! shadow-none!"
+                  className="bg-sidebar! gap-0 space-y-3 border-0! p-4 shadow-none!"
                 >
                   <div className="flex items-center justify-between">
-                    <Skeleton className="h-4 w-24 rounded-sm bg-card" />
-                    <Skeleton className="size-5 rounded-md bg-card" />
+                    <Skeleton className="bg-card h-4 w-24 rounded-sm" />
+                    <Skeleton className="bg-card size-5 rounded-md" />
                   </div>
-                  <Skeleton className="h-7 w-20 rounded-md bg-card" />
-                  <Skeleton className="h-3 w-32 rounded-sm bg-card" />
+                  <Skeleton className="bg-card h-7 w-20 rounded-md" />
+                  <Skeleton className="bg-card h-3 w-32 rounded-sm" />
                 </Card>
               ))}
             </div>
 
             {/* Main content / table panel */}
-            <Card className="flex-1 space-y-4 gap-0 p-4 bg-sidebar! border-0! shadow-none!">
+            <Card className="bg-sidebar! flex-1 gap-0 space-y-4 border-0! p-4 shadow-none!">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <Skeleton className="h-9 w-full max-w-xs bg-card rounded-md" />
-                <Skeleton className="h-9 w-24 rounded-md bg-card" />
+                <Skeleton className="bg-card h-9 w-full max-w-xs rounded-md" />
+                <Skeleton className="bg-card h-9 w-24 rounded-md" />
               </div>
               <div className="space-y-3">
                 {Array.from({ length: 5 }).map((_, index) => (
-                  <Skeleton key={index} className="h-12 w-full bg-card rounded-md" />
+                  <Skeleton
+                    key={index}
+                    className="bg-card h-12 w-full rounded-md"
+                  />
                 ))}
               </div>
             </Card>
@@ -123,7 +130,8 @@ async function DashboardShell(props: { children?: React.ReactNode }) {
   const viewer = await getDashboardViewer();
   if (!viewer) return <SignInRedirect />;
 
-  const pendingCount = viewer.baseRole === "super_admin" ? await getPendingCount() : 0;
+  const pendingCount =
+    viewer.baseRole === "super_admin" ? await getPendingCount() : 0;
 
   return (
     <SidebarProvider className="relative h-dvh min-h-0 w-full overflow-hidden">
@@ -152,7 +160,11 @@ async function DashboardShell(props: { children?: React.ReactNode }) {
         <header className="h-14 border-b">
           <Container size="lg" className="size-full">
             <nav className="flex h-full items-center gap-4">
-              <SidebarTrigger variant="outline" size="icon-xs" className="-ml-1" />
+              <SidebarTrigger
+                variant="outline"
+                size="icon-xs"
+                className="-ml-1"
+              />
               <DashboardBreadcrumbs />
               <div className="ml-auto flex items-center gap-2">
                 <Button

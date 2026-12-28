@@ -35,7 +35,12 @@ export function DashboardSidebarNav({
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 isActive={isDashboardActive(item.href, pathname)}
-                render={<Link href={item.href as Route} onClick={() => setOpenMobile(false)} />}
+                render={
+                  <Link
+                    href={item.href as Route}
+                    onClick={() => setOpenMobile(false)}
+                  />
+                }
               >
                 <item.icon aria-hidden="true" />
                 <span>{item.roleLabels?.[role] ?? item.label}</span>

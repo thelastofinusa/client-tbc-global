@@ -25,13 +25,22 @@ export async function getAIProviders(): Promise<AIProviderRow[]> {
     .orderBy(s.aiProviders.fallbackOrder, s.aiProviders.id);
 }
 
-export async function setAIProviderEnabled(provider: string, enabled: boolean): Promise<void> {
-  await db.update(s.aiProviders).set({ enabled }).where(eq(s.aiProviders.provider, provider));
+export async function setAIProviderEnabled(
+  provider: string,
+  enabled: boolean,
+): Promise<void> {
+  await db
+    .update(s.aiProviders)
+    .set({ enabled })
+    .where(eq(s.aiProviders.provider, provider));
 }
 
 export async function reorderAIProviders(order: string[]): Promise<void> {
   const updates = order.map((provider, index) =>
-    db.update(s.aiProviders).set({ fallbackOrder: index }).where(eq(s.aiProviders.provider, provider)),
+    db
+      .update(s.aiProviders)
+      .set({ fallbackOrder: index })
+      .where(eq(s.aiProviders.provider, provider)),
   );
   await Promise.all(updates);
 }

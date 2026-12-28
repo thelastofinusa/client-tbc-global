@@ -99,11 +99,13 @@ export const projectSchema = defineType({
       name: "location",
       title: "Location",
       type: "object",
-      description: "Where this project is taking place, plus an optional map link for directions.",
+      description:
+        "Where this project is taking place, plus an optional map link for directions.",
       initialValue: {
         name: "Kudenda, Kaduna",
         mapProvider: "google-maps",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
+        mapUrl:
+          "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
       },
       fields: [
         defineField({
@@ -138,8 +140,10 @@ export const projectSchema = defineType({
           type: "url",
           description:
             "Full share link to the pin or location (e.g., https://www.google.com/maps/search/?api=1&query=10.47837,7.368477).",
-          initialValue: "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
-          hidden: ({ parent }) => !parent?.mapProvider || parent?.mapProvider === "none",
+          initialValue:
+            "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
+          hidden: ({ parent }) =>
+            !parent?.mapProvider || parent?.mapProvider === "none",
           validation: (Rule) => Rule.uri({ scheme: ["https", "http"] }),
         }),
       ],
@@ -148,7 +152,8 @@ export const projectSchema = defineType({
       name: "timeline",
       title: "Timeline",
       type: "object",
-      description: "Expected or actual schedule for the project. Leave End Date blank if ongoing.",
+      description:
+        "Expected or actual schedule for the project. Leave End Date blank if ongoing.",
       fields: [
         defineField({
           name: "startDate",
@@ -166,9 +171,13 @@ export const projectSchema = defineType({
           options: { dateFormat: "MMM D, YYYY" },
           validation: (Rule) =>
             Rule.custom((endDate, context) => {
-              const startDate = (context.parent as { startDate?: string } | undefined)?.startDate;
+              const startDate = (
+                context.parent as { startDate?: string } | undefined
+              )?.startDate;
               if (!startDate || !endDate) return true;
-              return endDate >= startDate ? true : "End date must be on or after start date.";
+              return endDate >= startDate
+                ? true
+                : "End date must be on or after start date.";
             }),
         }),
       ],
@@ -204,7 +213,8 @@ export const projectSchema = defineType({
       name: "purpose",
       title: "Purpose & Objectives",
       type: "object",
-      description: "Highlight the core goal and specific outcomes the project aims to achieve.",
+      description:
+        "Highlight the core goal and specific outcomes the project aims to achieve.",
       fields: [
         defineField({
           name: "heading",
@@ -284,7 +294,9 @@ export const projectSchema = defineType({
               .integer()
               .min(0)
               .max(100)
-              .error("Completion percentage must be a whole number from 0 to 100."),
+              .error(
+                "Completion percentage must be a whole number from 0 to 100.",
+              ),
         }),
         defineField({
           name: "raisedAmount",
@@ -326,14 +338,16 @@ export const projectSchema = defineType({
                   name: "label",
                   title: "Label",
                   type: "string",
-                  description: "Short name for this milestone (e.g., Complete geological survey).",
+                  description:
+                    "Short name for this milestone (e.g., Complete geological survey).",
                   validation: (Rule) => Rule.required(),
                 }),
                 defineField({
                   name: "completed",
                   title: "Completed",
                   type: "boolean",
-                  description: "Toggle on once this milestone has been finished.",
+                  description:
+                    "Toggle on once this milestone has been finished.",
                   initialValue: false,
                 }),
               ],

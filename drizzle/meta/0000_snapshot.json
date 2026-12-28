@@ -66,9 +66,7 @@
         "ai_providers_provider_unique": {
           "name": "ai_providers_provider_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "provider"
-          ]
+          "columns": ["provider"]
         }
       },
       "policies": {},
@@ -111,11 +109,7 @@
       "compositePrimaryKeys": {
         "ai_usage_visitor_id_feature_day_pk": {
           "name": "ai_usage_visitor_id_feature_day_pk",
-          "columns": [
-            "visitor_id",
-            "feature",
-            "day"
-          ]
+          "columns": ["visitor_id", "feature", "day"]
         }
       },
       "uniqueConstraints": {},
@@ -221,9 +215,7 @@
         "categories_slug_unique": {
           "name": "categories_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -314,12 +306,8 @@
           "tableFrom": "users",
           "tableTo": "user",
           "schemaTo": "neon_auth",
-          "columnsFrom": [
-            "id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -329,9 +317,7 @@
         "users_email_unique": {
           "name": "users_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},

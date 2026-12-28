@@ -31,7 +31,11 @@ export interface ChurchService {
 
 export type SupporterType = "partner" | "sponsor";
 export type SupporterPlan = "weekly" | "monthly" | "one_time";
-export type SupporterStatus = "pledged" | "confirmed" | "declined" | "cancelled";
+export type SupporterStatus =
+  | "pledged"
+  | "confirmed"
+  | "declined"
+  | "cancelled";
 
 export interface Supporter {
   id: string;

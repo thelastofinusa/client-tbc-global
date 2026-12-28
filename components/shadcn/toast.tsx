@@ -35,7 +35,8 @@ const VIEWPORT_POSITION_CLASSES: Record<ToastPosition, string> = {
   "top-center": "top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] sm:w-full",
   "top-right": "top-4 right-4 left-4 sm:left-auto sm:w-full",
   "bottom-left": "bottom-4 left-4 right-4 sm:right-auto sm:w-full",
-  "bottom-center": "bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] sm:w-full",
+  "bottom-center":
+    "bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] sm:w-full",
   "bottom-right": "bottom-4 right-4 left-4 sm:left-auto sm:w-full",
 };
 
@@ -63,15 +64,23 @@ type TypedToastObject<Data extends object = Record<string, unknown>> = Omit<
   type?: ToastType;
 };
 
-type TypedToastManagerAddOptions<Data extends object = Record<string, unknown>> = Omit<
-  Parameters<ReturnType<typeof ToastPrimitive.createToastManager<Data>>["add"]>[0],
+type TypedToastManagerAddOptions<
+  Data extends object = Record<string, unknown>,
+> = Omit<
+  Parameters<
+    ReturnType<typeof ToastPrimitive.createToastManager<Data>>["add"]
+  >[0],
   "type"
 > & {
   type?: ToastType;
 };
 
-type TypedToastManagerUpdateOptions<Data extends object = Record<string, unknown>> = Omit<
-  Parameters<ReturnType<typeof ToastPrimitive.createToastManager<Data>>["update"]>[1],
+type TypedToastManagerUpdateOptions<
+  Data extends object = Record<string, unknown>,
+> = Omit<
+  Parameters<
+    ReturnType<typeof ToastPrimitive.createToastManager<Data>>["update"]
+  >[1],
   "type"
 > & {
   type?: ToastType;
@@ -93,7 +102,10 @@ function createToastManager<
 
 function useToastManager<Data extends object = Record<string, unknown>>() {
   const manager = ToastPrimitive.useToastManager<Data>();
-  return manager as unknown as Omit<typeof manager, "toasts" | "add" | "update"> & {
+  return manager as unknown as Omit<
+    typeof manager,
+    "toasts" | "add" | "update"
+  > & {
     toasts: TypedToastObject<Data>[];
     add: (options: TypedToastManagerAddOptions<Data>) => string;
     update: (id: string, updates: TypedToastManagerUpdateOptions<Data>) => void;
@@ -144,7 +156,9 @@ function Toast({
   const contextPosition = useToastPosition();
   const resolvedPosition = position ?? contextPosition;
   const isTop = resolvedPosition.startsWith("top");
-  const surfaceClass = toastItem.type ? TOAST_SURFACE_CLASSES[toastItem.type] : undefined;
+  const surfaceClass = toastItem.type
+    ? TOAST_SURFACE_CLASSES[toastItem.type]
+    : undefined;
 
   return (
     <ToastPrimitive.Root
@@ -208,17 +222,26 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
   return (
     <ToastPrimitive.Title
       data-slot="toast-title"
-      className={cn("text-xs leading-tight font-medium text-foreground", className)}
+      className={cn(
+        "text-xs leading-tight font-medium text-foreground",
+        className,
+      )}
       {...props}
     />
   );
 }
 
-function ToastDescription({ className, ...props }: ToastPrimitive.Description.Props) {
+function ToastDescription({
+  className,
+  ...props
+}: ToastPrimitive.Description.Props) {
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
-      className={cn("text-[11.5px] leading-normal text-muted-foreground", className)}
+      className={cn(
+        "text-[11.5px] leading-normal text-muted-foreground",
+        className,
+      )}
       {...props}
     />
   );
@@ -269,13 +292,26 @@ function ToastIcon({ type }: { type: ToastType | undefined }) {
         aria-hidden="true"
       />
     ),
-    info: <InfoIcon className="size-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />,
-    warning: (
-      <TriangleAlertIcon className="size-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+    info: (
+      <InfoIcon
+        className="size-4 text-sky-600 dark:text-sky-400"
+        aria-hidden="true"
+      />
     ),
-    error: <OctagonXIcon className="text-destructive size-4" aria-hidden="true" />,
+    warning: (
+      <TriangleAlertIcon
+        className="size-4 text-amber-600 dark:text-amber-400"
+        aria-hidden="true"
+      />
+    ),
+    error: (
+      <OctagonXIcon className="text-destructive size-4" aria-hidden="true" />
+    ),
     loading: (
-      <LoaderIcon className="text-muted-foreground size-4 animate-spin" aria-hidden="true" />
+      <LoaderIcon
+        className="text-muted-foreground size-4 animate-spin"
+        aria-hidden="true"
+      />
     ),
   };
 
@@ -285,7 +321,7 @@ function ToastIcon({ type }: { type: ToastType | undefined }) {
         data-slot="toast-icon"
         className="flex h-6 shrink-0 items-center justify-center [&_svg]:pointer-events-none"
       >
-        <MdRadioButtonChecked className="size-4 text-muted-foreground" />
+        <MdRadioButtonChecked className="text-muted-foreground size-4" />
       </span>
     );
   }
@@ -344,7 +380,9 @@ function Toaster({
   return (
     <ToastPositionContext.Provider value={position}>
       <ToastProvider
-        toastManager={toastManager as unknown as ToastPrimitive.Provider.Props["toastManager"]}
+        toastManager={
+          toastManager as unknown as ToastPrimitive.Provider.Props["toastManager"]
+        }
         {...props}
       >
         {children}

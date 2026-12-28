@@ -2,10 +2,18 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardFooter, CardHeader } from "~/components/shadcn/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "~/components/shadcn/card";
 import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
-import type { ProjectCategoryItem, ProjectQueryResult } from "~/sanity/queries/project.query";
+import type {
+  ProjectCategoryItem,
+  ProjectQueryResult,
+} from "~/sanity/queries/project.query";
 import { Filters } from "./filters";
 
 function ProjectsListSkeleton() {
@@ -29,7 +37,10 @@ function ProjectsListSkeleton() {
       <Container size="lg">
         <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} className="bg-card flex h-full flex-col rounded-2xl p-0">
+            <Card
+              key={i}
+              className="bg-card flex h-full flex-col rounded-2xl p-0"
+            >
               <CardHeader className="border-line flex flex-row items-center justify-between border-b border-dashed px-6 py-4">
                 <div className="flex items-center gap-2.5">
                   <Skeleton className="h-5 w-20 rounded-md" />

@@ -22,8 +22,9 @@ export default function NotFound() {
             </h1>
 
             <p className="text-muted-foreground mt-4 max-w-xl text-sm leading-relaxed sm:text-base">
-              The link may have moved, expired, or been mistyped. You can head back where you came
-              from or check our gathering times in Kudenda, Kaduna.
+              The link may have moved, expired, or been mistyped. You can head
+              back where you came from or check our gathering times in Kudenda,
+              Kaduna.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">

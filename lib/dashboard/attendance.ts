@@ -4,11 +4,21 @@ import { format, parseISO } from "date-fns";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "~/db";
-import { attendanceRecords, attendanceSessions, members, visitors } from "~/db/schema";
+import {
+  attendanceRecords,
+  attendanceSessions,
+  members,
+  visitors,
+} from "~/db/schema";
 import { getServiceById } from "~/lib/data/services";
 import { requireAccess, requireApproved } from "./access";
 import type { CheckInResult, IssueCodeResult } from "./checkin";
-import { isValidCode, issueCode, lagosDate, newTokenSalt } from "./checkin-server";
+import {
+  isValidCode,
+  issueCode,
+  lagosDate,
+  newTokenSalt,
+} from "./checkin-server";
 import { closeExpiredSessions, getAppSettings } from "./data";
 import { audit } from "./side-effects";
 
@@ -21,7 +31,9 @@ async function openSession(input: {
   autoCloseHours: number;
 }) {
   const date = lagosDate();
-  const autoCloseAt = new Date(Date.now() + input.autoCloseHours * 60 * 60 * 1000);
+  const autoCloseAt = new Date(
+    Date.now() + input.autoCloseHours * 60 * 60 * 1000,
+  );
 
   const [created] = await db
     .insert(attendanceSessions)
@@ -63,7 +75,9 @@ async function openSession(input: {
 }
 
 /** Ushers/admins: get the current signed code for a service (opens today's session if needed). */
-export async function issueCheckInCode(serviceId: string): Promise<IssueCodeResult> {
+export async function issueCheckInCode(
+  serviceId: string,
+): Promise<IssueCodeResult> {
   const viewer = await requireAccess("attendance");
 
   const service = await getServiceById(serviceId);
@@ -81,7 +95,10 @@ export async function issueCheckInCode(serviceId: string): Promise<IssueCodeResu
     autoCloseHours: settings.autoCloseAfterHours,
   });
 
-  const { code, expiresAt } = issueCode(session, settings.qrRefreshSeconds * 1000);
+  const { code, expiresAt } = issueCode(
+    session,
+    settings.qrRefreshSeconds * 1000,
+  );
   return {
     ok: true,
     data: {
@@ -98,10 +115,16 @@ export async function issueCheckInCode(serviceId: string): Promise<IssueCodeResu
 }
 
 /** Ushers/admins: close a session and optionally record the total headcount (members plus everyone else). */
-export async function closeAttendanceSession(sessionId: string, headcount?: number) {
+export async function closeAttendanceSession(
+  sessionId: string,
+  headcount?: number,
+) {
   const viewer = await requireAccess("attendance");
 
-  if (headcount !== undefined && (!Number.isInteger(headcount) || headcount < 0)) {
+  if (
+    headcount !== undefined &&
+    (!Number.isInteger(headcount) || headcount < 0)
+  ) {
     throw new Error("Headcount must be a whole number.");
   }
 
@@ -156,17 +179,26 @@ export async function submitCheckIn(input: {
   if (!session) {
     return {
       status: "error",
-      message: "That code isn't valid or has expired. Ask the usher to show the current one.",
+      message:
+        "That code isn't valid or has expired. Ask the usher to show the current one.",
     };
   }
 
   const inserted = await db
     .insert(attendanceRecords)
-    .values({ sessionId: session.id, memberId: viewer.id, method: "scan", status: "present" })
+    .values({
+      sessionId: session.id,
+      memberId: viewer.id,
+      method: "scan",
+      status: "present",
+    })
     .onConflictDoNothing()
     .returning({ id: attendanceRecords.id });
 
-  const service = session.sourceType === "service" ? await getServiceById(session.sourceId) : null;
+  const service =
+    session.sourceType === "service"
+      ? await getServiceById(session.sourceId)
+      : null;
 
   revalidatePath("/dashboard", "layout");
 
@@ -192,14 +224,19 @@ export async function markMemberAttendance(input: {
 }) {
   const viewer = await requireAccess("attendance");
   const status = input.status ?? "present";
-  const isAdmin = viewer.baseRole === "admin" || viewer.baseRole === "super_admin";
+  const isAdmin =
+    viewer.baseRole === "admin" || viewer.baseRole === "super_admin";
 
   if (status === "excused" && !isAdmin) {
     throw new Error("Only admins can excuse an absence.");
   }
 
   const settings = await getAppSettings();
-  if (status === "present" && !settings.allowManualMarking && viewer.baseRole !== "super_admin") {
+  if (
+    status === "present" &&
+    !settings.allowManualMarking &&
+    viewer.baseRole !== "super_admin"
+  ) {
     throw new Error("Manual marking is turned off in settings.");
   }
 
@@ -215,7 +252,8 @@ export async function markMemberAttendance(input: {
     .from(members)
     .where(eq(members.userId, input.memberId))
     .limit(1);
-  if (member?.status !== "approved") throw new Error("Only approved members can be marked.");
+  if (member?.status !== "approved")
+    throw new Error("Only approved members can be marked.");
 
   const note = input.note?.trim() || null;
   await db
@@ -230,12 +268,21 @@ export async function markMemberAttendance(input: {
     })
     .onConflictDoUpdate({
       target: [attendanceRecords.sessionId, attendanceRecords.memberId],
-      set: { status, method: "manual", markedBy: viewer.id, note, checkedInAt: new Date() },
+      set: {
+        status,
+        method: "manual",
+        markedBy: viewer.id,
+        note,
+        checkedInAt: new Date(),
+      },
     });
 
   await audit({
     actorId: viewer.id,
-    action: status === "excused" ? "attendance.excused" : "attendance.marked_manually",
+    action:
+      status === "excused"
+        ? "attendance.excused"
+        : "attendance.marked_manually",
     targetType: "member",
     targetId: input.memberId,
     meta: { sessionId: input.sessionId },
@@ -245,7 +292,11 @@ export async function markMemberAttendance(input: {
 }
 
 /** Ushers and above: add a first-timer or guest to a session (name and phone only). */
-export async function addVisitor(input: { sessionId: string; fullName: string; phone?: string }) {
+export async function addVisitor(input: {
+  sessionId: string;
+  fullName: string;
+  phone?: string;
+}) {
   const viewer = await requireAccess("attendance");
 
   const fullName = input.fullName.trim();

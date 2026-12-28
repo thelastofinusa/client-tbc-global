@@ -44,7 +44,10 @@ function formatTime12h(time?: string): string {
 
 function getBadgeLabel(service: ServiceQueryResult): string {
   if (service.weekday) {
-    return WEEKDAY_SHORT[service.weekday] ?? service.weekday.slice(0, 3).toUpperCase();
+    return (
+      WEEKDAY_SHORT[service.weekday] ??
+      service.weekday.slice(0, 3).toUpperCase()
+    );
   }
   return "WK";
 }
@@ -52,7 +55,9 @@ function getBadgeLabel(service: ServiceQueryResult): string {
 function getTimeLabel(service: ServiceQueryResult): string {
   if (!service.startTime) return "Time TBA";
   const start = formatTime12h(service.startTime);
-  return service.endTime ? `${start} – ${formatTime12h(service.endTime)}` : start;
+  return service.endTime
+    ? `${start} – ${formatTime12h(service.endTime)}`
+    : start;
 }
 
 function ServicesHeroIntro() {
@@ -67,11 +72,16 @@ function ServicesHeroIntro() {
       </h2>
 
       <p className="text-muted-foreground mt-5 max-w-md text-sm leading-[1.75] sm:text-[15px]">
-        Come as you are. Whether it’s your first time or your hundredth, there’s a seat and a warm
-        welcome waiting for you.
+        Come as you are. Whether it’s your first time or your hundredth, there’s
+        a seat and a warm welcome waiting for you.
       </p>
 
-      <Button size="lg" className="mt-8" nativeButton={false} render={<Link href="/services" />}>
+      <Button
+        size="lg"
+        className="mt-8"
+        nativeButton={false}
+        render={<Link href="/services" />}
+      >
         <span>Plan your visit</span>
         <ChevronRightIcon size={16} />
       </Button>
@@ -93,7 +103,7 @@ function GatheringsSkeleton() {
                   <div className="bg-muted h-3.5 w-28 rounded-md motion-safe:animate-pulse" />
                 </div>
               </div>
-              <div className="bg-muted hidden h-5 w-28 rounded-md sm:block motion-safe:animate-pulse" />
+              <div className="bg-muted hidden h-5 w-28 rounded-md motion-safe:animate-pulse sm:block" />
             </FramePanel>
           </li>
         ))}
@@ -116,7 +126,9 @@ export const ServicesHeroComponent = () => {
       })
       .then((data) => {
         if (!active) return;
-        const activeServices = (data.services ?? []).filter((s) => s.isActive !== false);
+        const activeServices = (data.services ?? []).filter(
+          (s) => s.isActive !== false,
+        );
         setServices(activeServices);
       })
       .catch(() => {
@@ -155,18 +167,31 @@ export const ServicesHeroComponent = () => {
               <GatheringsSkeleton />
             ) : gatherings.length === 0 ? (
               <Frame variant="inverse" spacing="lg" className="rounded-2xl">
-                <FramePanel className="border-dashed py-10 text-center rounded-[20px]">
+                <FramePanel className="rounded-[20px] border-dashed py-10 text-center">
                   <FrameDescription>
                     Our schedule is being updated. Check back shortly.
                   </FrameDescription>
                 </FramePanel>
               </Frame>
             ) : (
-              <Frame variant="inverse" stacked spacing="default" className="rounded-2xl shadow-sm">
-                <FramePanel className="p-0 overflow-hidden rounded-[20px]">
+              <Frame
+                variant="inverse"
+                stacked
+                spacing="default"
+                className="rounded-2xl shadow-sm"
+              >
+                <FramePanel className="overflow-hidden rounded-[20px] p-0">
                   <ol className="divide-border divide-y">
                     {gatherings.map(
-                      ({ id, badge, kindLabel, title, time, location, highlight }) => (
+                      ({
+                        id,
+                        badge,
+                        kindLabel,
+                        title,
+                        time,
+                        location,
+                        highlight,
+                      }) => (
                         <li
                           key={id}
                           className={cn(
@@ -227,7 +252,9 @@ export const ServicesHeroComponent = () => {
                                   size={13}
                                   className={cn(
                                     "shrink-0",
-                                    highlight ? "text-primary-foreground" : "text-primary",
+                                    highlight
+                                      ? "text-primary-foreground"
+                                      : "text-primary",
                                   )}
                                   aria-hidden="true"
                                 />
@@ -239,13 +266,17 @@ export const ServicesHeroComponent = () => {
                           <div
                             className={cn(
                               "flex items-center justify-between border-t pt-3 sm:border-t-0 sm:pt-0 sm:text-right",
-                              highlight ? "border-primary-foreground/20" : "border-border/70",
+                              highlight
+                                ? "border-primary-foreground/20"
+                                : "border-border/70",
                             )}
                           >
                             <span
                               className={cn(
                                 "font-mono text-[10px] tracking-[0.14em] uppercase sm:hidden",
-                                highlight ? "text-primary-foreground/75" : "text-muted-foreground",
+                                highlight
+                                  ? "text-primary-foreground/75"
+                                  : "text-muted-foreground",
                               )}
                             >
                               Time
@@ -253,14 +284,18 @@ export const ServicesHeroComponent = () => {
                             <span
                               className={cn(
                                 "inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-[0.04em] whitespace-nowrap",
-                                highlight ? "text-primary-foreground" : "text-foreground",
+                                highlight
+                                  ? "text-primary-foreground"
+                                  : "text-foreground",
                               )}
                             >
                               <ClockIcon
                                 size={13}
                                 className={cn(
                                   "shrink-0",
-                                  highlight ? "text-primary-foreground/80" : "text-primary",
+                                  highlight
+                                    ? "text-primary-foreground/80"
+                                    : "text-primary",
                                 )}
                               />
                               <span>{time}</span>

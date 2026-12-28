@@ -1,4 +1,10 @@
-import { Container, Head, Heading, Html, Preview } from "@react-email/components";
+import {
+  Container,
+  Head,
+  Heading,
+  Html,
+  Preview,
+} from "@react-email/components";
 import type React from "react";
 
 interface ParentEmailProps {

@@ -67,12 +67,16 @@ export async function queryAllServices(): Promise<ServiceQueryResult[]> {
   }
 }
 
-export async function queryServiceBySlug(slug: string): Promise<ServiceQueryResult | null> {
+export async function queryServiceBySlug(
+  slug: string,
+): Promise<ServiceQueryResult | null> {
   if (!slug || slug === "_") return null;
 
   try {
     const record = await sanityQuery<ServiceQueryResult | null>({
-      query: defineQuery(`*[_type == "service" && slug.current == $slug][0] ${SERVICE_PROJECTION}`),
+      query: defineQuery(
+        `*[_type == "service" && slug.current == $slug][0] ${SERVICE_PROJECTION}`,
+      ),
       params: { slug },
     });
     return record ?? null;

@@ -2,14 +2,22 @@ import { Image } from "keltra/image/next";
 import { ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import { RiMapPinRangeLine } from "react-icons/ri";
-import { Frame, FrameDescription, FrameHeader, FramePanel } from "~/components/reui/frame";
+import {
+  Frame,
+  FrameDescription,
+  FrameHeader,
+  FramePanel,
+} from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 
 export const BeliefsHeroComponent = () => {
   return (
-    <section aria-label="Beliefs" className="bg-secondary relative flex-1 overflow-x-clip">
+    <section
+      aria-label="Beliefs"
+      className="bg-secondary relative flex-1 overflow-x-clip"
+    >
       <Container className="py-16 md:py-24">
         {/* Broadsheet masthead */}
         <div className="border-line flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -37,7 +45,7 @@ export const BeliefsHeroComponent = () => {
         <div className="mt-8 md:mt-10">
           <Frame stacked spacing="default" className="rounded-2xl shadow-2xl">
             {/* Photograph panel */}
-            <FramePanel className="relative aspect-video max-h-135 w-full rounded-[20px] overflow-hidden p-0">
+            <FramePanel className="relative aspect-video max-h-135 w-full overflow-hidden rounded-[20px] p-0">
               <Image
                 src="/home-02.jpg"
                 alt="Friends celebrating together at a long table"
@@ -51,22 +59,31 @@ export const BeliefsHeroComponent = () => {
             </FramePanel>
 
             {/* Docked caption strip */}
-            <FramePanel className="flex flex-col justify-between gap-3 px-6 py-4 rounded-[20px] sm:flex-row sm:items-center sm:px-8">
+            <FramePanel className="flex flex-col justify-between gap-3 rounded-[20px] px-6 py-4 sm:flex-row sm:items-center sm:px-8">
               <p className="text-muted-foreground max-w-xl text-sm leading-[1.7]">
-                We are The Burning Church Global, a Christ centred family raising a generation
-                rooted in the Word, formed in Christ, and set ablaze to reflect Him everywhere.
+                We are The Burning Church Global, a Christ centred family
+                raising a generation rooted in the Word, formed in Christ, and
+                set ablaze to reflect Him everywhere.
               </p>
               <span className="text-foreground flex shrink-0 items-center gap-2 text-[10px] font-semibold tracking-[0.12em] uppercase">
-                <RiMapPinRangeLine size={14} className="text-primary" aria-hidden="true" />
+                <RiMapPinRangeLine
+                  size={14}
+                  className="text-primary"
+                  aria-hidden="true"
+                />
                 Kudenda, Kaduna
               </span>
             </FramePanel>
 
             {/* Joined Mission & Vision columns */}
-            <FramePanel className="grid grid-cols-1 divide-y p-0 md:grid-cols-2 md:divide-x rounded-[20px] md:divide-y-0">
+            <FramePanel className="grid grid-cols-1 divide-y rounded-[20px] p-0 md:grid-cols-2 md:divide-x md:divide-y-0">
               <div className="bg-card flex flex-col justify-between">
                 <FrameHeader className="px-6 pt-7 sm:px-8 sm:pt-8">
-                  <Eyebrow label="01 · Mission" className="text-primary" lineClass="bg-border" />
+                  <Eyebrow
+                    label="01 · Mission"
+                    className="text-primary"
+                    lineClass="bg-border"
+                  />
                 </FrameHeader>
 
                 <div className="px-6 pb-7 sm:px-8 sm:pb-8">
@@ -76,8 +93,8 @@ export const BeliefsHeroComponent = () => {
                     Transform our community.
                   </p>
                   <FrameDescription className="mt-4 max-w-md text-sm leading-[1.7]">
-                    Grounded in everyday obedience—showing up for neighbors, families, and the city
-                    around us.
+                    Grounded in everyday obedience—showing up for neighbors,
+                    families, and the city around us.
                   </FrameDescription>
                 </div>
               </div>
@@ -98,7 +115,8 @@ export const BeliefsHeroComponent = () => {
                     burning with purpose.
                   </p>
                   <FrameDescription className="text-primary-foreground/85 mt-4 max-w-md text-sm leading-[1.7]">
-                    Discipleship that outlasts Sunday—shaping conviction, character, and leadership.
+                    Discipleship that outlasts Sunday—shaping conviction,
+                    character, and leadership.
                   </FrameDescription>
                 </div>
               </div>

@@ -23,7 +23,8 @@ export const expressionType = defineType({
         source: "title",
         maxLength: 96,
       },
-      description: "Used to identify special expressions (e.g., weekly-services).",
+      description:
+        "Used to identify special expressions (e.g., weekly-services).",
       validation: (rule) => rule.required(),
     }),
     defineField({

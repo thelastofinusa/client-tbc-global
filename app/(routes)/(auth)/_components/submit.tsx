@@ -58,7 +58,8 @@ function writeLastAuthMethod(method: AuthMethod) {
 
 const MESSAGES: Record<string, string> = {
   invalid_credentials: "Wrong email or password.",
-  user_already_exists: "An account with this email already exists. Sign in instead.",
+  user_already_exists:
+    "An account with this email already exists. Sign in instead.",
   weak_password: "Choose a stronger password (at least 8 characters).",
   INVALID_OTP: "That code isn’t right. Check the email and try again.",
   OTP_EXPIRED: "That code has expired. Send a new one.",
@@ -177,7 +178,9 @@ function FooterItem({
   next: string | null;
   emphasizeLink?: boolean;
 }) {
-  const href = buildHref(config.href, next) as React.ComponentProps<typeof Link>["href"];
+  const href = buildHref(config.href, next) as React.ComponentProps<
+    typeof Link
+  >["href"];
 
   return (
     <p>
@@ -186,7 +189,9 @@ function FooterItem({
         href={href}
         className={cn(
           "underline underline-offset-2",
-          emphasizeLink ? "text-primary font-bold" : "text-foreground font-semibold",
+          emphasizeLink
+            ? "text-primary font-bold"
+            : "text-foreground font-semibold",
         )}
       >
         {config.linkLabel}
@@ -234,7 +239,9 @@ export const AuthForm: React.FC<{
   }, [type, emailFromQuery, form]);
 
   const forgotValues =
-    type === "forgot-password" ? (form.watch() as SchemaType["forgot-password"]) : null;
+    type === "forgot-password"
+      ? (form.watch() as SchemaType["forgot-password"])
+      : null;
   const isOtpStep = forgotValues?.step === "reset";
 
   async function run(kind: AuthMethod, action: () => Promise<unknown>) {
@@ -379,8 +386,9 @@ export const AuthForm: React.FC<{
       if (type === "sign-up") {
         const signUpData = data as SchemaType["sign-up"];
         const fullName =
-          [signUpData.firstName?.trim(), signUpData.lastName?.trim()].filter(Boolean).join(" ") ||
-          "Member";
+          [signUpData.firstName?.trim(), signUpData.lastName?.trim()]
+            .filter(Boolean)
+            .join(" ") || "Member";
 
         const email = signUpData.email.trim();
         const res = await authClient.signUp.email({
@@ -438,7 +446,9 @@ export const AuthForm: React.FC<{
 
   const formLoading = pending !== null || form.formState.isSubmitting;
   const verifyEmailValue =
-    type === "verify-email" ? (form.watch("email" as never) as unknown as string) : "";
+    type === "verify-email"
+      ? (form.watch("email" as never) as unknown as string)
+      : "";
 
   return (
     <Frame stacked className="w-full rounded-2xl shadow-2xl">
@@ -454,7 +464,9 @@ export const AuthForm: React.FC<{
               {type === "sign-in" && (
                 <Link
                   href={
-                    buildHref(forgotPasswordHref, next) as React.ComponentProps<typeof Link>["href"]
+                    buildHref(forgotPasswordHref, next) as React.ComponentProps<
+                      typeof Link
+                    >["href"]
                   }
                   className="text-muted-foreground hover:text-primary font-mono text-[10px] tracking-widest uppercase underline-offset-4 transition-colors hover:underline"
                 >
@@ -471,13 +483,18 @@ export const AuthForm: React.FC<{
               {isOtpStep && forgotValues ? (
                 <>
                   Enter the code emailed to{" "}
-                  <span className="text-foreground font-medium">{forgotValues.email}</span> and
-                  choose a new password.
+                  <span className="text-foreground font-medium">
+                    {forgotValues.email}
+                  </span>{" "}
+                  and choose a new password.
                 </>
               ) : isVerify && emailFromQuery ? (
                 <>
                   Enter the verification code sent to{" "}
-                  <span className="text-foreground font-medium">{emailFromQuery}</span>.
+                  <span className="text-foreground font-medium">
+                    {emailFromQuery}
+                  </span>
+                  .
                 </>
               ) : (
                 copy.description
@@ -531,7 +548,9 @@ export const AuthForm: React.FC<{
                           disabled={formLoading}
                         />
                       </InputGroup>
-                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
                     </Field>
                   )}
                 />
@@ -555,7 +574,9 @@ export const AuthForm: React.FC<{
                           disabled={formLoading}
                         />
                       </InputGroup>
-                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
                     </Field>
                   )}
                 />
@@ -579,10 +600,14 @@ export const AuthForm: React.FC<{
                         aria-invalid={fieldState.invalid}
                         placeholder="you@example.com"
                         autoComplete="email"
-                        disabled={formLoading || (isVerify && Boolean(emailFromQuery))}
+                        disabled={
+                          formLoading || (isVerify && Boolean(emailFromQuery))
+                        }
                       />
                     </InputGroup>
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
                   </Field>
                 )}
               />
@@ -610,7 +635,9 @@ export const AuthForm: React.FC<{
                         className="tracking-widest"
                       />
                     </InputGroup>
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
                   </Field>
                 )}
               />
@@ -631,22 +658,34 @@ export const AuthForm: React.FC<{
                         id={`auth-password-${type}`}
                         type={showPassword ? "text" : "password"}
                         aria-invalid={fieldState.invalid}
-                        placeholder={type === "sign-in" ? "Your password" : "At least 8 characters"}
+                        placeholder={
+                          type === "sign-in"
+                            ? "Your password"
+                            : "At least 8 characters"
+                        }
                         disabled={formLoading}
-                        autoComplete={type === "sign-in" ? "current-password" : "new-password"}
+                        autoComplete={
+                          type === "sign-in"
+                            ? "current-password"
+                            : "new-password"
+                        }
                       />
                       <InputGroupAddon align="inline-end">
                         <InputGroupButton
                           type="button"
                           disabled={formLoading}
-                          aria-label={showPassword ? "Hide password" : "Show password"}
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
                           onClick={() => setShowPassword((prev) => !prev)}
                         >
                           {showPassword ? <ImEye /> : <ImEyeBlocked />}
                         </InputGroupButton>
                       </InputGroupAddon>
                     </InputGroup>
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
                   </Field>
                 )}
               />
@@ -657,7 +696,9 @@ export const AuthForm: React.FC<{
                 role="alert"
                 className="border-destructive/30 bg-destructive/10 rounded-lg border p-3"
               >
-                <p className="text-destructive text-[13px] font-medium">{error}</p>
+                <p className="text-destructive text-[13px] font-medium">
+                  {error}
+                </p>
               </div>
             )}
 
@@ -667,10 +708,18 @@ export const AuthForm: React.FC<{
               disabled={formLoading}
               isLoading={pending === "email" || form.formState.isSubmitting}
               loadingTxt={
-                isOtpStep ? (copy.resetLoadingLabel ?? copy.loadingLabel) : copy.loadingLabel
+                isOtpStep
+                  ? (copy.resetLoadingLabel ?? copy.loadingLabel)
+                  : copy.loadingLabel
               }
-              label={isOtpStep ? (copy.resetSubmitLabel ?? copy.submitLabel) : copy.submitLabel}
-              showLastUsed={isSocialAllowed && lastMethod === "email" && !formLoading}
+              label={
+                isOtpStep
+                  ? (copy.resetSubmitLabel ?? copy.submitLabel)
+                  : copy.submitLabel
+              }
+              showLastUsed={
+                isSocialAllowed && lastMethod === "email" && !formLoading
+              }
               badgeClassName="bg-destructive text-destructive-foreground"
             />
 
@@ -720,7 +769,11 @@ export const AuthForm: React.FC<{
       <FrameFooter className="text-muted-foreground flex-col items-center gap-1.5 px-6 py-4 text-center text-xs sm:px-8 sm:text-[13px]">
         <FooterItem config={copy.footer.primary} next={next} />
         {copy.footer.secondary ? (
-          <FooterItem config={copy.footer.secondary} next={next} emphasizeLink={false} />
+          <FooterItem
+            config={copy.footer.secondary}
+            next={next}
+            emphasizeLink={false}
+          />
         ) : null}
       </FrameFooter>
     </Frame>

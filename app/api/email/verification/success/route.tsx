@@ -8,14 +8,22 @@ export async function POST(req: NextRequest) {
     const { email, name } = await req.json();
 
     if (!email) {
-      return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Missing required fields." },
+        { status: 400 },
+      );
     }
 
     if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
-      return NextResponse.json({ error: "Email is not configured." }, { status: 500 });
+      return NextResponse.json(
+        { error: "Email is not configured." },
+        { status: 500 },
+      );
     }
 
-    const html = await render(<VerificationSuccess email={email} name={name} />);
+    const html = await render(
+      <VerificationSuccess email={email} name={name} />,
+    );
 
     const smtp = nodemailer.createTransport({
       host: "smtp.gmail.com",

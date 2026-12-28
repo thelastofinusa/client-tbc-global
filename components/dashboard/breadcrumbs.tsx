@@ -28,7 +28,8 @@ export function DashboardBreadcrumbs() {
       : segments.map((segment, index) => ({
           href: `/dashboard/${segments.slice(0, index + 1).join("/")}`,
           label:
-            labels[segment] ?? segment.replace(/-/g, " ").replace(/^\w/, (c) => c.toUpperCase()),
+            labels[segment] ??
+            segment.replace(/-/g, " ").replace(/^\w/, (c) => c.toUpperCase()),
         }));
 
   return (
@@ -43,12 +44,16 @@ export function DashboardBreadcrumbs() {
           const isLast = index === crumbs.length - 1;
           return (
             <Fragment key={crumb.href}>
-              <BreadcrumbSeparator className={index === 0 ? "hidden md:block" : undefined} />
+              <BreadcrumbSeparator
+                className={index === 0 ? "hidden md:block" : undefined}
+              />
               <BreadcrumbItem>
                 {isLast ? (
                   <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
                 ) : (
-                  <BreadcrumbLink href={crumb.href}>{crumb.label}</BreadcrumbLink>
+                  <BreadcrumbLink href={crumb.href}>
+                    {crumb.label}
+                  </BreadcrumbLink>
                 )}
               </BreadcrumbItem>
             </Fragment>

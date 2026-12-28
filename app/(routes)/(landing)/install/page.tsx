@@ -67,7 +67,8 @@ const guides: Record<Platform, PlatformGuide> = {
       {
         code: "01",
         title: "Open the Share menu",
-        description: "Tap the Share icon located at the bottom center of Safari.",
+        description:
+          "Tap the Share icon located at the bottom center of Safari.",
         control: "Share",
         icon: ShareIcon,
       },
@@ -81,7 +82,8 @@ const guides: Record<Platform, PlatformGuide> = {
       {
         code: "03",
         title: "Confirm & launch",
-        description: "Tap Add in the top-right corner to place the icon on your home screen.",
+        description:
+          "Tap Add in the top-right corner to place the icon on your home screen.",
         control: "Add",
         icon: CheckIcon,
       },
@@ -97,21 +99,24 @@ const guides: Record<Platform, PlatformGuide> = {
       {
         code: "01",
         title: "Open browser menu",
-        description: "Tap the three-dot menu icon in the top-right corner of Chrome.",
+        description:
+          "Tap the three-dot menu icon in the top-right corner of Chrome.",
         control: "⋮ Menu",
         icon: MoreVerticalIcon,
       },
       {
         code: "02",
         title: "Select Install app",
-        description: "Choose Install app or Add to Home screen from the dropdown list.",
+        description:
+          "Choose Install app or Add to Home screen from the dropdown list.",
         control: "Install app",
         icon: SmartphoneIcon,
       },
       {
         code: "03",
         title: "Confirm installation",
-        description: "Tap Install in the prompt. The app will appear in your app drawer.",
+        description:
+          "Tap Install in the prompt. The app will appear in your app drawer.",
         control: "Install",
         icon: CheckIcon,
       },
@@ -127,7 +132,8 @@ const guides: Record<Platform, PlatformGuide> = {
       {
         code: "01",
         title: "Click the install icon",
-        description: "Look for the install icon on the right side of your browser's address bar.",
+        description:
+          "Look for the install icon on the right side of your browser's address bar.",
         control: "Install",
         icon: DownloadIcon,
       },
@@ -141,7 +147,8 @@ const guides: Record<Platform, PlatformGuide> = {
       {
         code: "03",
         title: "Launch standalone",
-        description: "Click Install to pin it to your dock, taskbar, or applications folder.",
+        description:
+          "Click Install to pin it to your dock, taskbar, or applications folder.",
         control: "Install",
         icon: CheckIcon,
       },
@@ -165,7 +172,8 @@ function detectPlatform(): Platform {
 export default function InstallPage() {
   const [platform, setPlatform] = React.useState<Platform>("desktop");
   const [isInstalled, setIsInstalled] = React.useState(false);
-  const [deferredPrompt, setDeferredPrompt] = React.useState<BeforeInstallPromptEvent | null>(null);
+  const [deferredPrompt, setDeferredPrompt] =
+    React.useState<BeforeInstallPromptEvent | null>(null);
   const [isPrompting, setIsPrompting] = React.useState(false);
 
   React.useEffect(() => {
@@ -258,7 +266,10 @@ export default function InstallPage() {
                               : "text-muted-foreground hover:bg-muted hover:text-foreground",
                           )}
                         >
-                          <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                          <Icon
+                            className="size-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
                           <span>{item.shortLabel}</span>
                         </button>
                       );
@@ -291,9 +302,17 @@ export default function InstallPage() {
 
                   <div className="border-border mt-5 space-y-2.5 border-t pt-5">
                     {perks.map(({ icon: Icon, label }) => (
-                      <div key={label} className="flex items-center gap-2.5 text-xs">
-                        <Icon className="text-primary size-3.5 shrink-0" aria-hidden="true" />
-                        <span className="text-foreground/90 font-medium">{label}</span>
+                      <div
+                        key={label}
+                        className="flex items-center gap-2.5 text-xs"
+                      >
+                        <Icon
+                          className="text-primary size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span className="text-foreground/90 font-medium">
+                          {label}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -306,7 +325,10 @@ export default function InstallPage() {
                         render={<Link href="/" />}
                         className="w-full"
                       >
-                        <CheckCircle2Icon className="size-4" aria-hidden="true" />
+                        <CheckCircle2Icon
+                          className="size-4"
+                          aria-hidden="true"
+                        />
                         <span>Installed — Go Home</span>
                         <ArrowRightIcon className="size-4" aria-hidden="true" />
                       </Button>
@@ -319,11 +341,15 @@ export default function InstallPage() {
                         className="w-full"
                       >
                         <DownloadIcon className="size-4" aria-hidden="true" />
-                        <span>{isPrompting ? "Installing…" : "Install App"}</span>
+                        <span>
+                          {isPrompting ? "Installing…" : "Install App"}
+                        </span>
                       </Button>
                     ) : (
                       <p className="border-border bg-muted/60 text-muted-foreground rounded-lg border px-3.5 py-3 text-xs leading-relaxed">
-                        <strong className="text-foreground font-semibold">{active.browser}:</strong>{" "}
+                        <strong className="text-foreground font-semibold">
+                          {active.browser}:
+                        </strong>{" "}
                         {active.note}
                       </p>
                     )}
@@ -367,7 +393,10 @@ export default function InstallPage() {
                                 {step.title}
                               </h3>
                               <span className="border-border bg-muted text-muted-foreground inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase">
-                                <StepIcon className="text-primary size-3" aria-hidden="true" />
+                                <StepIcon
+                                  className="text-primary size-3"
+                                  aria-hidden="true"
+                                />
                                 <span>{step.control}</span>
                               </span>
                             </div>

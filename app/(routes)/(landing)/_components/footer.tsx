@@ -6,7 +6,13 @@ import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { Suspense } from "react";
-import { FaFacebookF, FaInstagram, FaTiktok, FaXTwitter, FaYoutube } from "react-icons/fa6";
+import {
+  FaFacebookF,
+  FaInstagram,
+  FaTiktok,
+  FaXTwitter,
+  FaYoutube,
+} from "react-icons/fa6";
 import { Button } from "~/components/shadcn/button";
 import { Separator } from "~/components/shadcn/separator";
 import { Container } from "~/components/shared/container";
@@ -48,7 +54,9 @@ const footerSections: FooterSection[] = [
   {
     title: "Explore",
     items: navItems
-      .filter((item) => (item.kind ?? "nav") === "nav" || item.kind === "footer")
+      .filter(
+        (item) => (item.kind ?? "nav") === "nav" || item.kind === "footer",
+      )
       .map(({ path, label, mobileLabel, kind }) => ({
         href: path,
         label,
@@ -60,7 +68,10 @@ const footerSections: FooterSection[] = [
     title: "Community",
     items: navItems
       .filter((item) => item.kind === "login" || item.kind === "join")
-      .sort((a, b) => communityOrder.indexOf(a.path) - communityOrder.indexOf(b.path))
+      .sort(
+        (a, b) =>
+          communityOrder.indexOf(a.path) - communityOrder.indexOf(b.path),
+      )
       .map(({ path, label, mobileLabel, kind }) => ({
         href: path,
         label: communityLabels[path] ?? label,
@@ -71,7 +82,9 @@ const footerSections: FooterSection[] = [
   },
 ];
 
-export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudio = false }) => {
+export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({
+  canAccessStudio = false,
+}) => {
   const pathname = usePathname();
   const [year, setYear] = React.useState<number>(2026);
 
@@ -80,11 +93,14 @@ export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
   }, []);
 
   return (
-    <footer className="relative overflow-hidden bg-card border-t">
+    <footer className="bg-card relative overflow-hidden border-t">
       <Container className="pt-14 pb-8 md:pt-20 md:pb-10">
         <div className="flex flex-col justify-between gap-8 border-b pb-12 md:flex-row md:items-end md:pb-14">
           <div>
-            <Eyebrow label="Your story has a place here" className="text-primary" />
+            <Eyebrow
+              label="Your story has a place here"
+              className="text-primary"
+            />
             <h2 className="mt-4 font-serif text-[clamp(48px,8vw,78px)] leading-[0.85] font-extrabold tracking-[-0.075em]">
               Come as you are.
               <br />
@@ -112,9 +128,10 @@ export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
             <div className="lg:h-10">
               <LogoComponent path="/" className="inline-flex" />
             </div>
-            <p className="text-muted-foreground max-w-sm mb-4 text-sm leading-[1.75]">
-              A generation set on fire. Join Burning Church Global Ministries in Kudenda, Kaduna —
-              Aligned with Christ and reflecting him everywhere.
+            <p className="text-muted-foreground mb-4 max-w-sm text-sm leading-[1.75]">
+              A generation set on fire. Join Burning Church Global Ministries in
+              Kudenda, Kaduna — Aligned with Christ and reflecting him
+              everywhere.
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {socialLinks.map(({ label, href, icon: Icon }) => (
@@ -133,8 +150,11 @@ export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
           </div>
 
           {footerSections.map((section) => (
-            <div key={section.title} className="flex flex-col gap-4 lg:col-span-2">
-              <div className="lg:h-10 flex items-end">
+            <div
+              key={section.title}
+              className="flex flex-col gap-4 lg:col-span-2"
+            >
+              <div className="flex items-end lg:h-10">
                 <Eyebrow label={section.title} className="text-primary" />
               </div>
 
@@ -153,13 +173,19 @@ export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
                       >
                         {item.mobileLabel ? (
                           <>
-                            <span className="sm:hidden">{item.mobileLabel}</span>
-                            <span className="hidden sm:inline">{item.label}</span>
+                            <span className="sm:hidden">
+                              {item.mobileLabel}
+                            </span>
+                            <span className="hidden sm:inline">
+                              {item.label}
+                            </span>
                           </>
                         ) : (
                           <span>{item.label}</span>
                         )}
-                        {section.showArrow && <ArrowUpRightIcon className="size-4" />}
+                        {section.showArrow && (
+                          <ArrowUpRightIcon className="size-4" />
+                        )}
                       </Link>
                     </li>
                   );
@@ -169,7 +195,7 @@ export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
           ))}
 
           <div className="col-span-2 flex flex-col gap-4 lg:col-span-4">
-            <div className="lg:h-10 flex items-end">
+            <div className="flex items-end lg:h-10">
               <Eyebrow label="Where to find us" className="text-primary" />
             </div>
 
@@ -190,7 +216,7 @@ export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
         </div>
 
         <div className="border-t pt-8">
-          <div className="flex flex-col text-muted-foreground justify-between gap-3 text-xs sm:flex-row sm:items-center">
+          <div className="text-muted-foreground flex flex-col justify-between gap-3 text-xs sm:flex-row sm:items-center">
             <p className="flex flex-col gap-1">
               <span>
                 © {year} {siteConfig.title}
@@ -211,17 +237,26 @@ export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
             <div className="flex items-center gap-5">
               <Suspense>
                 <Show when="signed-out">
-                  <Link href="/sign-in" className="hover:text-primary transition-colors">
+                  <Link
+                    href="/sign-in"
+                    className="hover:text-primary transition-colors"
+                  >
                     Member Sign In
                   </Link>
                 </Show>
                 <Show when="signed-in">
-                  <Link href="/dashboard" className="hover:text-primary transition-colors">
+                  <Link
+                    href="/dashboard"
+                    className="hover:text-primary transition-colors"
+                  >
                     Member Portal
                   </Link>
                   {canAccessStudio && (
                     <>
-                      <Separator orientation="vertical" className="my-auto h-3 w-px" />
+                      <Separator
+                        orientation="vertical"
+                        className="my-auto h-3 w-px"
+                      />
                       <Link
                         href={"/studio" as Route}
                         className="hover:text-primary transition-colors"
@@ -233,7 +268,10 @@ export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
                 </Show>
               </Suspense>
               <Separator orientation="vertical" className="my-auto h-3 w-px" />
-              <Link href="/services" className="hover:text-primary transition-colors">
+              <Link
+                href="/services"
+                className="hover:text-primary transition-colors"
+              >
                 Plan a Visit
               </Link>
             </div>

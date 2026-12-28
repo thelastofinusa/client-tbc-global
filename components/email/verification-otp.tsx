@@ -18,9 +18,13 @@ export function VerificationOTP({ otp, email, type }: VerificationOTPProps) {
           : "Sign In";
 
   return (
-    <ParentEmail preview={`Your verification code is ${otp}`} heading="Living Flames">
+    <ParentEmail
+      preview={`Your verification code is ${otp}`}
+      heading="Living Flames"
+    >
       <Text>
-        You requested a <strong>{typeLabel}</strong> code for <strong>{email}</strong>.
+        You requested a <strong>{typeLabel}</strong> code for{" "}
+        <strong>{email}</strong>.
       </Text>
       <Text>Your verification code is:</Text>
       <Body>
@@ -31,7 +35,8 @@ export function VerificationOTP({ otp, email, type }: VerificationOTPProps) {
         </Link>
       </Body>
       <Text>
-        This code will expire shortly. If you didn’t request this, you can safely ignore this email.
+        This code will expire shortly. If you didn’t request this, you can
+        safely ignore this email.
       </Text>
     </ParentEmail>
   );

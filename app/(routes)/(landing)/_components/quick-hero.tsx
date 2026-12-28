@@ -88,7 +88,7 @@ export const QuickHero = ({
           <div className="border-line flex flex-col gap-5 sm:gap-6 sm:pb-10">
             <Eyebrow label={eyebrow} />
 
-            <h1 className="font-serif max-w-lg text-[clamp(36px,10.5vw,64px)] leading-[0.94] font-extrabold tracking-[-0.045em] sm:tracking-[-0.06em]">
+            <h1 className="max-w-lg font-serif text-[clamp(36px,10.5vw,64px)] leading-[0.94] font-extrabold tracking-[-0.045em] sm:tracking-[-0.06em]">
               {title}
             </h1>
 
@@ -108,9 +108,10 @@ export const QuickHero = ({
                       <FramePanel className="flex flex-col gap-4 rounded-[20px] p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-6">
                         <div className="min-w-0 space-y-2.5">
                           <MetaRow items={metaCard.items} />
-                          {metaCard.secondaryItems && metaCard.secondaryItems.length > 0 && (
-                            <MetaRow items={metaCard.secondaryItems} />
-                          )}
+                          {metaCard.secondaryItems &&
+                            metaCard.secondaryItems.length > 0 && (
+                              <MetaRow items={metaCard.secondaryItems} />
+                            )}
                         </div>
 
                         {metaCard.action && (
@@ -224,7 +225,11 @@ export const QuickHeroSkeleton = ({
   hasFooter = false,
 }: QuickHeroSkeletonProps) => {
   return (
-    <section className="relative overflow-hidden" aria-busy="true" aria-label="Loading">
+    <section
+      className="relative overflow-hidden"
+      aria-busy="true"
+      aria-label="Loading"
+    >
       <div className="py-14 md:py-20">
         <Container>
           <div className="border-border flex flex-col gap-5 sm:gap-6 sm:pb-10">
@@ -245,7 +250,7 @@ export const QuickHeroSkeleton = ({
                   </Frame>
                 </div>
               ) : (
-                <div className="min-w-0 max-w-xl flex-1 space-y-4">
+                <div className="max-w-xl min-w-0 flex-1 space-y-4">
                   <div className="space-y-2">
                     <Skeleton className="h-4 w-full rounded-md" />
                     <Skeleton className="h-4 w-11/12 rounded-md" />

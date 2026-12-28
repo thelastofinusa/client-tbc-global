@@ -4,7 +4,10 @@ import { cn } from "cn";
 import { ArrowUpRightIcon, CheckIcon, HeartHandshakeIcon } from "lucide-react";
 import Link from "next/link";
 import React from "react";
-import { MdOutlineRadioButtonChecked, MdOutlineRadioButtonUnchecked } from "react-icons/md";
+import {
+  MdOutlineRadioButtonChecked,
+  MdOutlineRadioButtonUnchecked,
+} from "react-icons/md";
 import {
   Frame,
   FrameDescription,
@@ -52,15 +55,17 @@ const cadenceOptions = [
   "Weekly / Volunteer",
 ] as const;
 
-export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> = ({
-  projectsPromise,
-}) => {
+export const Partners: React.FC<{
+  projectsPromise?: Promise<ProjectOption[]>;
+}> = ({ projectsPromise }) => {
   const [tracks, setTracks] = React.useState<PartnershipTrack[]>([]);
   const [loadingTracks, setLoadingTracks] = React.useState(true);
   const [projects, setProjects] = React.useState<ProjectOption[]>([]);
   const [loadingProjects, setLoadingProjects] = React.useState(true);
   const [selectedTrack, setSelectedTrack] = React.useState<string>("");
-  const [requestType, setRequestType] = React.useState<"partner" | "sponsor">("partner");
+  const [requestType, setRequestType] = React.useState<"partner" | "sponsor">(
+    "partner",
+  );
   const [projectSlug, setProjectSlug] = React.useState("");
   const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -176,8 +181,8 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
           </div>
 
           <p className="text-muted-foreground max-w-sm text-sm leading-[1.7] md:text-right">
-            Pick how you’d like to get involved, share a few details, and our team will follow up
-            personally with next steps.
+            Pick how you’d like to get involved, share a few details, and our
+            team will follow up personally with next steps.
           </p>
         </div>
 
@@ -190,7 +195,10 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
                 {loadingTracks ? (
                   <div className="divide-border divide-y" aria-busy="true">
                     {[0, 1, 2].map((i) => (
-                      <div key={i} className="flex items-start justify-between gap-4 px-6 py-5">
+                      <div
+                        key={i}
+                        className="flex items-start justify-between gap-4 px-6 py-5"
+                      >
                         <div className="flex flex-1 items-baseline gap-4">
                           <Skeleton className="h-3.5 w-6 rounded-md" />
                           <div className="flex-1 space-y-2">
@@ -204,12 +212,16 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
                   </div>
                 ) : tracks.length === 0 ? (
                   <div className="text-muted-foreground px-6 py-8 text-sm">
-                    Partnership tracks are currently being updated. You can still reach out using
-                    the form.
+                    Partnership tracks are currently being updated. You can
+                    still reach out using the form.
                   </div>
                 ) : (
                   <Accordion
-                    value={requestType === "partner" && activeTrack ? [activeTrack.id] : []}
+                    value={
+                      requestType === "partner" && activeTrack
+                        ? [activeTrack.id]
+                        : []
+                    }
                     onValueChange={(values) => {
                       const nextValue = values[values.length - 1] ?? values[0];
                       if (!nextValue) return;
@@ -220,7 +232,9 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
                     className="divide-border divide-y"
                   >
                     {tracks.map((track) => {
-                      const isSelected = activeTrack?.id === track.id && requestType === "partner";
+                      const isSelected =
+                        activeTrack?.id === track.id &&
+                        requestType === "partner";
 
                       return (
                         <AccordionItem
@@ -234,7 +248,8 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
                           <AccordionTrigger
                             className={cn(
                               "group focus-visible:ring-ring w-full cursor-pointer items-start justify-between gap-4 rounded-none px-6 py-5 text-left transition-colors hover:no-underline focus-visible:ring-2 focus-visible:outline-none [&>svg]:hidden",
-                              isSelected && "bg-primary text-primary-foreground",
+                              isSelected &&
+                                "bg-primary text-primary-foreground",
                             )}
                             hideChevrons
                           >
@@ -254,7 +269,7 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
                               </p>
                             </div>
 
-                            <span className="inline-flex shrink-0 mt-1">
+                            <span className="mt-1 inline-flex shrink-0">
                               {isSelected ? (
                                 <MdOutlineRadioButtonChecked
                                   className="size-5"
@@ -276,13 +291,18 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
                               </p>
                               <ul className="border-border space-y-2 border-t pt-4 text-xs md:col-span-5 md:border-t-0 md:border-l md:pt-0 md:pl-5">
                                 {track.perks.map((perk) => (
-                                  <li key={perk} className="flex items-start gap-2">
+                                  <li
+                                    key={perk}
+                                    className="flex items-start gap-2"
+                                  >
                                     <CheckIcon
                                       size={13}
                                       className="text-primary mt-0.5 shrink-0"
                                       aria-hidden="true"
                                     />
-                                    <span className="text-foreground/90 leading-snug">{perk}</span>
+                                    <span className="text-foreground/90 leading-snug">
+                                      {perk}
+                                    </span>
                                   </li>
                                 ))}
                               </ul>
@@ -297,10 +317,16 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
 
               <FrameFooter className="flex-row items-center justify-between gap-4 px-6 py-2.5">
                 <span className="text-muted-foreground font-mono text-[10px] font-medium tracking-[0.12em] uppercase">
-                  {tracks.length > 0 ? `${tracks.length} partnership tracks` : "Tracks"}
+                  {tracks.length > 0
+                    ? `${tracks.length} partnership tracks`
+                    : "Tracks"}
                 </span>
                 <div className="flex items-center gap-2">
-                  <Button size="sm" nativeButton={false} render={<Link href="/projects" />}>
+                  <Button
+                    size="sm"
+                    nativeButton={false}
+                    render={<Link href="/projects" />}
+                  >
                     <span>See our projects</span>
                   </Button>
                   <Button
@@ -333,7 +359,8 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
                     </FrameTitle>
                     <FrameDescription className="mt-2 max-w-md text-sm leading-relaxed">
                       Our team will reach out to{" "}
-                      <strong className="text-foreground">{email}</strong> with next steps.
+                      <strong className="text-foreground">{email}</strong> with
+                      next steps.
                     </FrameDescription>
                   </div>
                   <Button
@@ -357,7 +384,10 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
                         <div className="grid grid-cols-2 gap-2">
                           {(
                             [
-                              ["partner", `Partner with ${getInitials(siteConfig.title)}`],
+                              [
+                                "partner",
+                                `Partner with ${getInitials(siteConfig.title)}`,
+                              ],
                               ["sponsor", "Sponsor a project"],
                             ] as const
                           ).map(([value, label]) => {
@@ -385,14 +415,20 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
                     {/* Context strip showing selected track */}
                     {requestType === "partner" && activeTrack && (
                       <div className="bg-muted flex items-center justify-between rounded-[20px] px-3.5 py-2.5 text-xs">
-                        <span className="text-muted-foreground">Selected track</span>
-                        <span className="text-foreground font-semibold">{activeTrack.name}</span>
+                        <span className="text-muted-foreground">
+                          Selected track
+                        </span>
+                        <span className="text-foreground font-semibold">
+                          {activeTrack.name}
+                        </span>
                       </div>
                     )}
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field>
-                        <FieldLabel htmlFor="partner-name">Full Name</FieldLabel>
+                        <FieldLabel htmlFor="partner-name">
+                          Full Name
+                        </FieldLabel>
                         <Input
                           id="partner-name"
                           type="text"
@@ -405,7 +441,9 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
                       </Field>
 
                       <Field>
-                        <FieldLabel htmlFor="partner-email">Email Address</FieldLabel>
+                        <FieldLabel htmlFor="partner-email">
+                          Email Address
+                        </FieldLabel>
                         <Input
                           id="partner-email"
                           type="email"
@@ -420,7 +458,9 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field>
-                        <FieldLabel htmlFor="partner-phone">Phone / WhatsApp (Optional)</FieldLabel>
+                        <FieldLabel htmlFor="partner-phone">
+                          Phone / WhatsApp (Optional)
+                        </FieldLabel>
                         <Input
                           id="partner-phone"
                           type="tel"
@@ -433,23 +473,36 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
 
                       {requestType === "sponsor" ? (
                         <Field>
-                          <FieldLabel htmlFor="sponsor-project">Sponsor</FieldLabel>
+                          <FieldLabel htmlFor="sponsor-project">
+                            Sponsor
+                          </FieldLabel>
                           {loadingProjects ? (
-                            <Skeleton className="h-12 w-full rounded-md" aria-busy="true" />
+                            <Skeleton
+                              className="h-12 w-full rounded-md"
+                              aria-busy="true"
+                            />
                           ) : (
                             <Select
                               value={projectSlug}
                               onValueChange={(val) => setProjectSlug(val ?? "")}
                               disabled={projects.length === 0}
                             >
-                              <SelectTrigger id="sponsor-project" className="w-full">
+                              <SelectTrigger
+                                id="sponsor-project"
+                                className="w-full"
+                              >
                                 <SelectValue
-                                  placeholder={projects[0]?.title ?? "No active projects"}
+                                  placeholder={
+                                    projects[0]?.title ?? "No active projects"
+                                  }
                                 />
                               </SelectTrigger>
                               <SelectContent>
                                 {projects.map((project) => (
-                                  <SelectItem key={project.slug} value={project.slug}>
+                                  <SelectItem
+                                    key={project.slug}
+                                    value={project.slug}
+                                  >
                                     {project.title}
                                   </SelectItem>
                                 ))}
@@ -459,14 +512,19 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
                         </Field>
                       ) : (
                         <Field>
-                          <FieldLabel htmlFor="partner-cadence">Preferred Cadence</FieldLabel>
+                          <FieldLabel htmlFor="partner-cadence">
+                            Preferred Cadence
+                          </FieldLabel>
                           <Select
                             value={frequency}
                             onValueChange={(val) => {
                               if (val) setFrequency(val);
                             }}
                           >
-                            <SelectTrigger id="partner-cadence" className="w-full">
+                            <SelectTrigger
+                              id="partner-cadence"
+                              className="w-full"
+                            >
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -482,7 +540,9 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
                     </div>
 
                     <Field>
-                      <FieldLabel htmlFor="partner-notes">Notes (Optional)</FieldLabel>
+                      <FieldLabel htmlFor="partner-notes">
+                        Notes (Optional)
+                      </FieldLabel>
                       <Textarea
                         id="partner-notes"
                         rows={3}
@@ -528,7 +588,11 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
             </FramePanel>
 
             <FrameFooter className="flex-row items-center justify-between px-6 py-3 text-[9px] font-medium tracking-[0.12em] uppercase sm:px-8">
-              <span>{requestType === "sponsor" ? "Project Sponsorship" : "Partnership Desk"}</span>
+              <span>
+                {requestType === "sponsor"
+                  ? "Project Sponsorship"
+                  : "Partnership Desk"}
+              </span>
               <span>Personal follow-up</span>
             </FrameFooter>
           </Frame>

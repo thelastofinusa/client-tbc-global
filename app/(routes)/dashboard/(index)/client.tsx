@@ -13,9 +13,17 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "~/components/shadcn/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "~/components/shadcn/avatar";
 import { Button } from "~/components/shadcn/button";
-import { Popover, PopoverContent, PopoverTrigger } from "~/components/shadcn/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/shadcn/popover";
 import { Separator } from "~/components/shadcn/separator";
 import { createToastManager, toast } from "~/components/shadcn/toast";
 import { useRequireVerified } from "~/hooks/use-require-verified";
@@ -32,9 +40,13 @@ export const OverviewClient = () => {
   const [signingOut, setSigningOut] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
   const [signOutOpen, setSignOutOpen] = React.useState(false);
-  const [committedImage, setCommittedImage] = React.useState<string | null>(null);
+  const [committedImage, setCommittedImage] = React.useState<string | null>(
+    null,
+  );
   // Draft preview URL from DiceBear (not saved until user clicks Save)
-  const [draftAvatarUrl, setDraftAvatarUrl] = React.useState<string | null>(null);
+  const [draftAvatarUrl, setDraftAvatarUrl] = React.useState<string | null>(
+    null,
+  );
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const previewUrlRef = React.useRef<string | null>(null);
@@ -42,14 +54,15 @@ export const OverviewClient = () => {
   const user = session?.user ?? null;
   const serverImage = committedImage ?? user?.image ?? null;
 
-  const [optimisticImage, setOptimisticImage] = React.useOptimistic<string | null, string | null>(
-    serverImage,
-    (_current, nextImage) => nextImage,
-  );
+  const [optimisticImage, setOptimisticImage] = React.useOptimistic<
+    string | null,
+    string | null
+  >(serverImage, (_current, nextImage) => nextImage);
 
   const displayedImage = draftAvatarUrl ?? optimisticImage;
 
-  const displayName = user?.name?.trim() || user?.email?.split("@")[0] || "Member";
+  const displayName =
+    user?.name?.trim() || user?.email?.split("@")[0] || "Member";
   const initials = getInitials(displayName);
 
   React.useEffect(() => {
@@ -114,7 +127,9 @@ export const OverviewClient = () => {
         const updateRes = await authClient.updateUser({ image: imageToSave });
         if (updateRes?.error) {
           throw new Error(
-            updateRes.error.message || updateRes.error.code || "Failed to save avatar.",
+            updateRes.error.message ||
+              updateRes.error.code ||
+              "Failed to save avatar.",
           );
         }
 
@@ -136,7 +151,8 @@ export const OverviewClient = () => {
         toast.add({
           type: "error",
           title: "Save failed",
-          description: err instanceof Error ? err.message : "Could not save avatar.",
+          description:
+            err instanceof Error ? err.message : "Could not save avatar.",
         });
       } finally {
         setUploading(false);
@@ -219,7 +235,9 @@ export const OverviewClient = () => {
       const updateRes = await authClient.updateUser({ image: uploadRes.url });
       if (updateRes?.error) {
         throw new Error(
-          updateRes.error.message || updateRes.error.code || "Failed to save avatar.",
+          updateRes.error.message ||
+            updateRes.error.code ||
+            "Failed to save avatar.",
         );
       }
 
@@ -240,7 +258,10 @@ export const OverviewClient = () => {
       toast.add({
         type: "error",
         title: "Upload failed",
-        description: err instanceof Error ? err.message : "Could not update profile picture.",
+        description:
+          err instanceof Error
+            ? err.message
+            : "Could not update profile picture.",
       });
     } finally {
       if (previewUrlRef.current === objectUrl) {
@@ -439,7 +460,9 @@ export const OverviewClient = () => {
                 Toast Preview Controls
               </span>
               <div className="flex flex-wrap gap-1.5">
-                {(["success", "info", "warning", "error", "loading"] as const).map((type) => (
+                {(
+                  ["success", "info", "warning", "error", "loading"] as const
+                ).map((type) => (
                   <Button
                     key={type}
                     type="button"
@@ -492,7 +515,11 @@ export const OverviewClient = () => {
             Email Status
           </p>
           <p className="mt-1.5 text-sm font-medium">
-            {isPending ? "Checking..." : user?.emailVerified ? "Verified" : "Unverified"}
+            {isPending
+              ? "Checking..."
+              : user?.emailVerified
+                ? "Verified"
+                : "Unverified"}
           </p>
         </div>
       </div>

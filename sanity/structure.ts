@@ -32,9 +32,15 @@ export const structure: StructureResolver = (S) =>
           S.list()
             .title("Gatherings")
             .items([
-              S.documentTypeListItem("service").title("Weekly Services").icon(LayersIcon),
-              S.documentTypeListItem("event").title("Events").icon(CalendarDaysIcon),
-              S.documentTypeListItem("expression").title("Expressions").icon(SparklesIcon),
+              S.documentTypeListItem("service")
+                .title("Weekly Services")
+                .icon(LayersIcon),
+              S.documentTypeListItem("event")
+                .title("Events")
+                .icon(CalendarDaysIcon),
+              S.documentTypeListItem("expression")
+                .title("Expressions")
+                .icon(SparklesIcon),
             ]),
         ),
 
@@ -48,15 +54,21 @@ export const structure: StructureResolver = (S) =>
           S.list()
             .title("Projects")
             .items([
-              S.documentTypeListItem("project").title("All Projects").icon(FolderKanbanIcon),
-              S.documentTypeListItem("projectCategory").title("Categories").icon(TagIcon),
+              S.documentTypeListItem("project")
+                .title("All Projects")
+                .icon(FolderKanbanIcon),
+              S.documentTypeListItem("projectCategory")
+                .title("Categories")
+                .icon(TagIcon),
             ]),
         ),
 
       S.divider(),
 
       // Partnership
-      S.documentTypeListItem("partnershipTrack").title("Partnership Tracks").icon(HandHeartIcon),
+      S.documentTypeListItem("partnershipTrack")
+        .title("Partnership Tracks")
+        .icon(HandHeartIcon),
 
       // Auto-include any future document types not listed above
       ...S.documentTypeListItems().filter(

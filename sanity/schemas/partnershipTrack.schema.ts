@@ -20,7 +20,8 @@ export const partnershipTrackSchema = defineType({
       name: "id",
       title: "Track ID / Slug",
       type: "slug",
-      description: "Unique identifier used to select and reference this track in the frontend.",
+      description:
+        "Unique identifier used to select and reference this track in the frontend.",
       options: {
         source: "name",
         maxLength: 64,

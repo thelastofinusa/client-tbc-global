@@ -10,7 +10,10 @@ interface BackButtonProps {
   label?: string;
 }
 
-export function BackButton({ fallbackHref = "/", label = "Go Back" }: BackButtonProps) {
+export function BackButton({
+  fallbackHref = "/",
+  label = "Go Back",
+}: BackButtonProps) {
   const router = useRouter();
 
   const handleBack = () => {

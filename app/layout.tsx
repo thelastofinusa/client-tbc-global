@@ -126,7 +126,10 @@ export default function RootLayout(props: Readonly<LayoutProps<"/">>) {
       className={fontVariables("h-full antialiased bg-background")}
     >
       <body className="flex min-h-full flex-col">
-        <PwaSplash name={siteConfig.slogan} logoSrc={assetPath("/icons/icon-512x512.png")} />
+        <PwaSplash
+          name={siteConfig.slogan}
+          logoSrc={assetPath("/icons/icon-512x512.png")}
+        />
         {props.children}
       </body>
     </html>

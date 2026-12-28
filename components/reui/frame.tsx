@@ -29,7 +29,8 @@ const frameVariants = cva(
   {
     variants: {
       variant: {
-        default: "border border-[var(--frame-border-color)] bg-clip-padding bg-card",
+        default:
+          "border border-[var(--frame-border-color)] bg-clip-padding bg-card",
         inverse:
           "bg-background border border-[var(--frame-border-color)] bg-clip-padding [--frame-panel-bg:color-mix(in_oklch,var(--color-muted)_40%,transparent)]",
         ghost: "",
@@ -79,7 +80,10 @@ function Frame({
 }: React.ComponentProps<"div"> & VariantProps<typeof frameVariants>) {
   return (
     <div
-      className={cn(frameVariants({ variant, spacing, stacked, dense }), className)}
+      className={cn(
+        frameVariants({ variant, spacing, stacked, dense }),
+        className,
+      )}
       data-slot="frame"
       data-spacing={spacing}
       {...props}
@@ -87,7 +91,11 @@ function Frame({
   );
 }
 
-function FramePanel({ className, fit, ...props }: React.ComponentProps<"div"> & { fit?: boolean }) {
+function FramePanel({
+  className,
+  fit,
+  ...props
+}: React.ComponentProps<"div"> & { fit?: boolean }) {
   return (
     <div
       className={cn(
@@ -131,7 +139,10 @@ function FrameTitle({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function FrameDescription({ className, ...props }: React.ComponentProps<"div">) {
+function FrameDescription({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
   return (
     <div
       className={cn("text-muted-foreground text-sm", className)}
@@ -154,4 +165,12 @@ function FrameFooter({ className, ...props }: React.ComponentProps<"footer">) {
   );
 }
 
-export { Frame, FrameDescription, FrameFooter, FrameHeader, FramePanel, FrameTitle, frameVariants };
+export {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+  frameVariants,
+};

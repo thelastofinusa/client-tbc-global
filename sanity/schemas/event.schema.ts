@@ -48,7 +48,8 @@ export const eventSchema = defineType({
       type: "datetime",
       validation: (Rule) =>
         Rule.required().custom((endsAt, context) => {
-          const startsAt = (context.parent as { startsAt?: string } | undefined)?.startsAt;
+          const startsAt = (context.parent as { startsAt?: string } | undefined)
+            ?.startsAt;
           if (!endsAt || !startsAt) return true;
           return new Date(endsAt) >= new Date(startsAt)
             ? true
@@ -66,11 +67,13 @@ export const eventSchema = defineType({
       name: "location",
       title: "Location",
       type: "object",
-      description: "Where this project is taking place, plus an optional map link for directions.",
+      description:
+        "Where this project is taking place, plus an optional map link for directions.",
       initialValue: {
         name: "Kudenda, Kaduna",
         mapProvider: "google-maps",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
+        mapUrl:
+          "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
       },
       fields: [
         defineField({
@@ -105,8 +108,10 @@ export const eventSchema = defineType({
           type: "url",
           description:
             "Full share link to the pin or location (e.g., https://www.google.com/maps/search/?api=1&query=10.47837,7.368477).",
-          initialValue: "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
-          hidden: ({ parent }) => !parent?.mapProvider || parent?.mapProvider === "none",
+          initialValue:
+            "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
+          hidden: ({ parent }) =>
+            !parent?.mapProvider || parent?.mapProvider === "none",
           validation: (Rule) => Rule.uri({ scheme: ["https", "http"] }),
         }),
       ],
@@ -182,7 +187,9 @@ export const eventSchema = defineType({
       media: "bannerImage",
     },
     prepare({ title, startsAt, venue, isCancelled, media }) {
-      const dateLabel = startsAt ? new Date(startsAt).toLocaleDateString("en-NG") : "No date";
+      const dateLabel = startsAt
+        ? new Date(startsAt).toLocaleDateString("en-NG")
+        : "No date";
       return {
         title,
         subtitle: `${dateLabel}${venue ? ` · ${venue}` : ""}${isCancelled ? " · cancelled" : ""}`,

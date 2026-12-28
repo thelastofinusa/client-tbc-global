@@ -18,10 +18,19 @@ export const LogoComponent: React.FC<{
   tone?: LogoTone;
   /** @deprecated Use `tone="auto"` or `tone="original"` instead. */
   grayscale?: boolean;
-}> = ({ path = "/", className, toggleId = "menu", imgSize = 38, tone, grayscale = true }) => {
+}> = ({
+  path = "/",
+  className,
+  toggleId = "menu",
+  imgSize = 38,
+  tone,
+  grayscale = true,
+}) => {
   const { close } = useToggle(toggleId);
   const prefix = siteConfig.title.replace(/\s*Global Ministries$/i, "").trim();
-  const suffix = siteConfig.title.endsWith("Global Ministries") ? "Global Ministries" : "";
+  const suffix = siteConfig.title.endsWith("Global Ministries")
+    ? "Global Ministries"
+    : "";
 
   const resolvedTone: LogoTone = tone ?? (grayscale ? "auto" : "original");
 
@@ -38,7 +47,10 @@ export const LogoComponent: React.FC<{
     <Link
       href={path}
       onClick={close}
-      className={cn("flex items-center gap-2 text-[13px] sm:text-sm", className)}
+      className={cn(
+        "flex items-center gap-2 text-[13px] sm:text-sm",
+        className,
+      )}
     >
       <Image
         src="/icons/favicon-32x32.png"

@@ -42,8 +42,12 @@ export const mockEvents: EventItem[] = [
     id: "evt-school-invasion",
     slug: "school-invasion-programme",
     title: "School Invasion Programme",
-    summary: "Taking the message of Christ into schools through an outreach day.",
-    expression: { title: "School Invasion Programme", slug: "school-invasion-programme" },
+    summary:
+      "Taking the message of Christ into schools through an outreach day.",
+    expression: {
+      title: "School Invasion Programme",
+      slug: "school-invasion-programme",
+    },
     startsAt: "2027-02-12T09:00:00+01:00",
     endsAt: "2027-02-12T13:00:00+01:00",
     venue: "Participating schools, Kaduna",

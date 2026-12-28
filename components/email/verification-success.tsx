@@ -16,13 +16,19 @@ export function VerificationSuccess({ email, name }: VerificationSuccessProps) {
         Your email <strong>{email}</strong> has been successfully verified.
       </Text>
       <Text>
-        You can now sign in to your dashboard. Once a super admin approves your registration, you’ll
-        be able to check in at services and access member features.
+        You can now sign in to your dashboard. Once a super admin approves your
+        registration, you’ll be able to check in at services and access member
+        features.
       </Text>
       <Body>
-        <Link href="https://livingflames.vercel.app/sign-in">Sign in to your dashboard</Link>
+        <Link href="https://livingflames.vercel.app/sign-in">
+          Sign in to your dashboard
+        </Link>
       </Body>
-      <Text>If you didn’t sign up for Living Flames, please contact support immediately.</Text>
+      <Text>
+        If you didn’t sign up for Living Flames, please contact support
+        immediately.
+      </Text>
     </ParentEmail>
   );
 }

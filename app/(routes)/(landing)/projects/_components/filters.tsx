@@ -10,11 +10,19 @@ import { IoMdCheckmarkCircleOutline } from "react-icons/io";
 import { RiMapPinRangeLine } from "react-icons/ri";
 import { Frame } from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
-import { Card, CardContent, CardFooter, CardHeader } from "~/components/shadcn/card";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "~/components/shadcn/card";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 import { urlFor } from "~/sanity/lib/image";
-import type { ProjectCategoryItem, ProjectQueryResult } from "~/sanity/queries/project.query";
+import type {
+  ProjectCategoryItem,
+  ProjectQueryResult,
+} from "~/sanity/queries/project.query";
 
 const RADIUS = 18;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -43,7 +51,8 @@ function formatTimeline(timeline?: ProjectQueryResult["timeline"]): string {
   const start = timeline?.startDate ? new Date(timeline.startDate) : null;
   const end = timeline?.endDate ? new Date(timeline.endDate) : null;
 
-  const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  const fmt = (d: Date) =>
+    d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
 
   if (start && end) return `${fmt(start)} – ${fmt(end)}`;
   if (start) return `Since ${fmt(start)}`;
@@ -57,7 +66,11 @@ function RadialProgress({ percentage }: { percentage: number }) {
 
   return (
     <div className="relative flex size-12 shrink-0 items-center justify-center">
-      <svg viewBox="0 0 44 44" className="size-12 -rotate-90" aria-hidden="true">
+      <svg
+        viewBox="0 0 44 44"
+        className="size-12 -rotate-90"
+        aria-hidden="true"
+      >
         <circle
           cx="22"
           cy="22"
@@ -93,10 +106,18 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
   const totalMilestones = milestones.length;
 
   const thumbSrc = project.bannerImage
-    ? urlFor(project.bannerImage).width(160).height(160).fit("crop").auto("format").url()
+    ? urlFor(project.bannerImage)
+        .width(160)
+        .height(160)
+        .fit("crop")
+        .auto("format")
+        .url()
     : undefined;
-  const thumbAlt = project.bannerImage?.alt || project.title || "Project banner";
-  const statusInfo = project.status ? STATUS_META[project.status] : STATUS_META.active;
+  const thumbAlt =
+    project.bannerImage?.alt || project.title || "Project banner";
+  const statusInfo = project.status
+    ? STATUS_META[project.status]
+    : STATUS_META.active;
   const percentage = project.progress?.percentage ?? 0;
   const supportersCount = project.progress?.supportersCount ?? 0;
   const raisedLabel = formatNairaCompact(project.progress?.raisedAmount);
@@ -106,16 +127,16 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
       : "Open goal";
 
   return (
-    <Card className="flex h-full flex-col gap-0 overflow-visible rounded-2xl hover:shadow-lg shadow-xs transition-all duration-300 hover:-translate-y-1 group relative p-0">
+    <Card className="group relative flex h-full flex-col gap-0 overflow-visible rounded-2xl p-0 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
       {/* Top Dossier Strip */}
       <CardHeader className="relative flex w-full flex-row items-center justify-between gap-2 space-y-0 border-b border-dashed px-6 pt-5 pb-4">
         <span
           aria-hidden="true"
-          className="bg-secondary group-hover:bg-primary transition-colors duration-300 ease-out pointer-events-none absolute top-full -left-3 z-10 size-6 -translate-y-1/2 rounded-full border"
+          className="bg-secondary group-hover:bg-primary pointer-events-none absolute top-full -left-3 z-10 size-6 -translate-y-1/2 rounded-full border transition-colors duration-300 ease-out"
         />
         <span
           aria-hidden="true"
-          className="bg-secondary group-hover:bg-primary transition-colors duration-300 ease-out pointer-events-none absolute top-full -right-3 z-10 size-6 -translate-y-1/2 rounded-full border"
+          className="bg-secondary group-hover:bg-primary pointer-events-none absolute top-full -right-3 z-10 size-6 -translate-y-1/2 rounded-full border transition-colors duration-300 ease-out"
         />
 
         <div className="flex min-w-0 items-center gap-2.5">
@@ -143,12 +164,15 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
           <div className="min-w-0 flex-1">
             {project.location?.name && (
               <div className="text-muted-foreground flex items-center gap-1 text-[11px] font-medium">
-                <RiMapPinRangeLine size={12} className="text-primary shrink-0" />
+                <RiMapPinRangeLine
+                  size={12}
+                  className="text-primary shrink-0"
+                />
                 <span className="truncate">{project.location.name}</span>
               </div>
             )}
 
-            <h2 className="mt-1.5 font-serif text-2xl leading-snug line-clamp-1 font-extrabold tracking-[-0.03em] md:text-3xl">
+            <h2 className="mt-1.5 line-clamp-1 font-serif text-2xl leading-snug font-extrabold tracking-[-0.03em] md:text-3xl">
               {project.slug ? (
                 <Link
                   href={`/projects/${project.slug}`}
@@ -168,7 +192,9 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
                 src={thumbSrc}
                 alt={thumbAlt}
                 width={project.bannerImage?.asset?.metadata?.dimensions?.width}
-                height={project.bannerImage?.asset?.metadata?.dimensions?.height}
+                height={
+                  project.bannerImage?.asset?.metadata?.dimensions?.height
+                }
                 loading="lazy"
                 decoding="async"
                 className="size-full object-cover"
@@ -185,7 +211,7 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
       </CardContent>
 
       {/* Bottom Ledger Metric + Action pinned to bottom */}
-      <CardFooter className="mt-auto flex w-full flex-col items-stretch gap-4 px-6 rounded-b-2xl">
+      <CardFooter className="mt-auto flex w-full flex-col items-stretch gap-4 rounded-b-2xl px-6">
         <div className="flex items-center justify-between gap-3 rounded-xl border p-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <RadialProgress percentage={percentage} />
@@ -194,7 +220,8 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
                 {raisedLabel}
               </p>
               <p className="text-muted-foreground truncate text-[11px]">
-                of {goalLabel} · {supportersCount}+ {supportersCount === 1 ? "partner" : "partners"}
+                of {goalLabel} · {supportersCount}+{" "}
+                {supportersCount === 1 ? "partner" : "partners"}
               </p>
             </div>
           </div>
@@ -204,7 +231,9 @@ function ProjectLedgerCard({ project }: { project: ProjectQueryResult }) {
               <IoMdCheckmarkCircleOutline size={12} className="text-green" />
               {completedMilestones}/{totalMilestones}
             </span>
-            <p className="text-muted-foreground text-[10px] tracking-wider uppercase">Milestones</p>
+            <p className="text-muted-foreground text-[10px] tracking-wider uppercase">
+              Milestones
+            </p>
           </div>
         </div>
 
@@ -249,7 +278,7 @@ export const Filters = ({
       : projects.filter((project) => project.categorySlug === selectedSlug);
 
   return (
-    <section className="py-14 md:py-20 bg-secondary">
+    <section className="bg-secondary py-14 md:py-20">
       <Container>
         <div className="flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-center">
           <div>
@@ -262,7 +291,11 @@ export const Filters = ({
             </p>
           </div>
 
-          <div role="tablist" aria-label="Project categories" className="flex flex-wrap gap-2">
+          <div
+            role="tablist"
+            aria-label="Project categories"
+            className="flex flex-wrap gap-2"
+          >
             <Button
               type="button"
               role="tab"

@@ -22,7 +22,8 @@ export interface NewAccount {
  */
 export async function ensureMember(account: NewAccount) {
   const owner =
-    account.emailVerified && superAdminEmails().includes(account.email.toLowerCase());
+    account.emailVerified &&
+    superAdminEmails().includes(account.email.toLowerCase());
 
   const created = await db
     .insert(members)

@@ -11,7 +11,11 @@ import { IoClose, IoMenuSharp } from "react-icons/io5";
 import { IconSwap, IconSwapItem } from "~/components/chanhdai/icon-swap";
 import { useToggle } from "~/components/providers/toggle";
 import { Button } from "~/components/shadcn/button";
-import { Popover, PopoverContent, PopoverTrigger } from "~/components/shadcn/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/shadcn/popover";
 import { Container } from "~/components/shared/container";
 import { LogoComponent } from "~/components/shared/logo";
 import { Show } from "~/components/shared/show";
@@ -36,7 +40,9 @@ const panelVariants: Variants = {
 
 const links = navItems.filter((item) => (item.kind ?? "nav") === "nav");
 
-export const Header: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudio = false }) => {
+export const Header: React.FC<{ canAccessStudio?: boolean }> = ({
+  canAccessStudio = false,
+}) => {
   const pathname = usePathname();
   const [desktopSignOutOpen, setDesktopSignOutOpen] = React.useState(false);
   const [mobileSignOutOpen, setMobileSignOutOpen] = React.useState(false);
@@ -61,14 +67,23 @@ export const Header: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
   return (
     <>
       <header className="md:bg-background/90 border-border/60 sticky top-0 left-0 z-50 w-full backdrop-blur-md">
-        <Container size="lg" className="flex h-18 items-center justify-between gap-4 md:h-24">
+        <Container
+          size="lg"
+          className="flex h-18 items-center justify-between gap-4 md:h-24"
+        >
           {/* Left: Brand + Inline Nav */}
           <div className="flex min-w-0 items-center gap-6">
             <LogoComponent path="/" className="shrink-0" />
 
-            <span aria-hidden="true" className="bg-border hidden h-5 w-px lg:inline-block" />
+            <span
+              aria-hidden="true"
+              className="bg-border hidden h-5 w-px lg:inline-block"
+            />
 
-            <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+            <nav
+              aria-label="Primary"
+              className="hidden items-center gap-1 lg:flex"
+            >
               {links.map((item) => {
                 const isActive = isActivePath(item.path, pathname);
 
@@ -108,7 +123,11 @@ export const Header: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
                   >
                     Log in
                   </Button>
-                  <Button size="sm" nativeButton={false} render={<Link href="/sign-up" />}>
+                  <Button
+                    size="sm"
+                    nativeButton={false}
+                    render={<Link href="/sign-up" />}
+                  >
                     <span>Join the family</span>
                     <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
                   </Button>
@@ -136,7 +155,10 @@ export const Header: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
                     Dashboard
                   </Button>
 
-                  <Popover open={desktopSignOutOpen} onOpenChange={setDesktopSignOutOpen}>
+                  <Popover
+                    open={desktopSignOutOpen}
+                    onOpenChange={setDesktopSignOutOpen}
+                  >
                     <PopoverTrigger
                       render={
                         <Button
@@ -153,7 +175,8 @@ export const Header: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
                       <div className="space-y-1">
                         <p className="text-sm font-semibold">Sign out?</p>
                         <p className="text-muted-foreground text-xs">
-                          You will need to sign back in to access your dashboard.
+                          You will need to sign back in to access your
+                          dashboard.
                         </p>
                       </div>
 
@@ -230,7 +253,10 @@ export const Header: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
               className="bg-background border-border fixed inset-x-0 top-16 z-40 border-b shadow-lg md:top-[72px] lg:hidden"
             >
               <Container size="lg" className="py-5">
-                <nav aria-label="Mobile" className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                <nav
+                  aria-label="Mobile"
+                  className="grid grid-cols-1 gap-1.5 sm:grid-cols-2"
+                >
                   {links.map((item) => {
                     const isActive = isActivePath(item.path, pathname);
 
@@ -269,12 +295,17 @@ export const Header: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
                       className="border-border/60 bg-card hover:bg-muted/60 text-foreground flex items-center justify-between rounded-lg border px-4 py-3 transition-colors"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold">Content Studio</p>
+                        <p className="truncate text-sm font-semibold">
+                          Content Studio
+                        </p>
                         <p className="text-muted-foreground font-mono text-[10px] tracking-[0.12em] uppercase">
                           Sanity Studio
                         </p>
                       </div>
-                      <ArrowUpRightIcon className="size-4 shrink-0 opacity-70" aria-hidden="true" />
+                      <ArrowUpRightIcon
+                        className="size-4 shrink-0 opacity-70"
+                        aria-hidden="true"
+                      />
                     </Link>
                   )}
                 </nav>
@@ -291,7 +322,10 @@ export const Header: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
                           className="flex-1"
                         >
                           <span>Join the family</span>
-                          <ArrowUpRightIcon className="size-4" aria-hidden="true" />
+                          <ArrowUpRightIcon
+                            className="size-4"
+                            aria-hidden="true"
+                          />
                         </Button>
                         <Button
                           variant="outline"
@@ -316,18 +350,32 @@ export const Header: React.FC<{ canAccessStudio?: boolean }> = ({ canAccessStudi
                         >
                           Go to Dashboard
                         </Button>
-                        <Popover open={mobileSignOutOpen} onOpenChange={setMobileSignOutOpen}>
+                        <Popover
+                          open={mobileSignOutOpen}
+                          onOpenChange={setMobileSignOutOpen}
+                        >
                           <PopoverTrigger
-                            render={<Button type="button" variant="outline" size="lg" />}
+                            render={
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="lg"
+                              />
+                            }
                           >
                             <LogOutIcon className="size-4" aria-hidden="true" />
                             <span>Sign out</span>
                           </PopoverTrigger>
-                          <PopoverContent align="end" side="top" className="w-64 space-y-3 p-4">
+                          <PopoverContent
+                            align="end"
+                            side="top"
+                            className="w-64 space-y-3 p-4"
+                          >
                             <div className="space-y-1">
                               <p className="text-sm font-semibold">Sign out?</p>
                               <p className="text-muted-foreground text-xs">
-                                You will need to sign back in to access your dashboard.
+                                You will need to sign back in to access your
+                                dashboard.
                               </p>
                             </div>
 

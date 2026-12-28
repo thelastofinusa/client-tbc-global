@@ -1,6 +1,11 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "~/db";
-import { auditLog, members, notificationType, notifications } from "~/db/schema";
+import {
+  auditLog,
+  members,
+  notificationType,
+  notifications,
+} from "~/db/schema";
 import type { Role } from "./types";
 
 type NotificationType = (typeof notificationType.enumValues)[number];

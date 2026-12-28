@@ -33,7 +33,10 @@ export const AboutStoryComponent = () => {
       <Container className="py-14 md:py-24">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <Eyebrow label="A church with its doors open" lineClass="bg-primary" />
+            <Eyebrow
+              label="A church with its doors open"
+              lineClass="bg-primary"
+            />
             <h2 className="mt-4 font-serif text-4xl font-extrabold tracking-[-0.06em] sm:text-5xl md:text-6xl md:leading-[1.02]">
               There Is A Place
               <br />
@@ -42,7 +45,8 @@ export const AboutStoryComponent = () => {
           </div>
 
           <p className="text-muted-foreground max-w-xs text-sm leading-[1.7] md:text-right">
-            A family growing together in faith, learning God’s Word, and making room for everyone.
+            A family growing together in faith, learning God’s Word, and making
+            room for everyone.
           </p>
         </div>
 
@@ -50,7 +54,10 @@ export const AboutStoryComponent = () => {
           <FramePanel className="overflow-hidden rounded-[20px] p-0">
             <div className="divide-border grid grid-cols-1 divide-y md:grid-cols-3 md:divide-x md:divide-y-0">
               {storyChapters.map(({ step, label, text }) => (
-                <article key={step} className="flex flex-col justify-between gap-6 p-6 sm:p-8">
+                <article
+                  key={step}
+                  className="flex flex-col justify-between gap-6 p-6 sm:p-8"
+                >
                   <FrameHeader className="flex-row items-center justify-between gap-3 p-0">
                     <span className="text-primary font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
                       {step} · {label}
