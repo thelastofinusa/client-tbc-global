@@ -54,7 +54,7 @@ const MottoStrip: React.FC<{ variant: "mobile" | "desktop" }> = ({ variant }) =>
     return (
       <div
         aria-label="Our motto"
-        className="border-line bg-card -mx-4 mt-6 overflow-hidden border-y py-3 sm:mx-0"
+        className="bg-card -mx-4 mt-6 overflow-hidden border-t py-3 sm:mx-0"
       >
         <motion.div
           className="flex w-max items-center gap-6 pr-6"
@@ -82,7 +82,7 @@ const MottoStrip: React.FC<{ variant: "mobile" | "desktop" }> = ({ variant }) =>
   }
 
   return (
-    <div aria-label="Our motto" className="bg-card border-y">
+    <div aria-label="Our motto" className="bg-card border-t">
       <motion.ol
         variants={mottoContainerVariants}
         initial="hidden"

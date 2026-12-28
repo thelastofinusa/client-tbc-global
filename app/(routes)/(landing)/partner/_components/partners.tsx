@@ -254,12 +254,7 @@ export const Partners: React.FC<{ projectsPromise?: Promise<ProjectOption[]> }> 
                               </p>
                             </div>
 
-                            <span
-                              className={cn(
-                                "inline-flex shrink-0 mt-1 text-foreground",
-                                isSelected && "text-background",
-                              )}
-                            >
+                            <span className="inline-flex shrink-0 mt-1">
                               {isSelected ? (
                                 <MdOutlineRadioButtonChecked
                                   className="size-5"
