@@ -9,9 +9,14 @@ export default function AuthLayout(props: { children: React.ReactNode }) {
         <LogoComponent path="/" className="w-max" />
 
         <nav className="flex items-center gap-4 text-xs">
-          <span className="text-muted-foreground hidden sm:inline">Member Portal</span>
+          <span className="text-muted-foreground hidden sm:inline">
+            Member Portal
+          </span>
           <span className="bg-border hidden h-3 w-px sm:inline-block" />
-          <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors">
+          <Link
+            href="/"
+            className="text-muted-foreground hover:text-foreground transition-colors"
+          >
             Back to Home
           </Link>
         </nav>

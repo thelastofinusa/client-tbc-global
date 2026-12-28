@@ -1,6 +1,11 @@
 import { ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
-import { Frame, FrameDescription, FrameFooter, FramePanel } from "~/components/reui/frame";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FramePanel,
+} from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
@@ -22,8 +27,8 @@ export const ProjectsCalloutComponent = () => {
                 Want to sponsor a drive or volunteer on the ground?
               </h2>
               <FrameDescription className="text-primary-foreground/85 mt-4 max-w-md text-sm leading-[1.7]">
-                Reach out through our partnership page to pledge recurring support or coordinate a
-                visit in Kudenda, Kaduna.
+                Reach out through our partnership page to pledge recurring
+                support or coordinate a visit in Kudenda, Kaduna.
               </FrameDescription>
             </div>
 

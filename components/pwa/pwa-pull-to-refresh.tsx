@@ -40,7 +40,10 @@ export function PwaPullToRefresh() {
     const getScrollTop = () =>
       Math.max(
         0,
-        window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0,
+        window.scrollY ||
+          document.documentElement.scrollTop ||
+          document.body.scrollTop ||
+          0,
       );
 
     const schedulePullUpdate = (nextPull: number) => {
@@ -89,7 +92,8 @@ export function PwaPullToRefresh() {
 
     const handleTouchMove = (e: TouchEvent) => {
       const touch = e.touches[0];
-      if (startYRef.current === null || isRefreshingRef.current || !touch) return;
+      if (startYRef.current === null || isRefreshingRef.current || !touch)
+        return;
 
       if (getScrollTop() > 2) {
         resetPull();
@@ -137,7 +141,9 @@ export function PwaPullToRefresh() {
 
   const progress = Math.min(1, pullDistance / PULL_THRESHOLD);
   const showSpinner = pullDistance > 2 || isRefreshing;
-  const translateY = isRefreshing ? 44 : Math.max(-28, pullDistance * 0.65 - 24);
+  const translateY = isRefreshing
+    ? 44
+    : Math.max(-28, pullDistance * 0.65 - 24);
   const scale = isRefreshing ? 1 : 0.65 + progress * 0.35;
   const opacity = isRefreshing ? 1 : Math.min(1, progress * 1.25);
 
@@ -154,7 +160,11 @@ export function PwaPullToRefresh() {
       className="bg-background/90 text-foreground pointer-events-none fixed top-0 left-1/2 z-50 flex size-9 items-center justify-center rounded-full ring-1 ring-black/10 backdrop-blur-md dark:ring-white/15"
     >
       <LoaderIcon
-        style={isRefreshing ? undefined : { transform: `rotate(${progress * 270}deg)` }}
+        style={
+          isRefreshing
+            ? undefined
+            : { transform: `rotate(${progress * 270}deg)` }
+        }
         className={`text-muted-foreground size-5 ${isRefreshing ? "animate-spin" : ""}`}
       />
     </div>

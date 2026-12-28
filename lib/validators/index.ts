@@ -1,5 +1,10 @@
 import type * as z from "zod";
-import { forgotPasswordSchema, signInSchema, signUpSchema, verifyEmailSchema } from "./auth";
+import {
+  forgotPasswordSchema,
+  signInSchema,
+  signUpSchema,
+  verifyEmailSchema,
+} from "./auth";
 
 export const schema = {
   "sign-in": signInSchema,

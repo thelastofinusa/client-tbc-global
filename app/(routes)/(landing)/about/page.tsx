@@ -20,12 +20,13 @@ export const metadata: Metadata = {
 
 export default function About() {
   return (
-    <div className="flex-1 overflow-x-clip divide-y">
+    <div className="flex-1 divide-y overflow-x-clip">
       <QuickHero
         eyebrow="Living Flames"
         title={
           <>
-            A Generation Set Ablaze For <em className="text-primary not-italic">Christ.</em>
+            A Generation Set Ablaze For{" "}
+            <em className="text-primary not-italic">Christ.</em>
           </>
         }
         description="A Christ-centered family rooted in the Word, growing in purpose, and carrying His life beyond church walls."

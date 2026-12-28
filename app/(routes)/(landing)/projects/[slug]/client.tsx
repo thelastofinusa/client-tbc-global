@@ -8,7 +8,10 @@ import type { ProjectQueryResult } from "~/sanity/queries/project.query";
 import { QuickHero, QuickHeroSkeleton } from "../../_components/quick-hero";
 import { MainContent } from "../_components/content";
 
-const STATUS_LABELS: Record<NonNullable<ProjectQueryResult["status"]>, string> = {
+const STATUS_LABELS: Record<
+  NonNullable<ProjectQueryResult["status"]>,
+  string
+> = {
   planned: "Planned",
   active: "Active",
   completed: "Completed",
@@ -25,11 +28,14 @@ function formatNairaCompact(amount?: number): string {
   }).format(amount);
 }
 
-function formatTimeline(timeline?: ProjectQueryResult["timeline"]): string | null {
+function formatTimeline(
+  timeline?: ProjectQueryResult["timeline"],
+): string | null {
   const start = timeline?.startDate ? new Date(timeline.startDate) : null;
   const end = timeline?.endDate ? new Date(timeline.endDate) : null;
 
-  const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  const fmt = (d: Date) =>
+    d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
 
   if (start && end) return `${fmt(start)} – ${fmt(end)}`;
   if (start) return `Since ${fmt(start)}`;
@@ -86,7 +92,9 @@ export function ProjectDetailsClient({ slug }: { slug: string }) {
   if (notFoundState || !project) {
     return (
       <section className="bg-secondary py-20 text-center">
-        <h1 className="font-serif text-3xl font-extrabold">Project not found</h1>
+        <h1 className="font-serif text-3xl font-extrabold">
+          Project not found
+        </h1>
         <p className="text-muted-foreground mt-2 text-sm">
           This initiative may have been moved or removed.
         </p>
@@ -104,7 +112,8 @@ export function ProjectDetailsClient({ slug }: { slug: string }) {
         .quality(85)
         .url()
     : null;
-  const bannerAlt = project.bannerImage?.alt || project.title || "Project banner";
+  const bannerAlt =
+    project.bannerImage?.alt || project.title || "Project banner";
   const raisedLabel = formatNairaCompact(project.progress?.raisedAmount);
   const goalLabel =
     project.progress?.goalAmount != null
@@ -131,15 +140,22 @@ export function ProjectDetailsClient({ slug }: { slug: string }) {
                 ]
               : []),
             ...(timelineLabel
-              ? [{ icon: <CalendarDaysIcon className="size-4" />, label: timelineLabel }]
+              ? [
+                  {
+                    icon: <CalendarDaysIcon className="size-4" />,
+                    label: timelineLabel,
+                  },
+                ]
               : []),
           ],
           secondaryItems: [
             {
               label: (
                 <>
-                  <strong className="text-foreground font-semibold">{raisedLabel}</strong> of{" "}
-                  {goalLabel} ({percentage}%)
+                  <strong className="text-foreground font-semibold">
+                    {raisedLabel}
+                  </strong>{" "}
+                  of {goalLabel} ({percentage}%)
                 </>
               ),
               icon: null,

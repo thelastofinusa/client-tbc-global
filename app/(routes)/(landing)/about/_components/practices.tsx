@@ -34,18 +34,19 @@ export const AboutPracticesComponent = () => {
           <div>
             <Eyebrow label="What this looks like" lineClass="bg-primary" />
             <h2 className="mt-5 font-serif text-4xl leading-[0.98] font-extrabold tracking-[-0.06em] sm:text-5xl md:text-6xl">
-              Encounter. <em className="text-primary not-italic">Establish.</em> Express.
+              Encounter. <em className="text-primary not-italic">Establish.</em>{" "}
+              Express.
             </h2>
           </div>
 
           <p className="text-muted-foreground max-w-md text-sm leading-[1.8] md:text-right">
-            The journey of becoming more like Christ is reflected in how we gather, how we grow and
-            how we live.
+            The journey of becoming more like Christ is reflected in how we
+            gather, how we grow and how we live.
           </p>
         </div>
 
         {/* Panoramic framed photo */}
-        <Frame spacing="xs" className="mt-8 rounded-2xl md:mt-10 shadow-2xl">
+        <Frame spacing="xs" className="mt-8 rounded-2xl shadow-2xl md:mt-10">
           <FramePanel className="relative aspect-[16/9] w-full overflow-hidden rounded-[20px] p-0 md:aspect-[2.35]">
             <Image
               src="/about-02.jpg"
@@ -67,14 +68,17 @@ export const AboutPracticesComponent = () => {
                   <FramePanel
                     className={cn(
                       "flex w-full flex-col justify-between rounded-[20px] p-6 md:p-7",
-                      isMiddle && "bg-primary text-primary-foreground border-primary/40",
+                      isMiddle &&
+                        "bg-primary text-primary-foreground border-primary/40",
                     )}
                   >
                     <div>
                       <span
                         className={cn(
                           "block font-mono text-[10px] font-semibold tracking-[0.16em] uppercase",
-                          isMiddle ? "text-primary-foreground/80" : "text-primary",
+                          isMiddle
+                            ? "text-primary-foreground/80"
+                            : "text-primary",
                         )}
                       >
                         {number}
@@ -85,7 +89,9 @@ export const AboutPracticesComponent = () => {
                       <p
                         className={cn(
                           "mt-2.5 text-sm leading-[1.7]",
-                          isMiddle ? "text-primary-foreground/85" : "text-muted-foreground",
+                          isMiddle
+                            ? "text-primary-foreground/85"
+                            : "text-muted-foreground",
                         )}
                       >
                         {description}

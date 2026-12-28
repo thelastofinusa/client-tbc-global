@@ -1,5 +1,16 @@
 import { format, parseISO } from "date-fns";
-import { and, count, desc, eq, gte, inArray, isNotNull, lt, max, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  lt,
+  max,
+  sql,
+} from "drizzle-orm";
 import { db } from "~/db";
 import {
   appSettings,
@@ -22,17 +33,23 @@ import type {
   SupporterType,
 } from "./types";
 
-const isoDay = (value: Date | null) => (value ? value.toISOString().slice(0, 10) : null);
+const isoDay = (value: Date | null) =>
+  value ? value.toISOString().slice(0, 10) : null;
 
 const asRole = (value: string): Role =>
   (ROLES as string[]).includes(value) ? (value as Role) : "attendee";
 
 const asStatus = (value: string): MemberStatus =>
-  value === "approved" || value === "suspended" || value === "rejected" ? value : "pending";
+  value === "approved" || value === "suspended" || value === "rejected"
+    ? value
+    : "pending";
 
 function splitName(fullName: string) {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
-  return { firstName: parts[0] ?? "Member", lastName: parts.slice(1).join(" ") };
+  return {
+    firstName: parts[0] ?? "Member",
+    lastName: parts.slice(1).join(" "),
+  };
 }
 
 /* ───────────────────────── Settings and housekeeping ───────────────────────── */
@@ -41,11 +58,19 @@ export type AppSettings = typeof appSettings.$inferSelect;
 
 /** Returns the single settings row, creating it with defaults on first use. */
 export async function getAppSettings(): Promise<AppSettings> {
-  const [row] = await db.select().from(appSettings).where(eq(appSettings.id, 1)).limit(1);
+  const [row] = await db
+    .select()
+    .from(appSettings)
+    .where(eq(appSettings.id, 1))
+    .limit(1);
   if (row) return row;
 
   await db.insert(appSettings).values({ id: 1 }).onConflictDoNothing();
-  const [created] = await db.select().from(appSettings).where(eq(appSettings.id, 1)).limit(1);
+  const [created] = await db
+    .select()
+    .from(appSettings)
+    .where(eq(appSettings.id, 1))
+    .limit(1);
   if (!created) throw new Error("Could not load app settings.");
   return created;
 }
@@ -70,18 +95,33 @@ export async function closeExpiredSessions() {
  * Share of closed sessions in the last 8 weeks a member was present at,
  * counting only sessions opened after they were approved.
  */
-async function attendanceRates(starts: Map<string, Date>): Promise<Map<string, number>> {
+async function attendanceRates(
+  starts: Map<string, Date>,
+): Promise<Map<string, number>> {
   const rates = new Map<string, number>();
-  const since = new Date(Date.now() - 56 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const since = new Date(Date.now() - 56 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
 
   const sessions = await db
-    .select({ id: attendanceSessions.id, openedAt: attendanceSessions.openedAt })
+    .select({
+      id: attendanceSessions.id,
+      openedAt: attendanceSessions.openedAt,
+    })
     .from(attendanceSessions)
-    .where(and(eq(attendanceSessions.status, "closed"), gte(attendanceSessions.sessionDate, since)));
+    .where(
+      and(
+        eq(attendanceSessions.status, "closed"),
+        gte(attendanceSessions.sessionDate, since),
+      ),
+    );
   if (sessions.length === 0) return rates;
 
   const records = await db
-    .select({ memberId: attendanceRecords.memberId, sessionId: attendanceRecords.sessionId })
+    .select({
+      memberId: attendanceRecords.memberId,
+      sessionId: attendanceRecords.sessionId,
+    })
     .from(attendanceRecords)
     .where(
       and(
@@ -105,7 +145,9 @@ async function attendanceRates(starts: Map<string, Date>): Promise<Map<string, n
   for (const [memberId, start] of starts) {
     const eligible = sessions.filter((s) => s.openedAt >= start);
     if (eligible.length === 0) continue;
-    const present = eligible.filter((s) => presentBy.get(memberId)?.has(s.id)).length;
+    const present = eligible.filter((s) =>
+      presentBy.get(memberId)?.has(s.id),
+    ).length;
     rates.set(memberId, Math.round((present / eligible.length) * 100));
   }
   return rates;
@@ -113,13 +155,22 @@ async function attendanceRates(starts: Map<string, Date>): Promise<Map<string, n
 
 async function lastPresentDates(): Promise<Map<string, Date>> {
   const rows = await db
-    .select({ memberId: attendanceRecords.memberId, last: max(attendanceRecords.checkedInAt) })
+    .select({
+      memberId: attendanceRecords.memberId,
+      last: max(attendanceRecords.checkedInAt),
+    })
     .from(attendanceRecords)
-    .where(and(eq(attendanceRecords.status, "present"), isNotNull(attendanceRecords.memberId)))
+    .where(
+      and(
+        eq(attendanceRecords.status, "present"),
+        isNotNull(attendanceRecords.memberId),
+      ),
+    )
     .groupBy(attendanceRecords.memberId);
 
   const map = new Map<string, Date>();
-  for (const row of rows) if (row.memberId && row.last) map.set(row.memberId, row.last);
+  for (const row of rows)
+    if (row.memberId && row.last) map.set(row.memberId, row.last);
   return map;
 }
 
@@ -132,9 +183,15 @@ export async function getMembers(): Promise<Member[]> {
     .orderBy(desc(members.createdAt));
 
   const starts = new Map(
-    rows.map(({ member }) => [member.userId, member.approvedAt ?? member.createdAt]),
+    rows.map(({ member }) => [
+      member.userId,
+      member.approvedAt ?? member.createdAt,
+    ]),
   );
-  const [rates, lastSeen] = await Promise.all([attendanceRates(starts), lastPresentDates()]);
+  const [rates, lastSeen] = await Promise.all([
+    attendanceRates(starts),
+    lastPresentDates(),
+  ]);
 
   return rows.map(({ account, member }) => {
     const { firstName, lastName } = splitName(member.fullName || account.name);
@@ -157,7 +214,10 @@ export async function getMembers(): Promise<Member[]> {
 }
 
 export async function getPendingCount(): Promise<number> {
-  const [row] = await db.select({ n: count() }).from(members).where(eq(members.status, "pending"));
+  const [row] = await db
+    .select({ n: count() })
+    .from(members)
+    .where(eq(members.status, "pending"));
   return row?.n ?? 0;
 }
 
@@ -182,7 +242,10 @@ export async function getAttendanceSnapshot(): Promise<AttendanceSnapshot> {
   const recent = await db
     .select()
     .from(attendanceSessions)
-    .orderBy(desc(attendanceSessions.sessionDate), desc(attendanceSessions.openedAt))
+    .orderBy(
+      desc(attendanceSessions.sessionDate),
+      desc(attendanceSessions.openedAt),
+    )
     .limit(8);
 
   const last = recent[0];
@@ -204,24 +267,38 @@ export async function getAttendanceSnapshot(): Promise<AttendanceSnapshot> {
     db
       .select({ sessionId: attendanceRecords.sessionId, n: count() })
       .from(attendanceRecords)
-      .where(and(inArray(attendanceRecords.sessionId, ids), eq(attendanceRecords.status, "present")))
+      .where(
+        and(
+          inArray(attendanceRecords.sessionId, ids),
+          eq(attendanceRecords.status, "present"),
+        ),
+      )
       .groupBy(attendanceRecords.sessionId),
     db
       .select({ memberId: attendanceRecords.memberId })
       .from(attendanceRecords)
-      .where(and(eq(attendanceRecords.sessionId, last.id), isNotNull(attendanceRecords.memberId))),
+      .where(
+        and(
+          eq(attendanceRecords.sessionId, last.id),
+          isNotNull(attendanceRecords.memberId),
+        ),
+      ),
     getAppSettings(),
     getMembers(),
   ]);
 
-  const perSession = new Map(counts.map((row) => [row.sessionId, Number(row.n)]));
+  const perSession = new Map(
+    counts.map((row) => [row.sessionId, Number(row.n)]),
+  );
   const seen = new Set(seenRows.map((row) => row.memberId));
 
   const absent = allMembers.filter(
     (m) =>
       m.status === "approved" &&
       !seen.has(m.id) &&
-      (!settings.absencesFromApproval || !m.approvedAt || new Date(m.approvedAt) <= last.openedAt),
+      (!settings.absencesFromApproval ||
+        !m.approvedAt ||
+        new Date(m.approvedAt) <= last.openedAt),
   );
 
   return {
@@ -229,7 +306,9 @@ export async function getAttendanceSnapshot(): Promise<AttendanceSnapshot> {
     lastSessionId: last.id,
     lastSessionTitle: last.sourceTitle,
     presentCount: perSession.get(last.id) ?? 0,
-    previousCount: recent[1] ? (perSession.get(recent[1].id) ?? 0) : (perSession.get(last.id) ?? 0),
+    previousCount: recent[1]
+      ? (perSession.get(recent[1].id) ?? 0)
+      : (perSession.get(last.id) ?? 0),
     headcount: last.headcount,
     absent,
     trend: [...recent].reverse().map((s) => ({
@@ -240,7 +319,9 @@ export async function getAttendanceSnapshot(): Promise<AttendanceSnapshot> {
 }
 
 /** Who has checked in to a session. Names only, safe to show to ushers. */
-export async function getSessionRoster(sessionId: string): Promise<SessionRosterEntry[]> {
+export async function getSessionRoster(
+  sessionId: string,
+): Promise<SessionRosterEntry[]> {
   const [memberRows, visitorRows] = await Promise.all([
     db
       .select({
@@ -267,8 +348,16 @@ export async function getSessionRoster(sessionId: string): Promise<SessionRoster
   ]);
 
   return [
-    ...memberRows.map((row) => ({ ...row, at: row.at.getTime(), isVisitor: false })),
-    ...visitorRows.map((row) => ({ ...row, at: row.at.getTime(), isVisitor: true })),
+    ...memberRows.map((row) => ({
+      ...row,
+      at: row.at.getTime(),
+      isVisitor: false,
+    })),
+    ...visitorRows.map((row) => ({
+      ...row,
+      at: row.at.getTime(),
+      isVisitor: true,
+    })),
   ].sort((a, b) => b.at - a.at);
 }
 
@@ -287,7 +376,10 @@ export async function getMyAttendance(userId: string) {
     db
       .select({ record: attendanceRecords, session: attendanceSessions })
       .from(attendanceRecords)
-      .innerJoin(attendanceSessions, eq(attendanceSessions.id, attendanceRecords.sessionId))
+      .innerJoin(
+        attendanceSessions,
+        eq(attendanceSessions.id, attendanceRecords.sessionId),
+      )
       .where(eq(attendanceRecords.memberId, userId))
       .orderBy(desc(attendanceRecords.checkedInAt))
       .limit(100),
@@ -299,7 +391,9 @@ export async function getMyAttendance(userId: string) {
   ]);
 
   const rates = profile
-    ? await attendanceRates(new Map([[userId, profile.approvedAt ?? profile.createdAt]]))
+    ? await attendanceRates(
+        new Map([[userId, profile.approvedAt ?? profile.createdAt]]),
+      )
     : new Map<string, number>();
 
   const lastPresent = rows.find((row) => row.record.status === "present");
@@ -333,7 +427,10 @@ export async function getSupporters(type: SupporterType): Promise<Supporter[]> {
       paid: sql<number>`coalesce(sum(${supporterPayments.amountKobo}), 0)::float8`,
     })
     .from(supporters)
-    .leftJoin(supporterPayments, eq(supporterPayments.supporterId, supporters.id))
+    .leftJoin(
+      supporterPayments,
+      eq(supporterPayments.supporterId, supporters.id),
+    )
     .where(eq(supporters.type, type))
     .groupBy(supporters.id)
     .orderBy(desc(supporters.createdAt));
@@ -365,7 +462,10 @@ async function countByType(status: "pledged" | "confirmed") {
     .groupBy(supporters.type);
 
   const lookup = new Map(rows.map((row) => [row.type, Number(row.n)]));
-  return { sponsors: lookup.get("sponsor") ?? 0, partners: lookup.get("partner") ?? 0 };
+  return {
+    sponsors: lookup.get("sponsor") ?? 0,
+    partners: lookup.get("partner") ?? 0,
+  };
 }
 
 /** Pledges still waiting for an admin to check the bank. */
@@ -376,7 +476,10 @@ export const getTotalSubmissionCounts = () => countByType("confirmed");
 
 export async function getImpactCounts() {
   const [[row], supportersCount] = await Promise.all([
-    db.select({ n: count() }).from(members).where(eq(members.status, "approved")),
+    db
+      .select({ n: count() })
+      .from(members)
+      .where(eq(members.status, "approved")),
     getTotalSubmissionCounts(),
   ]);
   return { members: row?.n ?? 0, ...supportersCount };
@@ -393,10 +496,17 @@ export async function getMyNotifications(userId: string, limit = 20) {
     .limit(limit);
 }
 
-export async function getUnreadNotificationCount(userId: string): Promise<number> {
+export async function getUnreadNotificationCount(
+  userId: string,
+): Promise<number> {
   const [row] = await db
     .select({ n: count() })
     .from(notifications)
-    .where(and(eq(notifications.userId, userId), sql`${notifications.readAt} IS NULL`));
+    .where(
+      and(
+        eq(notifications.userId, userId),
+        sql`${notifications.readAt} IS NULL`,
+      ),
+    );
   return row?.n ?? 0;
 }

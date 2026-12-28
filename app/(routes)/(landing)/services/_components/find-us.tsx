@@ -1,6 +1,11 @@
 /** biome-ignore-all lint/a11y/useAnchorContent: <explanation> */
 import { ArrowUpRightIcon, MapPinIcon } from "lucide-react";
-import { Frame, FrameDescription, FrameFooter, FramePanel } from "~/components/reui/frame";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FramePanel,
+} from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
@@ -23,8 +28,9 @@ export const FindUs = () => {
                   <span className="text-primary">waiting for you.</span>
                 </h2>
                 <FrameDescription className="mt-4 text-sm leading-[1.75]">
-                  Join us in Kudenda, Kaduna. Arrive 10 to 15 minutes early so we can welcome you,
-                  introduce you around, and help you feel right at home.
+                  Join us in Kudenda, Kaduna. Arrive 10 to 15 minutes early so
+                  we can welcome you, introduce you around, and help you feel
+                  right at home.
                 </FrameDescription>
               </div>
 
@@ -32,7 +38,11 @@ export const FindUs = () => {
                 className="w-full sm:w-max"
                 nativeButton={false}
                 render={
-                  <a href={siteConfig.map.direction} target="_blank" rel="noopener noreferrer" />
+                  <a
+                    href={siteConfig.map.direction}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
                 }
               >
                 <span>Get directions</span>
@@ -42,7 +52,11 @@ export const FindUs = () => {
 
             <FrameFooter className="text-muted-foreground flex-row items-center justify-between px-6 py-3.5 text-[10px] font-medium tracking-[0.12em] uppercase">
               <span className="flex items-center gap-1.5">
-                <MapPinIcon size={13} className="text-primary shrink-0" aria-hidden="true" />
+                <MapPinIcon
+                  size={13}
+                  className="text-primary shrink-0"
+                  aria-hidden="true"
+                />
                 <span className="text-foreground">Kudenda, Kaduna</span>
               </span>
               <span>Open every week</span>

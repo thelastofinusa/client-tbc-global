@@ -6,8 +6,16 @@ import { GoSponsorTiers } from "react-icons/go";
 import { HiCalendarDays, HiOutlineUsers } from "react-icons/hi2";
 import { LuBadgeCheck, LuScanQrCode } from "react-icons/lu";
 import { MdHistory } from "react-icons/md";
-import { PiCircleDashed, PiProjectorScreenChart, PiQrCode } from "react-icons/pi";
-import { canAccess, type DashboardSection, type Role } from "~/lib/dashboard/access-control";
+import {
+  PiCircleDashed,
+  PiProjectorScreenChart,
+  PiQrCode,
+} from "react-icons/pi";
+import {
+  canAccess,
+  type DashboardSection,
+  type Role,
+} from "~/lib/dashboard/access-control";
 
 export type DashboardNavItemType = {
   label: string;
@@ -127,7 +135,8 @@ export const dashboardNav: DashboardNavGroup[] = [
         section: "partners",
         href: "/dashboard/partners",
         icon: FaRegHandshake,
-        description: "Manage kingdom partners, recurring commitments, and partnership records.",
+        description:
+          "Manage kingdom partners, recurring commitments, and partnership records.",
         alternates: { canonical: "/dashboard/partners" },
       },
     ],
@@ -149,7 +158,9 @@ export const dashboardNav: DashboardNavGroup[] = [
 ];
 
 export const dashboardNavData = (href: Route) =>
-  dashboardNav.flatMap((group) => group.items).find((item) => item.href === href);
+  dashboardNav
+    .flatMap((group) => group.items)
+    .find((item) => item.href === href);
 
 export function navForRole(role: Role): DashboardNavGroup[] {
   return dashboardNav

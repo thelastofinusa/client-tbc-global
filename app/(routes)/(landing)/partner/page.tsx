@@ -3,12 +3,13 @@ import { Partners } from "./_components/partners";
 
 export default function Partner() {
   return (
-    <div className="flex-1 overflow-x-clip divide-y">
+    <div className="flex-1 divide-y overflow-x-clip">
       <QuickHero
         eyebrow="Partner With Us"
         title={
           <>
-            Together in faith, <em className="text-primary not-italic">partners in grace.</em>
+            Together in faith,{" "}
+            <em className="text-primary not-italic">partners in grace.</em>
           </>
         }
         description="Partnership is how we sustain weekly gatherings, serve families in Kudenda, Kaduna, and grow practical initiatives year-round."

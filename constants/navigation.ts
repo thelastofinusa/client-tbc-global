@@ -77,7 +77,8 @@ export const navItems: NavItemType[] = [
     label: "Forgot password",
     path: "/forgot-password",
     kind: "auth",
-    description: "Request a one-time reset code to recover your The Burning Church Global account.",
+    description:
+      "Request a one-time reset code to recover your The Burning Church Global account.",
     alternates: { canonical: "/forgot-password" },
   },
   {
@@ -92,9 +93,11 @@ export const navItems: NavItemType[] = [
     mobileLabel: "Get App",
     path: "/install",
     kind: "footer",
-    description: "Install the PWA on iPhone, Android, or desktop for offline access.",
+    description:
+      "Install the PWA on iPhone, Android, or desktop for offline access.",
     alternates: { canonical: "/install" },
   },
 ];
 
-export const navItemsData = (pathname: Route) => navItems.find((item) => item.path === pathname);
+export const navItemsData = (pathname: Route) =>
+  navItems.find((item) => item.path === pathname);

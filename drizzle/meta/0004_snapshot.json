@@ -95,12 +95,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -173,9 +169,7 @@
         "ai_providers_provider_unique": {
           "name": "ai_providers_provider_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "provider"
-          ]
+          "columns": ["provider"]
         }
       },
       "policies": {},
@@ -218,11 +212,7 @@
       "compositePrimaryKeys": {
         "ai_usage_visitor_id_feature_day_pk": {
           "name": "ai_usage_visitor_id_feature_day_pk",
-          "columns": [
-            "visitor_id",
-            "feature",
-            "day"
-          ]
+          "columns": ["visitor_id", "feature", "day"]
         }
       },
       "uniqueConstraints": {},
@@ -370,12 +360,8 @@
           "name": "app_settings_updated_by_user_id_fk",
           "tableFrom": "app_settings",
           "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -489,12 +475,8 @@
           "name": "attendance_records_session_id_attendance_sessions_id_fk",
           "tableFrom": "attendance_records",
           "tableTo": "attendance_sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -502,12 +484,8 @@
           "name": "attendance_records_member_id_members_user_id_fk",
           "tableFrom": "attendance_records",
           "tableTo": "members",
-          "columnsFrom": [
-            "member_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
+          "columnsFrom": ["member_id"],
+          "columnsTo": ["user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -515,12 +493,8 @@
           "name": "attendance_records_visitor_id_visitors_id_fk",
           "tableFrom": "attendance_records",
           "tableTo": "visitors",
-          "columnsFrom": [
-            "visitor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["visitor_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -528,12 +502,8 @@
           "name": "attendance_records_registration_id_event_registrations_id_fk",
           "tableFrom": "attendance_records",
           "tableTo": "event_registrations",
-          "columnsFrom": [
-            "registration_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["registration_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -541,12 +511,8 @@
           "name": "attendance_records_marked_by_user_id_fk",
           "tableFrom": "attendance_records",
           "tableTo": "user",
-          "columnsFrom": [
-            "marked_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["marked_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -556,18 +522,12 @@
         "attendance_records_session_member_uq": {
           "name": "attendance_records_session_member_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "session_id",
-            "member_id"
-          ]
+          "columns": ["session_id", "member_id"]
         },
         "attendance_records_session_visitor_uq": {
           "name": "attendance_records_session_visitor_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "session_id",
-            "visitor_id"
-          ]
+          "columns": ["session_id", "visitor_id"]
         }
       },
       "policies": {},
@@ -717,12 +677,8 @@
           "name": "attendance_sessions_opened_by_user_id_fk",
           "tableFrom": "attendance_sessions",
           "tableTo": "user",
-          "columnsFrom": [
-            "opened_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["opened_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -730,12 +686,8 @@
           "name": "attendance_sessions_closed_by_user_id_fk",
           "tableFrom": "attendance_sessions",
           "tableTo": "user",
-          "columnsFrom": [
-            "closed_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["closed_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -745,11 +697,7 @@
         "attendance_sessions_gathering_day_uq": {
           "name": "attendance_sessions_gathering_day_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "source_type",
-            "source_id",
-            "session_date"
-          ]
+          "columns": ["source_type", "source_id", "session_date"]
         }
       },
       "policies": {},
@@ -847,12 +795,8 @@
           "name": "audit_log_actor_id_user_id_fk",
           "tableFrom": "audit_log",
           "tableTo": "user",
-          "columnsFrom": [
-            "actor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["actor_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1132,12 +1076,8 @@
           "name": "event_registrations_member_id_members_user_id_fk",
           "tableFrom": "event_registrations",
           "tableTo": "members",
-          "columnsFrom": [
-            "member_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
+          "columnsFrom": ["member_id"],
+          "columnsTo": ["user_id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1145,12 +1085,8 @@
           "name": "event_registrations_added_by_user_id_fk",
           "tableFrom": "event_registrations",
           "tableTo": "user",
-          "columnsFrom": [
-            "added_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["added_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1160,17 +1096,12 @@
         "event_registrations_ticket_code_unique": {
           "name": "event_registrations_ticket_code_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "ticket_code"
-          ]
+          "columns": ["ticket_code"]
         },
         "event_registrations_event_email_uq": {
           "name": "event_registrations_event_email_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "event_id",
-            "email"
-          ]
+          "columns": ["event_id", "email"]
         }
       },
       "policies": {},
@@ -1261,12 +1192,8 @@
           "name": "member_notes_member_id_members_user_id_fk",
           "tableFrom": "member_notes",
           "tableTo": "members",
-          "columnsFrom": [
-            "member_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
+          "columnsFrom": ["member_id"],
+          "columnsTo": ["user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1274,12 +1201,8 @@
           "name": "member_notes_author_id_user_id_fk",
           "tableFrom": "member_notes",
           "tableTo": "user",
-          "columnsFrom": [
-            "author_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["author_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1287,12 +1210,8 @@
           "name": "member_notes_session_id_attendance_sessions_id_fk",
           "tableFrom": "member_notes",
           "tableTo": "attendance_sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1443,12 +1362,8 @@
           "name": "members_user_id_user_id_fk",
           "tableFrom": "members",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1456,12 +1371,8 @@
           "name": "members_approved_by_user_id_fk",
           "tableFrom": "members",
           "tableTo": "user",
-          "columnsFrom": [
-            "approved_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["approved_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1562,12 +1473,8 @@
           "name": "notifications_user_id_user_id_fk",
           "tableFrom": "notifications",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1621,12 +1528,8 @@
           "name": "reminders_session_id_attendance_sessions_id_fk",
           "tableFrom": "reminders",
           "tableTo": "attendance_sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1634,12 +1537,8 @@
           "name": "reminders_member_id_members_user_id_fk",
           "tableFrom": "reminders",
           "tableTo": "members",
-          "columnsFrom": [
-            "member_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
+          "columnsFrom": ["member_id"],
+          "columnsTo": ["user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1647,12 +1546,8 @@
           "name": "reminders_sent_by_user_id_fk",
           "tableFrom": "reminders",
           "tableTo": "user",
-          "columnsFrom": [
-            "sent_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sent_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1662,10 +1557,7 @@
         "reminders_session_member_uq": {
           "name": "reminders_session_member_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "session_id",
-            "member_id"
-          ]
+          "columns": ["session_id", "member_id"]
         }
       },
       "policies": {},
@@ -1733,12 +1625,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1748,9 +1636,7 @@
         "session_token_unique": {
           "name": "session_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -1840,12 +1726,8 @@
           "name": "supporter_payments_supporter_id_supporters_id_fk",
           "tableFrom": "supporter_payments",
           "tableTo": "supporters",
-          "columnsFrom": [
-            "supporter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["supporter_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1853,12 +1735,8 @@
           "name": "supporter_payments_recorded_by_user_id_fk",
           "tableFrom": "supporter_payments",
           "tableTo": "user",
-          "columnsFrom": [
-            "recorded_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["recorded_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2072,12 +1950,8 @@
           "name": "supporters_member_id_members_user_id_fk",
           "tableFrom": "supporters",
           "tableTo": "members",
-          "columnsFrom": [
-            "member_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
+          "columnsFrom": ["member_id"],
+          "columnsTo": ["user_id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2085,12 +1959,8 @@
           "name": "supporters_confirmed_by_user_id_fk",
           "tableFrom": "supporters",
           "tableTo": "user",
-          "columnsFrom": [
-            "confirmed_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["confirmed_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2100,9 +1970,7 @@
         "supporters_reference_code_unique": {
           "name": "supporters_reference_code_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "reference_code"
-          ]
+          "columns": ["reference_code"]
         }
       },
       "policies": {},
@@ -2175,9 +2043,7 @@
         "user_email_unique": {
           "name": "user_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -2333,12 +2199,8 @@
           "name": "visitors_first_session_id_attendance_sessions_id_fk",
           "tableFrom": "visitors",
           "tableTo": "attendance_sessions",
-          "columnsFrom": [
-            "first_session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["first_session_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2346,12 +2208,8 @@
           "name": "visitors_added_by_user_id_fk",
           "tableFrom": "visitors",
           "tableTo": "user",
-          "columnsFrom": [
-            "added_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["added_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2359,12 +2217,8 @@
           "name": "visitors_converted_member_id_members_user_id_fk",
           "tableFrom": "visitors",
           "tableTo": "members",
-          "columnsFrom": [
-            "converted_member_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
+          "columnsFrom": ["converted_member_id"],
+          "columnsTo": ["user_id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2380,65 +2234,37 @@
     "public.attendance_method": {
       "name": "attendance_method",
       "schema": "public",
-      "values": [
-        "scan",
-        "manual",
-        "ticket"
-      ]
+      "values": ["scan", "manual", "ticket"]
     },
     "public.attendance_status": {
       "name": "attendance_status",
       "schema": "public",
-      "values": [
-        "present",
-        "excused"
-      ]
+      "values": ["present", "excused"]
     },
     "public.delivery_status": {
       "name": "delivery_status",
       "schema": "public",
-      "values": [
-        "sent",
-        "failed"
-      ]
+      "values": ["sent", "failed"]
     },
     "public.gathering_type": {
       "name": "gathering_type",
       "schema": "public",
-      "values": [
-        "service",
-        "event",
-        "expression"
-      ]
+      "values": ["service", "event", "expression"]
     },
     "public.member_role": {
       "name": "member_role",
       "schema": "public",
-      "values": [
-        "super_admin",
-        "admin",
-        "usher",
-        "media",
-        "attendee"
-      ]
+      "values": ["super_admin", "admin", "usher", "media", "attendee"]
     },
     "public.member_status": {
       "name": "member_status",
       "schema": "public",
-      "values": [
-        "pending",
-        "approved",
-        "rejected",
-        "suspended"
-      ]
+      "values": ["pending", "approved", "rejected", "suspended"]
     },
     "public.note_kind": {
       "name": "note_kind",
       "schema": "public",
-      "values": [
-        "general",
-        "follow_up"
-      ]
+      "values": ["general", "follow_up"]
     },
     "public.notification_type": {
       "name": "notification_type",
@@ -2456,64 +2282,37 @@
     "public.registration_status": {
       "name": "registration_status",
       "schema": "public",
-      "values": [
-        "registered",
-        "waitlisted",
-        "cancelled"
-      ]
+      "values": ["registered", "waitlisted", "cancelled"]
     },
     "public.session_status": {
       "name": "session_status",
       "schema": "public",
-      "values": [
-        "open",
-        "closed"
-      ]
+      "values": ["open", "closed"]
     },
     "public.supporter_plan": {
       "name": "supporter_plan",
       "schema": "public",
-      "values": [
-        "weekly",
-        "monthly",
-        "one_time"
-      ]
+      "values": ["weekly", "monthly", "one_time"]
     },
     "public.supporter_source": {
       "name": "supporter_source",
       "schema": "public",
-      "values": [
-        "web",
-        "admin"
-      ]
+      "values": ["web", "admin"]
     },
     "public.supporter_status": {
       "name": "supporter_status",
       "schema": "public",
-      "values": [
-        "pledged",
-        "confirmed",
-        "declined",
-        "cancelled"
-      ]
+      "values": ["pledged", "confirmed", "declined", "cancelled"]
     },
     "public.supporter_type": {
       "name": "supporter_type",
       "schema": "public",
-      "values": [
-        "partner",
-        "sponsor"
-      ]
+      "values": ["partner", "sponsor"]
     },
     "public.visitor_status": {
       "name": "visitor_status",
       "schema": "public",
-      "values": [
-        "new",
-        "contacted",
-        "joined",
-        "not_interested"
-      ]
+      "values": ["new", "contacted", "joined", "not_interested"]
     }
   },
   "schemas": {},

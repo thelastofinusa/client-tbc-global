@@ -37,7 +37,9 @@ const formatNumber = (
   const absValue = Math.abs(value);
 
   let formatted =
-    decimalPlaces > 0 ? absValue.toFixed(decimalPlaces) : Math.round(absValue).toString();
+    decimalPlaces > 0
+      ? absValue.toFixed(decimalPlaces)
+      : Math.round(absValue).toString();
 
   if (decimalPlaces > 0) {
     formatted = formatted.replace(".", decimalSeparator);
@@ -51,12 +53,15 @@ const formatNumber = (
   }
 
   if (thousandSeparator) {
-    const separator = typeof thousandSeparator === "string" ? thousandSeparator : ",";
+    const separator =
+      typeof thousandSeparator === "string" ? thousandSeparator : ",";
     integer = integer.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
   }
 
   const sign = isNegative ? "-" : "";
-  return decimal ? `${sign}${integer}${decimalSeparator}${decimal}` : `${sign}${integer}`;
+  return decimal
+    ? `${sign}${integer}${decimalSeparator}${decimal}`
+    : `${sign}${integer}`;
 };
 
 function Counter({
@@ -131,7 +136,14 @@ function Counter({
     });
 
     return unsubscribe;
-  }, [springValue, decimalPlaces, decimalSeparator, thousandSeparator, padStart, targetLength]);
+  }, [
+    springValue,
+    decimalPlaces,
+    decimalSeparator,
+    thousandSeparator,
+    padStart,
+    targetLength,
+  ]);
 
   const initialText = formatNumber(
     fromNumber,

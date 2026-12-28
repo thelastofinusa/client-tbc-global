@@ -34,16 +34,22 @@ function formatNaira(amount?: number): string {
   }).format(amount);
 }
 
-export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project }) => {
+export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({
+  project,
+}) => {
   const gallery = project.gallery ?? [];
   const objectives = project.purpose?.objectives ?? [];
   const milestones = project.progress?.milestones ?? [];
-  const percentage = Math.max(0, Math.min(100, project.progress?.percentage ?? 0));
+  const percentage = Math.max(
+    0,
+    Math.min(100, project.progress?.percentage ?? 0),
+  );
   const supportersCount = project.progress?.supportersCount ?? 0;
   const raisedLabel = formatNaira(project.progress?.raisedAmount);
   const raisedAmount = project.progress?.raisedAmount ?? 0;
   const goalAmount = project.progress?.goalAmount;
-  const isGoalReached = goalAmount != null && goalAmount > 0 && raisedAmount >= goalAmount;
+  const isGoalReached =
+    goalAmount != null && goalAmount > 0 && raisedAmount >= goalAmount;
   const isComplete = isGoalReached && percentage >= 100;
   const locationName = project.location?.name || "Kudenda, Kaduna";
   const partnerHref = project.slug
@@ -87,10 +93,14 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
                       },
                       list: {
                         bullet: ({ children }) => (
-                          <ul className="list-disc space-y-1.5 pl-5">{children}</ul>
+                          <ul className="list-disc space-y-1.5 pl-5">
+                            {children}
+                          </ul>
                         ),
                         number: ({ children }) => (
-                          <ol className="list-decimal space-y-1.5 pl-5">{children}</ol>
+                          <ol className="list-decimal space-y-1.5 pl-5">
+                            {children}
+                          </ol>
                         ),
                       },
                     }}
@@ -104,7 +114,10 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
               <Frame stacked className="rounded-2xl">
                 <FramePanel className="rounded-[20px] p-6 sm:p-8">
                   <FrameHeader className="border-border flex-row items-center gap-2 border-b p-0 pb-4">
-                    <TargetIcon className="text-primary size-4" aria-hidden="true" />
+                    <TargetIcon
+                      className="text-primary size-4"
+                      aria-hidden="true"
+                    />
                     <span className="text-primary font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
                       Purpose &amp; Objectives
                     </span>
@@ -174,7 +187,9 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
                           <FramePanel className="bg-muted aspect-4/3 overflow-hidden rounded-[20px] p-0">
                             <img
                               src={src}
-                              alt={photo.alt || project.title || "Project photo"}
+                              alt={
+                                photo.alt || project.title || "Project photo"
+                              }
                               loading="lazy"
                               decoding="async"
                               className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -226,7 +241,10 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
                       </p>
                       <p className="text-muted-foreground mt-0.5 text-xs">
                         raised of{" "}
-                        <strong className="text-foreground">{formatNaira(goalAmount)}</strong> goal
+                        <strong className="text-foreground">
+                          {formatNaira(goalAmount)}
+                        </strong>{" "}
+                        goal
                       </p>
                     </div>
                   ) : (
@@ -239,9 +257,14 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
                   )}
 
                   <div className="text-muted-foreground flex items-center gap-1.5 font-mono text-[11px] font-semibold">
-                    <UsersIcon size={14} className="text-primary" aria-hidden="true" />
+                    <UsersIcon
+                      size={14}
+                      className="text-primary"
+                      aria-hidden="true"
+                    />
                     <span>
-                      {supportersCount}+ {supportersCount === 1 ? "partner" : "partners"}
+                      {supportersCount}+{" "}
+                      {supportersCount === 1 ? "partner" : "partners"}
                     </span>
                   </div>
                 </div>
@@ -312,7 +335,8 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({ project
                   </h3>
 
                   <FrameDescription className="text-primary-foreground/85 mt-2 text-sm leading-relaxed">
-                    Give toward this project or volunteer your time with our team in {locationName}.
+                    Give toward this project or volunteer your time with our
+                    team in {locationName}.
                   </FrameDescription>
                 </FramePanel>
 

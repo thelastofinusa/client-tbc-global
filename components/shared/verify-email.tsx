@@ -58,7 +58,8 @@ export function VerifyEmailDialog() {
       toast.add({
         type: "error",
         title: "Could not send code",
-        description: e instanceof Error ? e.message : "Please try again shortly.",
+        description:
+          e instanceof Error ? e.message : "Please try again shortly.",
       });
       setSending(false);
     }
@@ -78,8 +79,11 @@ export function VerifyEmailDialog() {
           </DialogTitle>
           <DialogDescription>
             Verify{" "}
-            <span className="text-foreground font-medium">{email ?? "your email address"}</span>{" "}
-            before making profile changes. We’ll send a code and take you to the verification page.
+            <span className="text-foreground font-medium">
+              {email ?? "your email address"}
+            </span>{" "}
+            before making profile changes. We’ll send a code and take you to the
+            verification page.
           </DialogDescription>
         </DialogHeader>
 
@@ -93,7 +97,12 @@ export function VerifyEmailDialog() {
           >
             Send verification code
           </Button>
-          <Button type="button" variant="outline" disabled={sending} onClick={close}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={sending}
+            onClick={close}
+          >
             Not now
           </Button>
         </div>

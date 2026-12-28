@@ -32,7 +32,9 @@ async function generateSplashImages(): Promise<void> {
 
   for (const [width, height] of SIZES) {
     const iconSize = Math.round(width * 0.24);
-    const iconBuf = await sharp(ICON).resize(iconSize, iconSize, { fit: "contain" }).toBuffer();
+    const iconBuf = await sharp(ICON)
+      .resize(iconSize, iconSize, { fit: "contain" })
+      .toBuffer();
 
     const fontSize = Math.round(width * 0.056);
     const ruleWidth = Math.round(width * 0.14);

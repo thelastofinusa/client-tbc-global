@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { queryAllProjects, queryProjectBySlug } from "~/sanity/queries/project.query";
+import {
+  queryAllProjects,
+  queryProjectBySlug,
+} from "~/sanity/queries/project.query";
 import { ProjectDetailsClient } from "./client";
 
 export async function generateStaticParams() {
@@ -18,7 +21,9 @@ export async function generateStaticParams() {
   return [{ slug: "_" }];
 }
 
-export async function generateMetadata(props: PageProps<"/projects/[slug]">): Promise<Metadata> {
+export async function generateMetadata(
+  props: PageProps<"/projects/[slug]">,
+): Promise<Metadata> {
   const { slug } = await props.params;
   const project = await queryProjectBySlug(slug);
 
@@ -35,7 +40,9 @@ export async function generateMetadata(props: PageProps<"/projects/[slug]">): Pr
 
 export const instant = false;
 
-export default async function ProjectDetailsPage(props: PageProps<"/projects/[slug]">) {
+export default async function ProjectDetailsPage(
+  props: PageProps<"/projects/[slug]">,
+) {
   const { slug } = await props.params;
 
   return <ProjectDetailsClient slug={slug} />;

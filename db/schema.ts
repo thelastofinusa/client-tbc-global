@@ -53,14 +53,18 @@ export const session = pgTable("session", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
   ipAddress: text("ip_address"),
   userAgent: text("user_agent"),
-  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
 });
 
 export const account = pgTable("account", {
   id: text("id").primaryKey(),
   accountId: text("account_id").notNull(),
   providerId: text("provider_id").notNull(),
-  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
   accessToken: text("access_token"),
   refreshToken: text("refresh_token"),
   idToken: text("id_token"),
@@ -96,10 +100,21 @@ export const memberStatus = pgEnum("member_status", [
   "rejected",
   "suspended",
 ]);
-export const gatheringType = pgEnum("gathering_type", ["service", "event", "expression"]);
+export const gatheringType = pgEnum("gathering_type", [
+  "service",
+  "event",
+  "expression",
+]);
 export const sessionStatus = pgEnum("session_status", ["open", "closed"]);
-export const attendanceMethod = pgEnum("attendance_method", ["scan", "manual", "ticket"]);
-export const attendanceStatus = pgEnum("attendance_status", ["present", "excused"]);
+export const attendanceMethod = pgEnum("attendance_method", [
+  "scan",
+  "manual",
+  "ticket",
+]);
+export const attendanceStatus = pgEnum("attendance_status", [
+  "present",
+  "excused",
+]);
 export const visitorStatus = pgEnum("visitor_status", [
   "new",
   "contacted",
@@ -113,7 +128,11 @@ export const registrationStatus = pgEnum("registration_status", [
   "cancelled",
 ]);
 export const supporterType = pgEnum("supporter_type", ["partner", "sponsor"]);
-export const supporterPlan = pgEnum("supporter_plan", ["weekly", "monthly", "one_time"]);
+export const supporterPlan = pgEnum("supporter_plan", [
+  "weekly",
+  "monthly",
+  "one_time",
+]);
 export const supporterStatus = pgEnum("supporter_status", [
   "pledged",
   "confirmed",
@@ -151,13 +170,18 @@ export const members = pgTable(
     status: memberStatus("status").notNull().default("pending"),
     statusReason: text("status_reason"),
     approvedAt: tstz("approved_at"),
-    approvedBy: text("approved_by").references(() => user.id, { onDelete: "set null" }),
+    approvedBy: text("approved_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
     privacyConsentAt: tstz("privacy_consent_at").notNull().defaultNow(),
     emailReminders: boolean("email_reminders").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("members_role_idx").on(t.role), index("members_status_idx").on(t.status)],
+  (t) => [
+    index("members_role_idx").on(t.role),
+    index("members_status_idx").on(t.status),
+  ],
 );
 
 // Private staff notes about a member (admin and super admin only). kind "follow_up" is a pastoral follow-up entry.
@@ -168,9 +192,13 @@ export const memberNotes = pgTable(
     memberId: text("member_id")
       .notNull()
       .references(() => members.userId, { onDelete: "cascade" }),
-    authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
+    authorId: text("author_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
     kind: noteKind("kind").notNull().default("general"),
-    sessionId: uuid("session_id").references(() => attendanceSessions.id, { onDelete: "set null" }),
+    sessionId: uuid("session_id").references(() => attendanceSessions.id, {
+      onDelete: "set null",
+    }),
     body: text("body").notNull(),
     createdAt: createdAt(),
   },
@@ -187,13 +215,21 @@ export const visitors = pgTable(
     email: text("email"),
     status: visitorStatus("status").notNull().default("new"),
     note: text("note"),
-    firstSessionId: uuid("first_session_id").references(() => attendanceSessions.id, {
+    firstSessionId: uuid("first_session_id").references(
+      () => attendanceSessions.id,
+      {
+        onDelete: "set null",
+      },
+    ),
+    addedBy: text("added_by").references(() => user.id, {
       onDelete: "set null",
     }),
-    addedBy: text("added_by").references(() => user.id, { onDelete: "set null" }),
-    convertedMemberId: text("converted_member_id").references(() => members.userId, {
-      onDelete: "set null",
-    }),
+    convertedMemberId: text("converted_member_id").references(
+      () => members.userId,
+      {
+        onDelete: "set null",
+      },
+    ),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -216,19 +252,30 @@ export const attendanceSessions = pgTable(
     status: sessionStatus("status").notNull().default("open"),
     tokenSalt: text("token_salt").notNull(),
     openedAt: tstz("opened_at").notNull().defaultNow(),
-    openedBy: text("opened_by").references(() => user.id, { onDelete: "set null" }),
+    openedBy: text("opened_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
     autoCloseAt: tstz("auto_close_at"),
     closedAt: tstz("closed_at"),
-    closedBy: text("closed_by").references(() => user.id, { onDelete: "set null" }),
+    closedBy: text("closed_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
     headcount: integer("headcount"),
     notes: text("notes"),
     createdAt: createdAt(),
   },
   (t) => [
-    unique("attendance_sessions_gathering_day_uq").on(t.sourceType, t.sourceId, t.sessionDate),
+    unique("attendance_sessions_gathering_day_uq").on(
+      t.sourceType,
+      t.sourceId,
+      t.sessionDate,
+    ),
     index("attendance_sessions_status_idx").on(t.status),
     index("attendance_sessions_date_idx").on(t.sessionDate),
-    check("attendance_sessions_headcount_ck", sql`${t.headcount} IS NULL OR ${t.headcount} >= 0`),
+    check(
+      "attendance_sessions_headcount_ck",
+      sql`${t.headcount} IS NULL OR ${t.headcount} >= 0`,
+    ),
   ],
 );
 
@@ -242,20 +289,32 @@ export const attendanceRecords = pgTable(
     sessionId: uuid("session_id")
       .notNull()
       .references(() => attendanceSessions.id, { onDelete: "cascade" }),
-    memberId: text("member_id").references(() => members.userId, { onDelete: "cascade" }),
-    visitorId: uuid("visitor_id").references(() => visitors.id, { onDelete: "cascade" }),
-    registrationId: uuid("registration_id").references(() => eventRegistrations.id, {
-      onDelete: "set null",
+    memberId: text("member_id").references(() => members.userId, {
+      onDelete: "cascade",
     }),
+    visitorId: uuid("visitor_id").references(() => visitors.id, {
+      onDelete: "cascade",
+    }),
+    registrationId: uuid("registration_id").references(
+      () => eventRegistrations.id,
+      {
+        onDelete: "set null",
+      },
+    ),
     status: attendanceStatus("status").notNull().default("present"),
     method: attendanceMethod("method").notNull(),
-    markedBy: text("marked_by").references(() => user.id, { onDelete: "set null" }),
+    markedBy: text("marked_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
     note: text("note"),
     checkedInAt: tstz("checked_in_at").notNull().defaultNow(),
   },
   (t) => [
     unique("attendance_records_session_member_uq").on(t.sessionId, t.memberId),
-    unique("attendance_records_session_visitor_uq").on(t.sessionId, t.visitorId),
+    unique("attendance_records_session_visitor_uq").on(
+      t.sessionId,
+      t.visitorId,
+    ),
     index("attendance_records_member_idx").on(t.memberId, t.checkedInAt),
     check(
       "attendance_records_one_subject_ck",
@@ -292,7 +351,9 @@ export const eventRegistrations = pgTable(
     eventId: text("event_id").notNull(),
     eventTitle: text("event_title").notNull(),
     eventStartsAt: tstz("event_starts_at"),
-    memberId: text("member_id").references(() => members.userId, { onDelete: "set null" }),
+    memberId: text("member_id").references(() => members.userId, {
+      onDelete: "set null",
+    }),
     fullName: text("full_name").notNull(),
     email: text("email").notNull(),
     phone: text("phone"),
@@ -300,7 +361,9 @@ export const eventRegistrations = pgTable(
     status: registrationStatus("status").notNull().default("registered"),
     ticketCode: text("ticket_code").notNull().unique(),
     answers: jsonb("answers").$type<Record<string, string>>(),
-    addedBy: text("added_by").references(() => user.id, { onDelete: "set null" }),
+    addedBy: text("added_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
     reminderSentAt: tstz("reminder_sent_at"),
     cancelledAt: tstz("cancelled_at"),
     consentAt: tstz("consent_at").notNull().defaultNow(),
@@ -326,7 +389,9 @@ export const supporters = pgTable(
     type: supporterType("type").notNull(),
     projectId: text("project_id"),
     projectTitle: text("project_title"),
-    memberId: text("member_id").references(() => members.userId, { onDelete: "set null" }),
+    memberId: text("member_id").references(() => members.userId, {
+      onDelete: "set null",
+    }),
     fullName: text("full_name").notNull(),
     email: text("email").notNull(),
     phone: text("phone"),
@@ -340,7 +405,9 @@ export const supporters = pgTable(
     source: supporterSource("source").notNull().default("web"),
     supportingSince: date("supporting_since"),
     confirmedAt: tstz("confirmed_at"),
-    confirmedBy: text("confirmed_by").references(() => user.id, { onDelete: "set null" }),
+    confirmedBy: text("confirmed_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
     declinedReason: text("declined_reason"),
     consentAt: tstz("consent_at").notNull().defaultNow(),
     createdAt: createdAt(),
@@ -373,7 +440,9 @@ export const supporterPayments = pgTable(
     paidAt: tstz("paid_at").notNull(),
     bankReference: text("bank_reference"),
     note: text("note"),
-    recordedBy: text("recorded_by").references(() => user.id, { onDelete: "set null" }),
+    recordedBy: text("recorded_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
     createdAt: createdAt(),
   },
   (t) => [
@@ -408,7 +477,9 @@ export const auditLog = pgTable(
   "audit_log",
   {
     id: id(),
-    actorId: text("actor_id").references(() => user.id, { onDelete: "set null" }),
+    actorId: text("actor_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
     action: text("action").notNull(),
     targetType: text("target_type"),
     targetId: text("target_id"),
@@ -450,22 +521,37 @@ export const appSettings = pgTable(
   {
     id: integer("id").primaryKey().default(1),
     qrRefreshSeconds: integer("qr_refresh_seconds").notNull().default(30),
-    windowOpensBeforeMinutes: integer("window_opens_before_minutes").notNull().default(30),
-    windowClosesAfterMinutes: integer("window_closes_after_minutes").default(60), // null = ushers close manually
+    windowOpensBeforeMinutes: integer("window_opens_before_minutes")
+      .notNull()
+      .default(30),
+    windowClosesAfterMinutes: integer("window_closes_after_minutes").default(
+      60,
+    ), // null = ushers close manually
     autoCloseAfterHours: integer("auto_close_after_hours").notNull().default(6),
     allowManualMarking: boolean("allow_manual_marking").notNull().default(true),
-    absencesFromApproval: boolean("absences_from_approval").notNull().default(true),
+    absencesFromApproval: boolean("absences_from_approval")
+      .notNull()
+      .default(true),
     bankName: text("bank_name"),
     bankAccountName: text("bank_account_name"),
     bankAccountNumber: text("bank_account_number"),
     referencePrefix: text("reference_prefix").notNull().default("TBCG"),
-    registrationsPaused: boolean("registrations_paused").notNull().default(false),
-    notifyEmails: text("notify_emails").array().notNull().default(sql`'{}'::text[]`),
-    notifyOnRegistration: boolean("notify_on_registration").notNull().default(true),
+    registrationsPaused: boolean("registrations_paused")
+      .notNull()
+      .default(false),
+    notifyEmails: text("notify_emails")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    notifyOnRegistration: boolean("notify_on_registration")
+      .notNull()
+      .default(true),
     notifyOnPledge: boolean("notify_on_pledge").notNull().default(true),
     weeklySummary: boolean("weekly_summary").notNull().default(false),
     absenteeEmails: boolean("absentee_emails").notNull().default(true),
-    updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
+    updatedBy: text("updated_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
     updatedAt: updatedAt(),
   },
   (t) => [check("app_settings_singleton_ck", sql`${t.id} = 1`)],
@@ -493,5 +579,7 @@ export const aiProviders = pgTable("ai_providers", {
   model: text("model").notNull(),
   enabled: boolean("enabled").notNull().default(true),
   fallbackOrder: integer("fallback_order").notNull().default(999),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });

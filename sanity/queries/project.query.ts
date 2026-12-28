@@ -96,12 +96,16 @@ export async function queryAllProjects(): Promise<ProjectQueryResult[]> {
   }
 }
 
-export async function queryProjectBySlug(slug: string): Promise<ProjectQueryResult | null> {
+export async function queryProjectBySlug(
+  slug: string,
+): Promise<ProjectQueryResult | null> {
   if (!slug || slug === "_") return null;
 
   try {
     const record = await sanityQuery<ProjectQueryResult | null>({
-      query: defineQuery(`*[_type == "project" && slug.current == $slug][0] ${PROJECT_PROJECTION}`),
+      query: defineQuery(
+        `*[_type == "project" && slug.current == $slug][0] ${PROJECT_PROJECTION}`,
+      ),
       params: { slug },
     });
     return record ?? null;

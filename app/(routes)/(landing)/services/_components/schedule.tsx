@@ -65,7 +65,11 @@ function ServiceScheduleHeader() {
 
 function ServiceScheduleSkeleton() {
   return (
-    <section id="services" className="bg-secondary scroll-mt-20 py-14 md:py-20" aria-busy="true">
+    <section
+      id="services"
+      className="bg-secondary scroll-mt-20 py-14 md:py-20"
+      aria-busy="true"
+    >
       <Container>
         <ServiceScheduleHeader />
 
@@ -111,7 +115,9 @@ export const ServiceSchedule = () => {
       })
       .then((data) => {
         if (!active) return;
-        const activeServices = (data.services ?? []).filter((s) => s.isActive !== false);
+        const activeServices = (data.services ?? []).filter(
+          (s) => s.isActive !== false,
+        );
         setServices(activeServices);
       })
       .catch(() => {
@@ -157,20 +163,25 @@ export const ServiceSchedule = () => {
                   <FramePanel
                     className={cn(
                       "flex flex-1 flex-col justify-between rounded-[20px] p-6 sm:p-7",
-                      isFeatured && "bg-primary text-primary-foreground border-primary/40",
+                      isFeatured &&
+                        "bg-primary text-primary-foreground border-primary/40",
                     )}
                   >
                     <div>
                       <FrameHeader
                         className={cn(
                           "flex-row items-center justify-between gap-3 border-b p-0 pb-3",
-                          isFeatured ? "border-primary-foreground/20" : "border-border",
+                          isFeatured
+                            ? "border-primary-foreground/20"
+                            : "border-border",
                         )}
                       >
                         <span
                           className={cn(
                             "font-mono text-xs font-bold tracking-[0.2em]",
-                            isFeatured ? "text-primary-foreground/85" : "text-primary",
+                            isFeatured
+                              ? "text-primary-foreground/85"
+                              : "text-primary",
                           )}
                         >
                           {String(index + 1).padStart(2, "0")}
@@ -179,7 +190,9 @@ export const ServiceSchedule = () => {
                         <span
                           className={cn(
                             "font-mono text-[10px] font-semibold tracking-[0.16em] uppercase",
-                            isFeatured ? "text-primary-foreground/80" : "text-muted-foreground",
+                            isFeatured
+                              ? "text-primary-foreground/80"
+                              : "text-muted-foreground",
                           )}
                         >
                           {service.expression?.title ?? "Weekly"}
@@ -214,7 +227,10 @@ export const ServiceSchedule = () => {
                     </span>
 
                     <span className="text-muted-foreground inline-flex items-center gap-1.5 font-mono text-[11px] font-medium">
-                      <ClockIcon className="size-3 shrink-0" aria-hidden="true" />
+                      <ClockIcon
+                        className="size-3 shrink-0"
+                        aria-hidden="true"
+                      />
                       <span>{timeLabel}</span>
                     </span>
                   </FrameFooter>

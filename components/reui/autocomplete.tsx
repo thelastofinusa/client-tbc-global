@@ -25,7 +25,9 @@ const inputVariants = cva(
 const Autocomplete = AutocompletePrimitive.Root;
 
 function AutocompleteValue({ ...props }: AutocompletePrimitive.Value.Props) {
-  return <AutocompletePrimitive.Value data-slot="autocomplete-value" {...props} />;
+  return (
+    <AutocompletePrimitive.Value data-slot="autocomplete-value" {...props} />
+  );
 }
 
 function AutocompleteInput({
@@ -53,25 +55,43 @@ function AutocompleteInput({
   );
 }
 
-function AutocompleteStatus({ className, ...props }: AutocompletePrimitive.Status.Props) {
+function AutocompleteStatus({
+  className,
+  ...props
+}: AutocompletePrimitive.Status.Props) {
   return (
     <AutocompletePrimitive.Status
       data-slot="autocomplete-status"
-      className={cn("px-2 py-1.5 text-muted-foreground text-sm empty:m-0 empty:p-0", className)}
+      className={cn(
+        "px-2 py-1.5 text-muted-foreground text-sm empty:m-0 empty:p-0",
+        className,
+      )}
       {...props}
     />
   );
 }
 
 function AutocompletePortal({ ...props }: AutocompletePrimitive.Portal.Props) {
-  return <AutocompletePrimitive.Portal data-slot="autocomplete-portal" {...props} />;
+  return (
+    <AutocompletePrimitive.Portal data-slot="autocomplete-portal" {...props} />
+  );
 }
 
-function AutocompleteBackdrop({ ...props }: AutocompletePrimitive.Backdrop.Props) {
-  return <AutocompletePrimitive.Backdrop data-slot="autocomplete-backdrop" {...props} />;
+function AutocompleteBackdrop({
+  ...props
+}: AutocompletePrimitive.Backdrop.Props) {
+  return (
+    <AutocompletePrimitive.Backdrop
+      data-slot="autocomplete-backdrop"
+      {...props}
+    />
+  );
 }
 
-function AutocompletePositioner({ className, ...props }: AutocompletePrimitive.Positioner.Props) {
+function AutocompletePositioner({
+  className,
+  ...props
+}: AutocompletePrimitive.Positioner.Props) {
   return (
     <AutocompletePrimitive.Positioner
       data-slot="autocomplete-positioner"
@@ -112,7 +132,12 @@ function AutocompleteList({
 function AutocompleteCollection({
   ...props
 }: React.ComponentProps<typeof AutocompletePrimitive.Collection>) {
-  return <AutocompletePrimitive.Collection data-slot="autocomplete-collection" {...props} />;
+  return (
+    <AutocompletePrimitive.Collection
+      data-slot="autocomplete-collection"
+      {...props}
+    />
+  );
 }
 
 function AutocompleteRow({
@@ -195,8 +220,12 @@ function AutocompleteContent({
   );
 }
 
-function AutocompleteGroup({ ...props }: React.ComponentProps<typeof AutocompletePrimitive.Group>) {
-  return <AutocompletePrimitive.Group data-slot="autocomplete-group" {...props} />;
+function AutocompleteGroup({
+  ...props
+}: React.ComponentProps<typeof AutocompletePrimitive.Group>) {
+  return (
+    <AutocompletePrimitive.Group data-slot="autocomplete-group" {...props} />
+  );
 }
 
 function AutocompleteGroupLabel({
@@ -206,7 +235,10 @@ function AutocompleteGroupLabel({
   return (
     <AutocompletePrimitive.GroupLabel
       data-slot="autocomplete-group-label"
-      className={cn("px-1.5 py-1 font-medium text-muted-foreground text-xs", className)}
+      className={cn(
+        "px-1.5 py-1 font-medium text-muted-foreground text-xs",
+        className,
+      )}
       {...props}
     />
   );
@@ -264,8 +296,12 @@ function AutocompleteTrigger({
   );
 }
 
-function AutocompleteArrow({ ...props }: React.ComponentProps<typeof AutocompletePrimitive.Arrow>) {
-  return <AutocompletePrimitive.Arrow data-slot="autocomplete-arrow" {...props} />;
+function AutocompleteArrow({
+  ...props
+}: React.ComponentProps<typeof AutocompletePrimitive.Arrow>) {
+  return (
+    <AutocompletePrimitive.Arrow data-slot="autocomplete-arrow" {...props} />
+  );
 }
 
 function AutocompleteSeparator({

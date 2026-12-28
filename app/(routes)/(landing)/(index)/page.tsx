@@ -6,7 +6,7 @@ import { ServicesHeroComponent } from "./_components/services";
 
 export default function Home() {
   return (
-    <div className="flex-1 overflow-x-clip divide-y">
+    <div className="flex-1 divide-y overflow-x-clip">
       <HomeHeroComponent />
       <ImpactHeroComponent />
       <BeliefsHeroComponent />

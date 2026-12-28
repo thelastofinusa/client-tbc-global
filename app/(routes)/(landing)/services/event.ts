@@ -3,7 +3,9 @@ import type { EventQueryResult } from "~/sanity/queries/event.query";
 const TIME_ZONE = "Africa/Lagos";
 
 const format = (date: Date, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, ...options }).format(date);
+  new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, ...options }).format(
+    date,
+  );
 
 const toDayKey = (date: Date) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(date); // YYYY-MM-DD
@@ -43,7 +45,11 @@ export function getEventTime({ startsAt, endsAt }: EventRangeInput) {
   if (!startsAt) return "Time TBA";
 
   const start = new Date(startsAt);
-  const time: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit", hour12: true };
+  const time: Intl.DateTimeFormatOptions = {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  };
 
   if (!endsAt) return format(start, time);
 
@@ -55,7 +61,10 @@ export function getEventTime({ startsAt, endsAt }: EventRangeInput) {
 export type RegistrationState = "open" | "full" | "closed" | "none";
 
 export function getRegistrationState(
-  event: Pick<EventQueryResult, "registrationEnabled" | "registrationClosesAt" | "capacity">,
+  event: Pick<
+    EventQueryResult,
+    "registrationEnabled" | "registrationClosesAt" | "capacity"
+  >,
   options?: { now?: Date; spotsLeft?: number },
 ): RegistrationState {
   if (!event.registrationEnabled) return "none";
@@ -64,7 +73,11 @@ export function getRegistrationState(
     if (new Date(event.registrationClosesAt) < options.now) return "closed";
   }
 
-  if (event.capacity !== undefined && options?.spotsLeft !== undefined && options.spotsLeft <= 0) {
+  if (
+    event.capacity !== undefined &&
+    options?.spotsLeft !== undefined &&
+    options.spotsLeft <= 0
+  ) {
     return "full";
   }
 

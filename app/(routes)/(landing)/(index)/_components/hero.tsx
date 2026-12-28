@@ -1,4 +1,5 @@
 /** biome-ignore-all lint/a11y/useAriaPropsSupportedByRole: <explanation> */
+/** biome-ignore-all lint/suspicious/noArrayIndexKey: <explanation> */
 "use client";
 
 import { Image } from "keltra/image/next";
@@ -47,7 +48,9 @@ const mottoItemVariants = {
   },
 };
 
-const MottoStrip: React.FC<{ variant: "mobile" | "desktop" }> = ({ variant }) => {
+const MottoStrip: React.FC<{ variant: "mobile" | "desktop" }> = ({
+  variant,
+}) => {
   if (variant === "mobile") {
     const tickerItems = [...motto, ...motto];
 
@@ -66,14 +69,20 @@ const MottoStrip: React.FC<{ variant: "mobile" | "desktop" }> = ({ variant }) =>
           }}
         >
           {tickerItems.map((item, idx) => (
-            <div key={`${item.num}-${idx}`} className="inline-flex shrink-0 items-center gap-2.5">
+            <div
+              key={`${item.num}-${idx}`}
+              className="inline-flex shrink-0 items-center gap-2.5"
+            >
               <span className="text-primary font-mono text-[10px] font-semibold tracking-[0.16em] tabular-nums">
                 {item.num}
               </span>
               <span className="text-foreground font-serif text-sm font-bold tracking-[-0.02em] whitespace-nowrap">
                 {item.label}
               </span>
-              <GoFlame className="text-primary/50 ml-3.5 size-3" aria-hidden="true" />
+              <GoFlame
+                className="text-primary/50 ml-3.5 size-3"
+                aria-hidden="true"
+              />
             </div>
           ))}
         </motion.div>
@@ -94,7 +103,7 @@ const MottoStrip: React.FC<{ variant: "mobile" | "desktop" }> = ({ variant }) =>
           <motion.li
             key={item.num}
             variants={mottoItemVariants}
-            className="group relative flex cursor-default flex-col items-center justify-center gap-1.5 px-4 py-7 text-center transition-colors duration-200 hover:bg-secondary/50 lg:py-8"
+            className="group hover:bg-secondary/50 relative flex cursor-default flex-col items-center justify-center gap-1.5 px-4 py-7 text-center transition-colors duration-200 lg:py-8"
           >
             {/* Top accent bar on hover */}
             <span
@@ -102,7 +111,7 @@ const MottoStrip: React.FC<{ variant: "mobile" | "desktop" }> = ({ variant }) =>
               className="bg-primary absolute inset-x-0 top-0 h-0.5 origin-center scale-x-0 transition-transform duration-300 ease-out group-hover:scale-x-100"
             />
 
-            <span className="text-foreground text-xs leading-snug font-medium tracking-[-0.02em] transition-colors duration-200 group-hover:text-primary lg:text-sm">
+            <span className="text-foreground group-hover:text-primary text-xs leading-snug font-medium tracking-[-0.02em] transition-colors duration-200 lg:text-sm">
               {item.label}
             </span>
           </motion.li>
@@ -119,29 +128,37 @@ export const HomeHeroComponent: React.FC = () => {
       <div className="pt-10 sm:hidden">
         <Container>
           <div className="text-center">
-            <Eyebrow label="More than just a church" line={false} className="inline-flex" />
+            <Eyebrow
+              label="More than just a church"
+              line={false}
+              className="inline-flex"
+            />
 
             <h1 className="mt-2.5 font-serif text-[clamp(3.15rem,11vw,3.5rem)] leading-[0.94] font-extrabold tracking-[-0.055em]">
               <span className="text-foreground block">A place to belong.</span>
               <span className="text-foreground mt-0.5 block">
-                A people <em className="text-gold dark:text-primary not-italic">on fire.</em>
+                A people{" "}
+                <em className="text-gold dark:text-primary not-italic">
+                  on fire.
+                </em>
               </span>
             </h1>
 
             <p className="text-muted-foreground mx-auto mt-3.5 max-w-sm text-sm leading-relaxed">
-              We are a family committed to knowing Christ and making Him known. Whether you’re new
-              to faith or looking for roots, there’s a seat at the table for you.
+              We are a family committed to knowing Christ and making Him known.
+              Whether you’re new to faith or looking for roots, there’s a seat
+              at the table for you.
             </p>
           </div>
 
           {/* Photo + overlapping action bar */}
           <div className="relative mt-6">
             <Frame className="overflow-hidden rounded-2xl shadow-xl">
-              <Card className="bg-secondary relative aspect-video rounded-[20px] w-full overflow-hidden border-0">
+              <Card className="bg-secondary relative aspect-video w-full overflow-hidden rounded-[20px] border-0">
                 <Image
                   src="/home-01.JPG"
                   alt="A Place to Belong. A People on fire."
-                  className="pointer-events-none absolute inset-0 size-full object-cover scale-105 object-[50%_22%]"
+                  className="pointer-events-none absolute inset-0 size-full scale-105 object-cover object-[50%_22%]"
                   fill
                   loading="eager"
                 />
@@ -153,7 +170,7 @@ export const HomeHeroComponent: React.FC = () => {
             </Frame>
 
             {/* Floating action plate */}
-            <div className="relative z-10 mx-4 -mt-7 flex items-center gap-2 rounded-lg border border-border/80 bg-card/95 p-2 shadow-xl backdrop-blur-md">
+            <div className="border-border/80 bg-card/95 relative z-10 mx-4 -mt-7 flex items-center gap-2 rounded-lg border p-2 shadow-xl backdrop-blur-md">
               <Button
                 className="flex-1 justify-between px-4"
                 nativeButton={false}
@@ -165,7 +182,7 @@ export const HomeHeroComponent: React.FC = () => {
               </Button>
               <Button
                 variant="outline"
-                className="w-max text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground w-max"
                 nativeButton={false}
                 render={<Link href="/projects" />}
               >
@@ -186,14 +203,23 @@ export const HomeHeroComponent: React.FC = () => {
             <div className="relative z-20 -mb-10 px-2 text-center sm:mb-0 sm:px-4 md:-mb-16 lg:-mb-20">
               <p className="text-primary inline-flex items-center justify-center gap-2 text-[10px] font-semibold tracking-[0.15em] uppercase">
                 <span>More Than Just Church</span>
-                <span className="text-muted-foreground hidden sm:inline">-</span>
-                <span className="text-muted-foreground hidden sm:inline">{siteConfig.slogan}</span>
+                <span className="text-muted-foreground hidden sm:inline">
+                  -
+                </span>
+                <span className="text-muted-foreground hidden sm:inline">
+                  {siteConfig.slogan}
+                </span>
               </p>
 
               <h1 className="mt-2.5 font-serif text-6xl leading-[0.94] font-extrabold tracking-[-0.055em] sm:mt-4 sm:text-8xl sm:leading-[0.87] sm:tracking-[-0.065em] lg:text-[clamp(64px,8vw,152px)]">
-                <span className="text-foreground block">A place to belong.</span>
-                <span className="mt-1 block text-primary-foreground drop-shadow-[0_4px_18px_rgba(0,0,0,0.35)] [-webkit-text-stroke:1.5px_#000] [paint-order:stroke_fill] sm:mt-0 sm:drop-shadow-[0_6px_28px_rgba(0,0,0,0.35)] sm:[-webkit-text-stroke:2px_#000]">
-                  A people <em className="text-gold dark:text-primary not-italic">on fire.</em>
+                <span className="text-foreground block">
+                  A place to belong.
+                </span>
+                <span className="text-primary-foreground mt-1 block drop-shadow-[0_4px_18px_rgba(0,0,0,0.35)] [-webkit-text-stroke:1.5px_#000] [paint-order:stroke_fill] sm:mt-0 sm:drop-shadow-[0_6px_28px_rgba(0,0,0,0.35)] sm:[-webkit-text-stroke:2px_#000]">
+                  A people{" "}
+                  <em className="text-gold dark:text-primary not-italic">
+                    on fire.
+                  </em>
                 </span>
               </h1>
             </div>
@@ -218,15 +244,24 @@ export const HomeHeroComponent: React.FC = () => {
             {/* Floating bottom plate */}
             <Card className="relative z-20 mx-auto mt-3 flex max-w-4xl flex-col items-center justify-between gap-4 px-5 py-4 text-center shadow-2xl sm:-mt-11 sm:flex-row sm:gap-6 sm:px-7 sm:py-5 sm:text-left">
               <p className="max-w-xl text-xs leading-relaxed sm:text-sm">
-                A family committed to knowing Christ and making Him known. Whether you’re new to
-                faith or looking for roots, there’s a seat at the table for you.
+                A family committed to knowing Christ and making Him known.
+                Whether you’re new to faith or looking for roots, there’s a seat
+                at the table for you.
               </p>
 
               <div className="flex w-full shrink-0 flex-wrap items-center justify-center gap-2.5 sm:w-auto sm:justify-start">
-                <Button nativeButton={false} variant="dark" render={<Link href="/sign-up" />}>
+                <Button
+                  nativeButton={false}
+                  variant="dark"
+                  render={<Link href="/sign-up" />}
+                >
                   <span>Join the family</span>
                 </Button>
-                <Button variant="outline" nativeButton={false} render={<Link href="/projects" />}>
+                <Button
+                  variant="outline"
+                  nativeButton={false}
+                  render={<Link href="/projects" />}
+                >
                   <span>See projects</span>
                 </Button>
               </div>

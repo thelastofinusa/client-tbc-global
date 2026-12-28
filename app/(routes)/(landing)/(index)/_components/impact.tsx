@@ -1,5 +1,9 @@
 import React from "react";
-import { HiOutlineAcademicCap, HiOutlineHeart, HiOutlineUsers } from "react-icons/hi2";
+import {
+  HiOutlineAcademicCap,
+  HiOutlineHeart,
+  HiOutlineUsers,
+} from "react-icons/hi2";
 import {
   Frame,
   FrameDescription,
@@ -39,14 +43,15 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
           </div>
 
           <p className="text-muted-foreground max-w-xs text-sm leading-[1.7] md:text-right">
-            Every figure reflects active members, project backers, and ministry partners.
+            Every figure reflects active members, project backers, and ministry
+            partners.
           </p>
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-5 lg:mt-10 lg:grid-cols-12">
           {/* Primary metric: stacked hero frame */}
-          <Frame stacked className="lg:col-span-7 rounded-2xl">
-            <FramePanel className="bg-primary text-primary-foreground border-primary/40 flex rounded-[20px] flex-col justify-between gap-8 p-6">
+          <Frame stacked className="rounded-2xl lg:col-span-7">
+            <FramePanel className="bg-primary text-primary-foreground border-primary/40 flex flex-col justify-between gap-8 rounded-[20px] p-6">
               <FrameHeader className="p-0">
                 <div className="text-primary-foreground/80 flex items-center gap-2 text-[10px] font-medium tracking-[0.14em] uppercase">
                   <HiOutlineUsers className="size-4" aria-hidden="true" />
@@ -64,13 +69,14 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
                     className="font-mono text-6xl sm:text-7xl lg:text-8xl"
                   />
                   {members > 0 && (
-                    <span className="text-primary-foreground/80 mb-2 font-bold font-serif text-4xl sm:text-5xl">
+                    <span className="text-primary-foreground/80 mb-2 font-serif text-4xl font-bold sm:text-5xl">
                       +
                     </span>
                   )}
                 </div>
                 <FrameDescription className="text-primary-foreground/85 mt-4 max-w-sm text-sm">
-                  Members gathered across fellowship groups, youth discipleship, and Sunday worship.
+                  Members gathered across fellowship groups, youth discipleship,
+                  and Sunday worship.
                 </FrameDescription>
               </div>
             </FramePanel>
@@ -82,11 +88,14 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
           </Frame>
 
           {/* Secondary metrics: dense ledger rail */}
-          <Frame className="lg:col-span-5 rounded-2xl">
+          <Frame className="rounded-2xl lg:col-span-5">
             <FramePanel className="flex flex-col justify-between gap-4 rounded-[20px] p-6">
               <FrameHeader className="flex-row items-center justify-between p-0">
                 <div className="text-muted-foreground flex items-center gap-2 text-[10px] font-medium tracking-[0.14em] uppercase">
-                  <HiOutlineAcademicCap className="text-primary size-4" aria-hidden="true" />
+                  <HiOutlineAcademicCap
+                    className="text-primary size-4"
+                    aria-hidden="true"
+                  />
                   <span>02 · Projects</span>
                 </div>
                 <span className="text-muted-foreground font-mono text-[10px] tracking-[0.12em] uppercase">
@@ -113,7 +122,10 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
             <FramePanel className="flex flex-col justify-between gap-4 rounded-[20px] p-6">
               <FrameHeader className="flex-row items-center justify-between p-0">
                 <div className="text-muted-foreground flex items-center gap-2 text-[10px] font-medium tracking-[0.14em] uppercase">
-                  <HiOutlineHeart className="text-primary size-4" aria-hidden="true" />
+                  <HiOutlineHeart
+                    className="text-primary size-4"
+                    aria-hidden="true"
+                  />
                   <span>03 · Mission</span>
                 </div>
                 <span className="text-primary font-mono text-[10px] tracking-[0.12em] uppercase">
@@ -148,7 +160,9 @@ async function ImpactData() {
 }
 
 export const ImpactHeroComponent = () => (
-  <React.Suspense fallback={<ImpactView members={0} sponsors={0} partners={0} />}>
+  <React.Suspense
+    fallback={<ImpactView members={0} sponsors={0} partners={0} />}
+  >
     <ImpactData />
   </React.Suspense>
 );

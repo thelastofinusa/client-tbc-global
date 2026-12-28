@@ -44,7 +44,11 @@ export type Event = {
   venue?: string;
   location?: {
     mapProvider?:
-      "none" | "google-maps" | "apple-maps" | "openstreetmap" | "waze";
+      | "none"
+      | "google-maps"
+      | "apple-maps"
+      | "openstreetmap"
+      | "waze";
     mapUrl?: string;
   };
   registrationEnabled?: boolean;
@@ -108,7 +112,11 @@ export type Service = {
   location?: {
     name?: string;
     mapProvider?:
-      "none" | "google-maps" | "apple-maps" | "openstreetmap" | "waze";
+      | "none"
+      | "google-maps"
+      | "apple-maps"
+      | "openstreetmap"
+      | "waze";
     mapUrl?: string;
   };
   featured?: boolean;
@@ -175,7 +183,11 @@ export type Project = {
   location?: {
     name?: string;
     mapProvider?:
-      "none" | "google-maps" | "apple-maps" | "openstreetmap" | "waze";
+      | "none"
+      | "google-maps"
+      | "apple-maps"
+      | "openstreetmap"
+      | "waze";
     mapUrl?: string;
   };
   timeline?: {

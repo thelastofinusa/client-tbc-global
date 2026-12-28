@@ -10,10 +10,15 @@ const nextConfig: NextConfig = {
   experimental: { typedEnv: true },
   // Product images uploaded from the admin editor are served by ImageKit.
   images: {
-    remotePatterns: [new URL("https://ik.imagekit.io/**"), { hostname: "cdn.sanity.io" }],
+    remotePatterns: [
+      new URL("https://ik.imagekit.io/**"),
+      { hostname: "cdn.sanity.io" },
+    ],
     qualities: [100, 75],
   },
-  allowedDevOrigins: [process.env.NODE_ENV === "development" ? "192.168.18.*" : ""],
+  allowedDevOrigins: [
+    process.env.NODE_ENV === "development" ? "192.168.18.*" : "",
+  ],
   turbopack: {
     rules: {
       "*.css": {

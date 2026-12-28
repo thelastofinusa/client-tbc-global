@@ -6,7 +6,9 @@ if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
 if (!url) {
-  throw new Error("Missing DATABASE_URL_UNPOOLED (or DATABASE_URL) for drizzle-kit.");
+  throw new Error(
+    "Missing DATABASE_URL_UNPOOLED (or DATABASE_URL) for drizzle-kit.",
+  );
 }
 
 export default defineConfig({

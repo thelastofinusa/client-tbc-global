@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function Projects() {
   return (
-    <div className="flex-1 overflow-x-clip divide-y">
+    <div className="flex-1 divide-y overflow-x-clip">
       <QuickHero
         eyebrow="Our Projects"
         title="Faith in action across our community."

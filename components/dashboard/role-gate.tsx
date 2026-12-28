@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { getDashboardViewer } from "~/lib/dashboard/access";
-import { canAccess, type DashboardSection } from "~/lib/dashboard/access-control";
+import {
+  canAccess,
+  type DashboardSection,
+} from "~/lib/dashboard/access-control";
 import { NotAllowed } from "./not-allowed";
 
 /** Wrap a page's content so only the allowed roles can see it. */

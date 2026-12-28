@@ -40,7 +40,10 @@ export async function updateUserProfile(data: {
     [data.firstName, data.lastName].filter(Boolean).join(" ").trim() ||
     viewer.fullName;
 
-  await db.update(userTable).set({ name, updatedAt: new Date() }).where(eq(userTable.id, viewer.id));
+  await db
+    .update(userTable)
+    .set({ name, updatedAt: new Date() })
+    .where(eq(userTable.id, viewer.id));
   await db
     .update(members)
     .set({
@@ -58,9 +61,13 @@ export async function updateUserProfile(data: {
 }
 
 /** Call after sign-up succeeds to save the phone number and the privacy consent. */
-export async function completeRegistration(data: { phone?: string; consent: boolean }) {
+export async function completeRegistration(data: {
+  phone?: string;
+  consent: boolean;
+}) {
   const viewer = await requireAuth();
-  if (!data.consent) throw new Error("Please accept the privacy notice to continue.");
+  if (!data.consent)
+    throw new Error("Please accept the privacy notice to continue.");
 
   await db
     .update(members)
@@ -96,7 +103,8 @@ async function updateMember(
     // Approving yourself is harmless. Demoting or suspending yourself could
     // lock everyone out of the dashboard, so that stays blocked.
     const demoting = change.role !== undefined && change.role !== "super_admin";
-    const suspending = change.status !== undefined && change.status !== "approved";
+    const suspending =
+      change.status !== undefined && change.status !== "approved";
     if (demoting || suspending) {
       throw new Error(
         "You can't demote or suspend your own account. Use “View as” to preview other roles.",
@@ -107,21 +115,31 @@ async function updateMember(
   const target = await findMemberByEmail(key);
   if (!target) throw new Error("That member no longer exists.");
 
-  const approving = change.status === "approved" && target.status !== "approved";
+  const approving =
+    change.status === "approved" && target.status !== "approved";
 
   await db
     .update(members)
-    .set({ ...change, ...(approving ? { approvedAt: new Date(), approvedBy: viewer.id } : {}) })
+    .set({
+      ...change,
+      ...(approving ? { approvedAt: new Date(), approvedBy: viewer.id } : {}),
+    })
     .where(eq(members.userId, target.id));
 
   await audit({
     actorId: viewer.id,
-    action: change.role && change.role !== target.role ? "member.role_changed" : "member.updated",
+    action:
+      change.role && change.role !== target.role
+        ? "member.role_changed"
+        : "member.updated",
     targetType: "member",
     targetId: target.id,
     meta: {
       before: { role: target.role, status: target.status },
-      after: { role: change.role ?? target.role, status: change.status ?? target.status },
+      after: {
+        role: change.role ?? target.role,
+        status: change.status ?? target.status,
+      },
     },
   });
 
@@ -153,7 +171,10 @@ export async function setMemberStatus(email: string, status: MemberStatus) {
 }
 
 export async function rejectMember(email: string, reason?: string) {
-  await updateMember(email, { status: "rejected", statusReason: reason?.trim() || null });
+  await updateMember(email, {
+    status: "rejected",
+    statusReason: reason?.trim() || null,
+  });
 }
 
 /** Deletes an account entirely (their check-ins and notes go with them). */
@@ -223,10 +244,16 @@ export async function confirmSupporter(input: {
   bankReference?: string;
   note?: string;
 }) {
-  const [row] = await db.select().from(supporters).where(eq(supporters.id, input.id)).limit(1);
+  const [row] = await db
+    .select()
+    .from(supporters)
+    .where(eq(supporters.id, input.id))
+    .limit(1);
   if (!row) throw new Error("That pledge no longer exists.");
 
-  const viewer = await requireAccess(row.type === "partner" ? "partners" : "sponsors");
+  const viewer = await requireAccess(
+    row.type === "partner" ? "partners" : "sponsors",
+  );
 
   if (!Number.isInteger(input.amountKobo) || input.amountKobo <= 0) {
     throw new Error("Enter the amount received, in kobo.");
@@ -248,7 +275,11 @@ export async function confirmSupporter(input: {
   if (row.status !== "confirmed") {
     await db
       .update(supporters)
-      .set({ status: "confirmed", confirmedAt: new Date(), confirmedBy: viewer.id })
+      .set({
+        status: "confirmed",
+        confirmedAt: new Date(),
+        confirmedBy: viewer.id,
+      })
       .where(eq(supporters.id, row.id));
   }
 
@@ -276,11 +307,16 @@ export async function setSupporterStatus(
     .limit(1);
   if (!row) throw new Error("That pledge no longer exists.");
 
-  const viewer = await requireAccess(row.type === "partner" ? "partners" : "sponsors");
+  const viewer = await requireAccess(
+    row.type === "partner" ? "partners" : "sponsors",
+  );
 
   await db
     .update(supporters)
-    .set({ status, declinedReason: status === "declined" ? reason?.trim() || null : null })
+    .set({
+      status,
+      declinedReason: status === "declined" ? reason?.trim() || null : null,
+    })
     .where(eq(supporters.id, id));
 
   await audit({
@@ -305,7 +341,9 @@ export async function addExistingSupporter(input: {
   amountKobo?: number;
   supportingSince?: string;
 }) {
-  const viewer = await requireAccess(input.type === "partner" ? "partners" : "sponsors");
+  const viewer = await requireAccess(
+    input.type === "partner" ? "partners" : "sponsors",
+  );
 
   const fullName = input.fullName.trim();
   const email = input.email.trim().toLowerCase();
@@ -328,7 +366,10 @@ export async function addExistingSupporter(input: {
           email,
           phone: input.phone?.trim() || null,
           plan: input.plan,
-          referenceCode: makeReferenceCode(settings.referencePrefix, input.type),
+          referenceCode: makeReferenceCode(
+            settings.referencePrefix,
+            input.type,
+          ),
           status: "confirmed",
           source: "admin",
           supportingSince: input.supportingSince || null,
@@ -366,13 +407,18 @@ export async function addExistingSupporter(input: {
  * Settings (super admin only) and notifications
  * ───────────────────────────────────────────────────────────── */
 
-export type AppSettingsPatch = Partial<Omit<AppSettings, "id" | "updatedAt" | "updatedBy">>;
+export type AppSettingsPatch = Partial<
+  Omit<AppSettings, "id" | "updatedAt" | "updatedBy">
+>;
 
 export async function updateAppSettings(patch: AppSettingsPatch) {
   const viewer = await requireSuperAdmin();
   const next: AppSettingsPatch = { ...patch };
 
-  if (next.qrRefreshSeconds !== undefined && ![15, 30, 60, 120].includes(next.qrRefreshSeconds)) {
+  if (
+    next.qrRefreshSeconds !== undefined &&
+    ![15, 30, 60, 120].includes(next.qrRefreshSeconds)
+  ) {
     throw new Error("QR refresh must be 15, 30, 60 or 120 seconds.");
   }
   if (next.autoCloseAfterHours !== undefined && next.autoCloseAfterHours < 1) {
@@ -420,7 +466,9 @@ export async function markNotificationsRead(ids?: string[]) {
     await db
       .update(notifications)
       .set({ readAt: new Date() })
-      .where(and(eq(notifications.id, row.id), eq(notifications.userId, viewer.id)));
+      .where(
+        and(eq(notifications.id, row.id), eq(notifications.userId, viewer.id)),
+      );
   }
 
   revalidatePath("/dashboard", "layout");

@@ -64,7 +64,9 @@ export async function queryAllExpressions(): Promise<ExpressionQueryResult[]> {
   }
 }
 
-export async function queryExpressionBySlug(slug: string): Promise<ExpressionQueryResult | null> {
+export async function queryExpressionBySlug(
+  slug: string,
+): Promise<ExpressionQueryResult | null> {
   if (!slug || slug === "_") return null;
 
   try {

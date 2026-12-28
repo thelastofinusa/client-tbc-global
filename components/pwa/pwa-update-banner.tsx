@@ -31,12 +31,14 @@ export function PwaUpdateBanner({
   preview = false,
   previewInstalled = false,
 }: PwaUpdateBannerProps) {
-  const [waitingWorker, setWaitingWorker] = React.useState<ServiceWorker | null>(null);
+  const [waitingWorker, setWaitingWorker] =
+    React.useState<ServiceWorker | null>(null);
   const [release, setRelease] = React.useState<ReleaseInfo | null>(
     preview ? PREVIEW_RELEASE : null,
   );
   const [dismissed, setDismissed] = React.useState(false);
-  const [showInstalledNotice, setShowInstalledNotice] = React.useState(previewInstalled);
+  const [showInstalledNotice, setShowInstalledNotice] =
+    React.useState(previewInstalled);
 
   const loadReleaseNotes = React.useCallback(async () => {
     try {
@@ -94,7 +96,10 @@ export function PwaUpdateBanner({
       window.location.reload();
     };
 
-    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+    navigator.serviceWorker.addEventListener(
+      "controllerchange",
+      onControllerChange,
+    );
 
     const registerAndWatch = async () => {
       const registration = await navigator.serviceWorker.register("/sw.js");
@@ -109,7 +114,10 @@ export function PwaUpdateBanner({
         if (!newWorker) return;
 
         newWorker.addEventListener("statechange", () => {
-          if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+          if (
+            newWorker.state === "installed" &&
+            navigator.serviceWorker.controller
+          ) {
             setWaitingWorker(newWorker);
             setDismissed(false);
             loadReleaseNotes();
@@ -137,7 +145,10 @@ export function PwaUpdateBanner({
 
     return () => {
       window.removeEventListener("appinstalled", onAppInstalled);
-      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+      navigator.serviceWorker.removeEventListener(
+        "controllerchange",
+        onControllerChange,
+      );
       cleanupWatch?.();
     };
   }, [preview, loadReleaseNotes]);
@@ -217,7 +228,10 @@ export function PwaUpdateBanner({
           <ul className="text-muted-foreground space-y-1.5 text-xs leading-snug">
             {release.highlights.slice(0, 3).map((item) => (
               <li key={item} className="flex items-start gap-2">
-                <span className="bg-foreground mt-1.5 size-1 shrink-0" aria-hidden="true" />
+                <span
+                  className="bg-foreground mt-1.5 size-1 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>{item}</span>
               </li>
             ))}

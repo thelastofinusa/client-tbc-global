@@ -13,7 +13,11 @@ export type ChatEvent =
   | { type: "projects"; slugs: string[] }
   | { type: "provider"; name: AIProviderName }; // first chunk tells the client which provider served it
 
-export interface ToolCall { id: string; name: string; args: unknown; }
+export interface ToolCall {
+  id: string;
+  name: string;
+  args: unknown;
+}
 
 export type ChatMessage =
   | { role: "user"; content: string }
@@ -23,7 +27,12 @@ export type ChatMessage =
 export interface ToolDef {
   name: "show_projects";
   description: string;
-  parameters: { type: "object"; properties: Record<string, unknown>; required: string[]; additionalProperties?: boolean };
+  parameters: {
+    type: "object";
+    properties: Record<string, unknown>;
+    required: string[];
+    additionalProperties?: boolean;
+  };
 }
 
 interface ProviderStreamOpts {
@@ -68,12 +77,26 @@ export class OpenAIProvider implements AIProvider {
       if (m.role === "user") {
         input.push({ type: "message", role: "user", content: m.content });
       } else if (m.role === "assistant") {
-        if (m.content) input.push({ type: "message", role: "assistant", content: m.content });
+        if (m.content)
+          input.push({
+            type: "message",
+            role: "assistant",
+            content: m.content,
+          });
         for (const tc of m.toolCalls ?? []) {
-          input.push({ type: "function_call", call_id: tc.id, name: tc.name, arguments: JSON.stringify(tc.args) });
+          input.push({
+            type: "function_call",
+            call_id: tc.id,
+            name: tc.name,
+            arguments: JSON.stringify(tc.args),
+          });
         }
       } else if (m.role === "tool") {
-        input.push({ type: "function_call_output", call_id: m.toolCallId, output: m.content });
+        input.push({
+          type: "function_call_output",
+          call_id: m.toolCallId,
+          output: m.content,
+        });
       }
     }
 
@@ -103,9 +126,17 @@ export class OpenAIProvider implements AIProvider {
           yieldedProvider = true;
           yield { type: "provider", name: "openai" };
         }
-        if (e.type === "response.output_text.delta") yield { type: "text", delta: e.delta };
-        else if (e.type === "response.output_item.done" && e.item.type === "function_call") {
-          toolCalls.push({ id: e.item.call_id, name: e.item.name, args: JSON.parse(e.item.arguments ?? "{}") });
+        if (e.type === "response.output_text.delta")
+          yield { type: "text", delta: e.delta };
+        else if (
+          e.type === "response.output_item.done" &&
+          e.item.type === "function_call"
+        ) {
+          toolCalls.push({
+            id: e.item.call_id,
+            name: e.item.name,
+            args: JSON.parse(e.item.arguments ?? "{}"),
+          });
         } else if (e.type === "response.failed" || e.type === "error") {
           console.error("[chat][openai]", e);
         }
@@ -139,10 +170,27 @@ export class ClaudeProvider implements AIProvider {
         return {
           role: "assistant",
           content: m.content,
-          ...(m.toolCalls?.length ? { tool_calls: m.toolCalls.map((tc) => ({ id: tc.id, name: tc.name, input: tc.args })) } : {}),
+          ...(m.toolCalls?.length
+            ? {
+                tool_calls: m.toolCalls.map((tc) => ({
+                  id: tc.id,
+                  name: tc.name,
+                  input: tc.args,
+                })),
+              }
+            : {}),
         };
       }
-      return { role: "user", content: [{ type: "tool_result", tool_use_id: m.toolCallId, content: m.content }] };
+      return {
+        role: "user",
+        content: [
+          {
+            type: "tool_result",
+            tool_use_id: m.toolCallId,
+            content: m.content,
+          },
+        ],
+      };
     });
 
     const tools = opts.tools.map((t) => ({
@@ -163,7 +211,8 @@ export class ClaudeProvider implements AIProvider {
 
     const events = (async function* () {
       let yieldedProvider = false;
-      let currentCall: { id: string; name: string; input: string } | null = null;
+      let currentCall: { id: string; name: string; input: string } | null =
+        null;
       for await (const chunk of stream) {
         if (!yieldedProvider) {
           yieldedProvider = true;
@@ -172,17 +221,33 @@ export class ClaudeProvider implements AIProvider {
         switch (chunk.type) {
           case "content_block_start":
             if (chunk.content_block.type === "tool_use") {
-              currentCall = { id: chunk.content_block.id, name: chunk.content_block.name, input: "" };
+              currentCall = {
+                id: chunk.content_block.id,
+                name: chunk.content_block.name,
+                input: "",
+              };
             }
             break;
           case "content_block_delta":
-            if (chunk.delta.type === "text_delta") yield { type: "text", delta: chunk.delta.text };
-            else if (chunk.delta.type === "input_json_delta" && currentCall) currentCall.input += chunk.delta.partial_json;
+            if (chunk.delta.type === "text_delta")
+              yield { type: "text", delta: chunk.delta.text };
+            else if (chunk.delta.type === "input_json_delta" && currentCall)
+              currentCall.input += chunk.delta.partial_json;
             break;
           case "content_block_stop":
             if (currentCall) {
-              const args = (() => { try { return JSON.parse(currentCall.input || "{}"); } catch { return {}; } })();
-              toolCalls.push({ id: currentCall.id, name: currentCall.name, args });
+              const args = (() => {
+                try {
+                  return JSON.parse(currentCall.input || "{}");
+                } catch {
+                  return {};
+                }
+              })();
+              toolCalls.push({
+                id: currentCall.id,
+                name: currentCall.name,
+                args,
+              });
               currentCall = null;
             }
             break;
@@ -212,18 +277,33 @@ export class GeminiProvider implements AIProvider {
     const toolCalls: ToolCall[] = [];
 
     const contents: any[] = opts.messages.map((m) => {
-      if (m.role === "user") return { role: "user", parts: [{ text: m.content }] };
+      if (m.role === "user")
+        return { role: "user", parts: [{ text: m.content }] };
       if (m.role === "assistant") {
         const parts: any[] = [];
         if (m.content) parts.push({ text: m.content });
-        for (const tc of m.toolCalls ?? []) parts.push({ functionCall: { name: tc.name, args: tc.args } });
+        for (const tc of m.toolCalls ?? [])
+          parts.push({ functionCall: { name: tc.name, args: tc.args } });
         return { role: "model", parts };
       }
-      return { role: "user", parts: [{ functionResponse: { name: m.name, response: { output: m.content } } }] };
+      return {
+        role: "user",
+        parts: [
+          {
+            functionResponse: { name: m.name, response: { output: m.content } },
+          },
+        ],
+      };
     });
 
     const tools = opts.tools.map((t) => ({
-      functionDeclarations: [{ name: t.name, description: t.description, parametersJsonSchema: t.parameters }],
+      functionDeclarations: [
+        {
+          name: t.name,
+          description: t.description,
+          parametersJsonSchema: t.parameters,
+        },
+      ],
     }));
 
     const stream = await this.client.models.generateContentStream({
@@ -232,7 +312,9 @@ export class GeminiProvider implements AIProvider {
       config: {
         systemInstruction: opts.systemInstructions,
         tools,
-        toolConfig: { functionCallingConfig: { mode: FunctionCallingConfigMode.AUTO } },
+        toolConfig: {
+          functionCallingConfig: { mode: FunctionCallingConfigMode.AUTO },
+        },
       },
     });
 
@@ -246,7 +328,11 @@ export class GeminiProvider implements AIProvider {
         for (const part of chunk.candidates?.[0]?.content?.parts ?? []) {
           if (part.text) yield { type: "text", delta: part.text };
           if (part.functionCall) {
-            toolCalls.push({ id: part.functionCall.id ?? "0", name: part.functionCall.name ?? "unknown", args: part.functionCall.args ?? {} });
+            toolCalls.push({
+              id: part.functionCall.id ?? "0",
+              name: part.functionCall.name ?? "unknown",
+              args: part.functionCall.args ?? {},
+            });
           }
         }
       }
@@ -280,9 +366,18 @@ export class OllamaProvider implements AIProvider {
         return {
           role: "assistant",
           content: m.content ?? null,
-          ...(m.toolCalls?.length ? {
-            tool_calls: m.toolCalls.map((tc) => ({ id: tc.id, type: "function", function: { name: tc.name, arguments: JSON.stringify(tc.args) } })),
-          } : {}),
+          ...(m.toolCalls?.length
+            ? {
+                tool_calls: m.toolCalls.map((tc) => ({
+                  id: tc.id,
+                  type: "function",
+                  function: {
+                    name: tc.name,
+                    arguments: JSON.stringify(tc.args),
+                  },
+                })),
+              }
+            : {}),
         };
       }
       return { role: "tool", tool_call_id: m.toolCallId, content: m.content };
@@ -291,7 +386,14 @@ export class OllamaProvider implements AIProvider {
     const stream = await this.client.chat.completions.create({
       model: this.model,
       messages,
-      tools: opts.tools.map((t) => ({ type: "function" as const, function: { name: t.name, description: t.description, parameters: t.parameters } })),
+      tools: opts.tools.map((t) => ({
+        type: "function" as const,
+        function: {
+          name: t.name,
+          description: t.description,
+          parameters: t.parameters,
+        },
+      })),
       tool_choice: "auto",
       stream: true,
       temperature: 0.7,
@@ -299,7 +401,10 @@ export class OllamaProvider implements AIProvider {
 
     const events = (async function* () {
       let yieldedProvider = false;
-      const pending = new Map<number, { id: string; name: string; args: string }>();
+      const pending = new Map<
+        number,
+        { id: string; name: string; args: string }
+      >();
       for await (const chunk of stream) {
         const choice = chunk.choices?.[0];
         if (!choice) continue;
@@ -313,15 +418,25 @@ export class OllamaProvider implements AIProvider {
           for (const tc of delta.tool_calls) {
             const idx = tc.index ?? 0;
             let call = pending.get(idx);
-            if (!call) { call = { id: tc.id ?? idx.toString(), name: "", args: "" }; pending.set(idx, call); }
+            if (!call) {
+              call = { id: tc.id ?? idx.toString(), name: "", args: "" };
+              pending.set(idx, call);
+            }
             if (tc.function?.arguments) call.args += tc.function.arguments;
             if (tc.function?.name) call.name = tc.function.name;
           }
         }
       }
       for (const call of pending.values()) {
-        try { toolCalls.push({ id: call.id, name: call.name, args: JSON.parse(call.args || "{}") }); }
-        catch { toolCalls.push({ id: call.id, name: call.name, args: {} }); }
+        try {
+          toolCalls.push({
+            id: call.id,
+            name: call.name,
+            args: JSON.parse(call.args || "{}"),
+          });
+        } catch {
+          toolCalls.push({ id: call.id, name: call.name, args: {} });
+        }
       }
     })();
 
@@ -335,9 +450,13 @@ export class OllamaProvider implements AIProvider {
 
 export function buildProvider(name: AIProviderName, model: string): AIProvider {
   switch (name) {
-    case "openai": return new OpenAIProvider(model);
-    case "claude": return new ClaudeProvider(model);
-    case "gemini": return new GeminiProvider(model);
-    case "ollama": return new OllamaProvider(model);
+    case "openai":
+      return new OpenAIProvider(model);
+    case "claude":
+      return new ClaudeProvider(model);
+    case "gemini":
+      return new GeminiProvider(model);
+    case "ollama":
+      return new OllamaProvider(model);
   }
 }

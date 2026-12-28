@@ -3,7 +3,11 @@
 import { cn } from "cn";
 import { useEffect, useState } from "react";
 
-export type ComputedEventStatus = "scheduled" | "happening-now" | "concluded" | "postponed";
+export type ComputedEventStatus =
+  | "scheduled"
+  | "happening-now"
+  | "concluded"
+  | "postponed";
 
 type EventStatusBadgeProps = {
   manualStatus?: ComputedEventStatus;
@@ -39,7 +43,10 @@ function computeStatus({
   return manualStatus ?? "scheduled";
 }
 
-const STATUS_STYLES: Record<ComputedEventStatus, { label: string; className: string }> = {
+const STATUS_STYLES: Record<
+  ComputedEventStatus,
+  { label: string; className: string }
+> = {
   scheduled: {
     label: "Upcoming",
     className: "border-primary/25 bg-primary/10 text-primary",
@@ -64,11 +71,15 @@ export function EventStatusBadge({
   endsAt,
   className,
 }: EventStatusBadgeProps) {
-  const [status, setStatus] = useState<ComputedEventStatus>(manualStatus ?? "scheduled");
+  const [status, setStatus] = useState<ComputedEventStatus>(
+    manualStatus ?? "scheduled",
+  );
 
   useEffect(() => {
     const update = () => {
-      setStatus(computeStatus({ manualStatus, startsAt, endsAt, now: new Date() }));
+      setStatus(
+        computeStatus({ manualStatus, startsAt, endsAt, now: new Date() }),
+      );
     };
 
     update();

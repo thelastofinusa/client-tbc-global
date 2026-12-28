@@ -3,7 +3,10 @@ const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export function generateProjectCode(length = 6, prefix = "PRJ"): string {
   let suffix = "";
 
-  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.getRandomValues === "function"
+  ) {
     const bytes = new Uint8Array(length);
     crypto.getRandomValues(bytes);
     for (let i = 0; i < length; i++) {

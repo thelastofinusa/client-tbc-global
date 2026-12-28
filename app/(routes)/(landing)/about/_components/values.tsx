@@ -41,7 +41,10 @@ const values = [
 
 export const AboutValuesComponent = () => {
   return (
-    <section aria-label="Our values" className="bg-secondary relative flex-1 overflow-x-clip">
+    <section
+      aria-label="Our values"
+      className="bg-secondary relative flex-1 overflow-x-clip"
+    >
       <Container>
         <div className="py-12 md:py-20">
           <Eyebrow label="What guides us" lineClass="bg-primary" />
@@ -76,7 +79,9 @@ export const AboutValuesComponent = () => {
                     </CardHeader>
 
                     <CardContent className="relative z-10 mt-10 p-0">
-                      <h3 className="font-serif font-bold tracking-[-0.03em] text-2xl">{title}</h3>
+                      <h3 className="font-serif text-2xl font-bold tracking-[-0.03em]">
+                        {title}
+                      </h3>
                       <p
                         className={cn(
                           "mt-2 text-sm leading-[1.7]",
@@ -91,7 +96,7 @@ export const AboutValuesComponent = () => {
 
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute font-serif leading-[0.8] font-extrabold tracking-[-0.06em] select-none text-foreground/6 top-5 right-5 text-6xl sm:text-7xl"
+                      className="text-foreground/6 pointer-events-none absolute top-5 right-5 font-serif text-6xl leading-[0.8] font-extrabold tracking-[-0.06em] select-none sm:text-7xl"
                     >
                       {number}
                     </span>

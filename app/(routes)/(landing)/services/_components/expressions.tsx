@@ -31,8 +31,8 @@ function ExpressionsHeader() {
 
       <div className="flex flex-col items-start gap-4 lg:pb-1">
         <p className="text-muted-foreground text-sm leading-[1.75] sm:text-base">
-          Expressions are gathering or outreach where we live out our church culture together—rooted
-          in Christ, the Word, prayer, and fellowship.
+          Expressions are gathering or outreach where we live out our church
+          culture together—rooted in Christ, the Word, prayer, and fellowship.
         </p>
       </div>
     </div>
@@ -43,13 +43,21 @@ function ExpressionsSkeleton() {
   const heights = ["h-44", "h-64", "h-36", "h-56", "h-48", "h-40"];
 
   return (
-    <section id="expressions" className="bg-secondary scroll-mt-20 py-14 md:py-20" aria-busy="true">
+    <section
+      id="expressions"
+      className="bg-secondary scroll-mt-20 py-14 md:py-20"
+      aria-busy="true"
+    >
       <Container>
         <ExpressionsHeader />
 
         <div className="mt-10 columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
           {heights.map((imgHeight) => (
-            <Frame key={imgHeight} stacked className="break-inside-avoid rounded-2xl">
+            <Frame
+              key={imgHeight}
+              stacked
+              className="break-inside-avoid rounded-2xl"
+            >
               <FramePanel className="overflow-hidden rounded-[20px] p-0">
                 <Skeleton className={cn("w-full rounded-none", imgHeight)} />
               </FramePanel>
@@ -73,7 +81,9 @@ function ExpressionsSkeleton() {
 }
 
 export const Expressions = () => {
-  const [expressions, setExpressions] = React.useState<ExpressionQueryResult[]>([]);
+  const [expressions, setExpressions] = React.useState<ExpressionQueryResult[]>(
+    [],
+  );
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
@@ -104,7 +114,10 @@ export const Expressions = () => {
   if (loading) return <ExpressionsSkeleton />;
 
   return (
-    <section id="expressions" className="bg-secondary scroll-mt-20 py-14 md:py-20">
+    <section
+      id="expressions"
+      className="bg-secondary scroll-mt-20 py-14 md:py-20"
+    >
       <Container>
         <ExpressionsHeader />
 
@@ -118,8 +131,8 @@ export const Expressions = () => {
                 Our expressions are being announced
               </FrameTitle>
               <FrameDescription className="max-w-md text-sm leading-relaxed">
-                Each one is a gathering where the house’s culture is lived out. Join us this week
-                and be the first to hear when they open.
+                Each one is a gathering where the house’s culture is lived out.
+                Join us this week and be the first to hear when they open.
               </FrameDescription>
             </FramePanel>
           </Frame>
@@ -129,8 +142,12 @@ export const Expressions = () => {
               const imageAlt = item.image?.alt ?? item.title ?? "";
               const bannerUrl = item.image
                 ? urlFor(item.image)
-                    .width(item.image.asset?.metadata?.dimensions?.width ?? 1600)
-                    .height(item.image.asset?.metadata?.dimensions?.height ?? 800)
+                    .width(
+                      item.image.asset?.metadata?.dimensions?.width ?? 1600,
+                    )
+                    .height(
+                      item.image.asset?.metadata?.dimensions?.height ?? 800,
+                    )
                     .auto("format")
                     .quality(85)
                     .url()
@@ -148,7 +165,9 @@ export const Expressions = () => {
                           src={bannerUrl}
                           alt={imageAlt}
                           width={item.image?.asset?.metadata?.dimensions?.width}
-                          height={item.image?.asset?.metadata?.dimensions?.height}
+                          height={
+                            item.image?.asset?.metadata?.dimensions?.height
+                          }
                           loading="lazy"
                           decoding="async"
                           className="block h-auto w-full object-cover"

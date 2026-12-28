@@ -21,7 +21,9 @@ export async function getServices(): Promise<ChurchService[]> {
 }
 
 /** A single service by its Sanity _id. */
-export async function getServiceById(id: string): Promise<ChurchService | null> {
+export async function getServiceById(
+  id: string,
+): Promise<ChurchService | null> {
   const records = await queryActiveServices();
   const found = records.find((record) => record._id === id);
   if (found) return toChurchService(found);

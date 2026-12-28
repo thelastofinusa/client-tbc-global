@@ -18,7 +18,12 @@ import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 import type { EventQueryResult } from "~/sanity/queries/event.query";
-import { getEventDate, getEventTime, getRegistrationState, type RegistrationState } from "../event";
+import {
+  getEventDate,
+  getEventTime,
+  getRegistrationState,
+  type RegistrationState,
+} from "../event";
 
 const REGISTRATION_LABELS: Record<RegistrationState, string> = {
   open: "Registration open",
@@ -30,7 +35,9 @@ const REGISTRATION_LABELS: Record<RegistrationState, string> = {
 const EventCard: React.FC<{ event: EventQueryResult }> = ({ event }) => {
   const date = getEventDate(event);
   const registration = getRegistrationState(event);
-  const chipLabel = event.isCancelled ? "Cancelled" : REGISTRATION_LABELS[registration];
+  const chipLabel = event.isCancelled
+    ? "Cancelled"
+    : REGISTRATION_LABELS[registration];
   const isOpen = registration === "open" && !event.isCancelled;
   const href = event.slug ? (`/services/${event.slug}` as Route) : undefined;
 
@@ -83,12 +90,20 @@ const EventCard: React.FC<{ event: EventQueryResult }> = ({ event }) => {
 
             <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium">
               <span className="inline-flex items-center gap-1.5 font-mono">
-                <ClockIcon size={13} className="text-primary shrink-0" aria-hidden="true" />
+                <ClockIcon
+                  size={13}
+                  className="text-primary shrink-0"
+                  aria-hidden="true"
+                />
                 {getEventTime(event)}
               </span>
               {event.venue && (
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPinIcon size={13} className="text-primary shrink-0" aria-hidden="true" />
+                  <MapPinIcon
+                    size={13}
+                    className="text-primary shrink-0"
+                    aria-hidden="true"
+                  />
                   <span className="truncate">{event.venue}</span>
                 </span>
               )}

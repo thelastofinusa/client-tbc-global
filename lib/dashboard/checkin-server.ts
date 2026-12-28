@@ -7,8 +7,10 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 const DEFAULT_WINDOW_MS = 30_000;
 
 function secret(): string {
-  const value = process.env.ATTENDANCE_QR_SECRET ?? process.env.BETTER_AUTH_SECRET;
-  if (!value) throw new Error("Missing ATTENDANCE_QR_SECRET (or BETTER_AUTH_SECRET).");
+  const value =
+    process.env.ATTENDANCE_QR_SECRET ?? process.env.BETTER_AUTH_SECRET;
+  if (!value)
+    throw new Error("Missing ATTENDANCE_QR_SECRET (or BETTER_AUTH_SECRET).");
   return value;
 }
 
@@ -36,7 +38,11 @@ function same(a: string, b: string): boolean {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-export function issueCode(session: SigningSession, windowMs = DEFAULT_WINDOW_MS, now = Date.now()) {
+export function issueCode(
+  session: SigningSession,
+  windowMs = DEFAULT_WINDOW_MS,
+  now = Date.now(),
+) {
   const windowIndex = Math.floor(now / windowMs);
   return {
     code: sign(session, windowIndex),
@@ -53,7 +59,10 @@ export function isValidCode(
 ): boolean {
   const windowIndex = Math.floor(now / windowMs);
   const value = code.trim().toUpperCase();
-  return same(value, sign(session, windowIndex)) || same(value, sign(session, windowIndex - 1));
+  return (
+    same(value, sign(session, windowIndex)) ||
+    same(value, sign(session, windowIndex - 1))
+  );
 }
 
 /** Today's date in Nigeria, e.g. "2026-11-29". */

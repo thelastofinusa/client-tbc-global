@@ -33,10 +33,11 @@ export const AboutVisionComponent = () => {
                   <span className="text-primary">Revealing Christ.</span>
                 </h2>
 
-                <FrameDescription className="mt-6 max-w-lg leading-[1.8] text-sm">
-                  We are committed to raising people through the teaching of the undiluted Word of
-                  God, intentional discipleship and spiritual formation, equipping them to live out
-                  the life of Christ and fulfil His purpose.
+                <FrameDescription className="mt-6 max-w-lg text-sm leading-[1.8]">
+                  We are committed to raising people through the teaching of the
+                  undiluted Word of God, intentional discipleship and spiritual
+                  formation, equipping them to live out the life of Christ and
+                  fulfil His purpose.
                 </FrameDescription>
               </div>
             </FramePanel>
@@ -63,12 +64,14 @@ export const AboutVisionComponent = () => {
 
               <div className="my-2">
                 <h3 className="font-serif text-3xl leading-[1.04] font-extrabold tracking-[-0.05em] sm:text-4xl">
-                  A Generation Aligned With Christ and Reflecting Him Everywhere.
+                  A Generation Aligned With Christ and Reflecting Him
+                  Everywhere.
                 </h3>
-                <FrameDescription className="text-primary-foreground/85 mt-5 leading-[1.8] text-sm">
-                  We envision a generation deeply rooted in Christ, shaped by His Word, aligned with
-                  His nature and reflecting His life in every sphere of influence. A people whose
-                  lives, character and expressions make Christ known everywhere.
+                <FrameDescription className="text-primary-foreground/85 mt-5 text-sm leading-[1.8]">
+                  We envision a generation deeply rooted in Christ, shaped by
+                  His Word, aligned with His nature and reflecting His life in
+                  every sphere of influence. A people whose lives, character and
+                  expressions make Christ known everywhere.
                 </FrameDescription>
               </div>
             </FramePanel>

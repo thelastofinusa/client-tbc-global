@@ -47,7 +47,10 @@ const EVENT_PROJECTION = `{
   isCancelled
 }`;
 
-export type EventQueryResult = Omit<Event, "slug" | "expression" | "bannerImage"> & {
+export type EventQueryResult = Omit<
+  Event,
+  "slug" | "expression" | "bannerImage"
+> & {
   slug?: string;
   expression?: {
     _id: string;
@@ -100,12 +103,16 @@ export async function queryUpcomingEvents(): Promise<EventQueryResult[]> {
   }
 }
 
-export async function queryEventBySlug(slug: string): Promise<EventQueryResult | null> {
+export async function queryEventBySlug(
+  slug: string,
+): Promise<EventQueryResult | null> {
   if (!slug || slug === "_") return null;
 
   try {
     const record = await sanityQuery<EventQueryResult | null>({
-      query: defineQuery(`*[_type == "event" && slug.current == $slug][0] ${EVENT_PROJECTION}`),
+      query: defineQuery(
+        `*[_type == "event" && slug.current == $slug][0] ${EVENT_PROJECTION}`,
+      ),
       params: { slug },
     });
     return record ?? null;
@@ -118,9 +125,13 @@ export async function queryEventBySlug(slug: string): Promise<EventQueryResult |
 export async function queryEventSlugs(): Promise<string[]> {
   try {
     const records = await sanityQuery<{ slug?: string }[]>({
-      query: defineQuery(`*[_type == "event" && defined(slug.current)] { "slug": slug.current }`),
+      query: defineQuery(
+        `*[_type == "event" && defined(slug.current)] { "slug": slug.current }`,
+      ),
     });
-    return (records ?? []).map((r) => r.slug).filter((s): s is string => Boolean(s));
+    return (records ?? [])
+      .map((r) => r.slug)
+      .filter((s): s is string => Boolean(s));
   } catch (error) {
     console.log("Failed to fetch event slugs:", error);
     return [];

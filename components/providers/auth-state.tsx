@@ -16,7 +16,11 @@ export function AuthStateProvider({
   signedIn: boolean | null;
   children: ReactNode;
 }) {
-  return <AuthStateContext.Provider value={signedIn}>{children}</AuthStateContext.Provider>;
+  return (
+    <AuthStateContext.Provider value={signedIn}>
+      {children}
+    </AuthStateContext.Provider>
+  );
 }
 
 export const useSignedIn = () => useContext(AuthStateContext);

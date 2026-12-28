@@ -27,8 +27,20 @@ export function ProjectCodeInput(props: StringInputProps) {
           placeholder="PRJ-52G7HI"
         />
       </Flex>
-      <Button icon={RotateCw} text="Regenerate" mode="ghost" onClick={handleRegenerate} />
-      {value ? <Button text="Clear" mode="bleed" tone="caution" onClick={handleClear} /> : null}
+      <Button
+        icon={RotateCw}
+        text="Regenerate"
+        mode="ghost"
+        onClick={handleRegenerate}
+      />
+      {value ? (
+        <Button
+          text="Clear"
+          mode="bleed"
+          tone="caution"
+          onClick={handleClear}
+        />
+      ) : null}
     </Flex>
   );
 }

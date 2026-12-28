@@ -14,10 +14,14 @@ export function NotAllowed({ role }: { role: Role }) {
         Not available for your role
       </h1>
       <p className="text-muted-foreground text-sm leading-relaxed">
-        This page isn’t part of the {ROLE_META[role].label.toLowerCase()} dashboard. If you need
-        access, ask the super admin to change your role.
+        This page isn’t part of the {ROLE_META[role].label.toLowerCase()}{" "}
+        dashboard. If you need access, ask the super admin to change your role.
       </p>
-      <Button variant="dark" nativeButton={false} render={<Link href="/dashboard" />}>
+      <Button
+        variant="dark"
+        nativeButton={false}
+        render={<Link href="/dashboard" />}
+      >
         Back to overview
       </Button>
     </div>

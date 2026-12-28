@@ -1,6 +1,11 @@
 /** biome-ignore-all lint/suspicious/noArrayIndexKey: <explanation> */
 
-import { CalendarDaysIcon, ClockIcon, MapPinIcon, TicketIcon } from "lucide-react";
+import {
+  CalendarDaysIcon,
+  ClockIcon,
+  MapPinIcon,
+  TicketIcon,
+} from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,7 +33,9 @@ const DEFAULT_LOCATION = "Kudenda, Kaduna";
 
 export const instant = false;
 
-export async function generateMetadata(props: PageProps<"/services/[slug]">): Promise<Metadata> {
+export async function generateMetadata(
+  props: PageProps<"/services/[slug]">,
+): Promise<Metadata> {
   const { slug } = await props.params;
   const event = await queryEventBySlug(slug);
   if (!event) return { title: "Event Not Found" };
@@ -73,14 +80,22 @@ async function ServiceDetailsContent({
   const { label: dateLabel } = getEventDate(event);
   const timeLabel = getEventTime(event);
   const locationName = event.venue || DEFAULT_LOCATION;
-  const registerHref = event.slug ? (`/services/${event.slug}/register` as Route) : undefined;
+  const registerHref = event.slug
+    ? (`/services/${event.slug}/register` as Route)
+    : undefined;
 
   const bannerUrl = event.bannerImage
-    ? urlFor(event.bannerImage).width(1600).height(800).auto("format").quality(85).url()
+    ? urlFor(event.bannerImage)
+        .width(1600)
+        .height(800)
+        .auto("format")
+        .quality(85)
+        .url()
     : null;
   const bannerAlt = event.bannerImage?.alt || event.title || "Project banner";
   const registrationState = getRegistrationState(event);
-  const canRegister = Boolean(registerHref) && registrationState === "open" && !event.isCancelled;
+  const canRegister =
+    Boolean(registerHref) && registrationState === "open" && !event.isCancelled;
 
   const eyebrowLabel = event.isCancelled
     ? `Cancelled · ${dateLabel}`
@@ -110,7 +125,11 @@ async function ServiceDetailsContent({
         metaCard={{
           variant: "shadow",
           items: [
-            { icon: <RiMapPinRangeLine className="size-4" />, label: locationName, emphasis: true },
+            {
+              icon: <RiMapPinRangeLine className="size-4" />,
+              label: locationName,
+              emphasis: true,
+            },
           ],
           secondaryItems: [
             { icon: <CalendarDaysIcon className="size-4" />, label: dateLabel },
@@ -134,7 +153,9 @@ async function ServiceDetailsContent({
                 badge: (
                   <>
                     <GoFlame size={13} className="text-primary" />
-                    {event.registrationEnabled ? "Registration Ongoing" : "Gathering"}
+                    {event.registrationEnabled
+                      ? "Registration Ongoing"
+                      : "Gathering"}
                   </>
                 ),
                 title: bannerAlt,
@@ -148,7 +169,10 @@ async function ServiceDetailsContent({
           <Frame stacked className="rounded-xl">
             <FramePanel className="rounded-lg p-6 sm:p-8">
               <FrameHeader className="gap-2 p-0">
-                <Eyebrow label="About This Gathering" className="text-primary" />
+                <Eyebrow
+                  label="About This Gathering"
+                  className="text-primary"
+                />
                 <FrameTitle className="font-serif text-3xl font-extrabold tracking-[-0.03em]">
                   What this gathering is about
                 </FrameTitle>
@@ -169,7 +193,9 @@ async function ServiceDetailsContent({
               <FramePanel className="rounded-lg p-6">
                 <FrameHeader className="flex-row items-center justify-between gap-2 p-0">
                   <span className="text-primary font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
-                    {event.registrationEnabled ? "Admission Pass" : "Special Event"}
+                    {event.registrationEnabled
+                      ? "Admission Pass"
+                      : "Special Event"}
                   </span>
                   {event.slug && (
                     <span className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
@@ -179,7 +205,9 @@ async function ServiceDetailsContent({
                 </FrameHeader>
 
                 <div className="mt-5 flex items-baseline justify-between gap-4">
-                  <p className="text-xl leading-none font-semibold">{timeLabel}</p>
+                  <p className="text-xl leading-none font-semibold">
+                    {timeLabel}
+                  </p>
                   <p className="text-right text-sm font-medium">{dateLabel}</p>
                 </div>
 
@@ -234,7 +262,9 @@ async function ServiceDetailsContent({
   );
 }
 
-export default function ServiceDetailsPage(props: PageProps<"/services/[slug]">) {
+export default function ServiceDetailsPage(
+  props: PageProps<"/services/[slug]">,
+) {
   return (
     <React.Suspense fallback={<ServiceDetailsSkeleton />}>
       <ServiceDetailsContent params={props.params} />

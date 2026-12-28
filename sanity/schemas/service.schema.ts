@@ -65,7 +65,8 @@ export const serviceSchema = defineType({
       name: "startTime",
       title: "Start Time",
       type: "string",
-      description: "24-hour time as HH:mm (e.g., 14:00 for 2:00 PM). Sanity has no time-only type.",
+      description:
+        "24-hour time as HH:mm (e.g., 14:00 for 2:00 PM). Sanity has no time-only type.",
       validation: (Rule) =>
         Rule.required()
           .regex(TIME_PATTERN, { name: "time", invert: false })
@@ -75,25 +76,32 @@ export const serviceSchema = defineType({
       name: "endTime",
       title: "End Time",
       type: "string",
-      description: "24-hour time as HH:mm (e.g., 16:30). Must be after the start time.",
+      description:
+        "24-hour time as HH:mm (e.g., 16:30). Must be after the start time.",
       validation: (Rule) =>
         Rule.regex(TIME_PATTERN, { name: "time", invert: false })
           .error("Use 24-hour time like 16:30.")
           .custom((endTime, context) => {
-            const startTime = (context.parent as { startTime?: string } | undefined)?.startTime;
+            const startTime = (
+              context.parent as { startTime?: string } | undefined
+            )?.startTime;
             if (!endTime || !startTime) return true;
-            return endTime > startTime ? true : "End time must be after the start time.";
+            return endTime > startTime
+              ? true
+              : "End time must be after the start time.";
           }),
     }),
     defineField({
       name: "location",
       title: "Location",
       type: "object",
-      description: "Where this project is taking place, plus an optional map link for directions.",
+      description:
+        "Where this project is taking place, plus an optional map link for directions.",
       initialValue: {
         name: "Kudenda, Kaduna",
         mapProvider: "google-maps",
-        mapUrl: "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
+        mapUrl:
+          "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
       },
       fields: [
         defineField({
@@ -128,8 +136,10 @@ export const serviceSchema = defineType({
           type: "url",
           description:
             "Full share link to the pin or location (e.g., https://www.google.com/maps/search/?api=1&query=10.47837,7.368477).",
-          initialValue: "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
-          hidden: ({ parent }) => !parent?.mapProvider || parent?.mapProvider === "none",
+          initialValue:
+            "https://www.google.com/maps/search/?api=1&query=10.47837,7.368477",
+          hidden: ({ parent }) =>
+            !parent?.mapProvider || parent?.mapProvider === "none",
           validation: (Rule) => Rule.uri({ scheme: ["https", "http"] }),
         }),
       ],
@@ -150,7 +160,9 @@ export const serviceSchema = defineType({
             `count(*[_type == "service" && featured == true && isActive != false && !(_id in [$id, $draftId])])`,
             { id: docId ?? "", draftId: docId ? `drafts.${docId}` : "" },
           );
-          return count === 0 ? true : "Another service is already featured. Turn it off first.";
+          return count === 0
+            ? true
+            : "Another service is already featured. Turn it off first.";
         }),
     }),
     defineField({
@@ -208,7 +220,11 @@ export const serviceSchema = defineType({
     }),
   ],
   orderings: [
-    { title: "Display order", name: "order", by: [{ field: "order", direction: "asc" }] },
+    {
+      title: "Display order",
+      name: "order",
+      by: [{ field: "order", direction: "asc" }],
+    },
   ],
   preview: {
     select: {
@@ -219,8 +235,12 @@ export const serviceSchema = defineType({
       isActive: "isActive",
     },
     prepare({ title, weekday, startTime, endTime, isActive }) {
-      const day = weekday ? weekday.charAt(0).toUpperCase() + weekday.slice(1) : "No day";
-      const time = startTime ? `${startTime}${endTime ? `–${endTime}` : ""}` : "";
+      const day = weekday
+        ? weekday.charAt(0).toUpperCase() + weekday.slice(1)
+        : "No day";
+      const time = startTime
+        ? `${startTime}${endTime ? `–${endTime}` : ""}`
+        : "";
       return {
         title,
         subtitle: `${day} · ${time}${isActive === false ? " · inactive" : ""}`,

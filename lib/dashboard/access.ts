@@ -33,7 +33,11 @@ export interface DashboardViewer {
   emailVerified: boolean;
 }
 
-async function withDbRetry<T>(fn: () => Promise<T>, retries = 2, delayMs = 150): Promise<T> {
+async function withDbRetry<T>(
+  fn: () => Promise<T>,
+  retries = 2,
+  delayMs = 150,
+): Promise<T> {
   let lastError: unknown;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
@@ -41,7 +45,9 @@ async function withDbRetry<T>(fn: () => Promise<T>, retries = 2, delayMs = 150):
     } catch (err) {
       lastError = err;
       if (attempt === retries) break;
-      await new Promise((resolve) => setTimeout(resolve, delayMs * (attempt + 1)));
+      await new Promise((resolve) =>
+        setTimeout(resolve, delayMs * (attempt + 1)),
+      );
     }
   }
   throw lastError;
@@ -52,7 +58,12 @@ function isRole(value: unknown): value is Role {
 }
 
 function isStatus(value: unknown): value is MemberStatus {
-  return value === "pending" || value === "approved" || value === "rejected" || value === "suspended";
+  return (
+    value === "pending" ||
+    value === "approved" ||
+    value === "rejected" ||
+    value === "suspended"
+  );
 }
 
 async function loadAccount(userId: string) {
@@ -72,97 +83,100 @@ async function loadAccount(userId: string) {
  * A missing members row is created on the spot, so a signed-in person is never locked out.
  * Verified emails listed in SUPER_ADMIN_EMAILS are promoted to super_admin.
  */
-export const getDashboardViewer = cache(async (): Promise<DashboardViewer | null> => {
-  await connection();
+export const getDashboardViewer = cache(
+  async (): Promise<DashboardViewer | null> => {
+    await connection();
 
-  const requestHeaders = await headers();
-  let session: Awaited<ReturnType<typeof auth.api.getSession>> | null = null;
+    const requestHeaders = await headers();
+    let session: Awaited<ReturnType<typeof auth.api.getSession>> | null = null;
 
-  try {
-    session = await withDbRetry(() =>
-      auth.api.getSession({
-        headers: requestHeaders,
-        // The dashboard must see role/status changes immediately.
-        query: { disableCookieCache: true },
-      }),
-    );
-  } catch (err) {
-    // Don't hide this: a failing database would otherwise look like "signed out".
-    console.error("Dashboard session lookup failed:", err);
-    return null;
-  }
-
-  if (!session?.user) return null;
-
-  let row = await loadAccount(session.user.id);
-  if (!row) return null;
-
-  if (!row.member) {
-    await ensureMember(row.account);
-    row = await loadAccount(session.user.id);
-  }
-  if (!row?.member) {
-    console.error("Could not create a members row for", session.user.id);
-    return null;
-  }
-
-  const { account } = row;
-  let member = row.member;
-
-  const shouldBeOwner =
-    account.emailVerified && superAdminEmails().includes(account.email.toLowerCase());
-  const needsFix =
-    (shouldBeOwner && member.role !== "super_admin") ||
-    (member.role === "super_admin" && member.status !== "approved");
-
-  if (needsFix) {
     try {
-      const [updated] = await db
-        .update(members)
-        .set({
-          role: "super_admin",
-          status: "approved",
-          approvedAt: member.approvedAt ?? new Date(),
-        })
-        .where(eq(members.userId, member.userId))
-        .returning();
-      if (updated) member = updated;
+      session = await withDbRetry(() =>
+        auth.api.getSession({
+          headers: requestHeaders,
+          // The dashboard must see role/status changes immediately.
+          query: { disableCookieCache: true },
+        }),
+      );
     } catch (err) {
-      console.error("Failed to promote super admin:", err);
+      // Don't hide this: a failing database would otherwise look like "signed out".
+      console.error("Dashboard session lookup failed:", err);
+      return null;
     }
-  }
 
-  const fullName = member.fullName || account.name || "Member";
-  const initials =
-    fullName
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join("") || "MB";
+    if (!session?.user) return null;
 
-  const baseRole: Role = isRole(member.role) ? member.role : "attendee";
-  const preview = baseRole === "super_admin" ? await readPreviewRole() : null;
+    let row = await loadAccount(session.user.id);
+    if (!row) return null;
 
-  return {
-    id: account.id,
-    firstName: fullName.split(" ")[0] ?? "there",
-    lastName: fullName.split(" ").slice(1).join(" "),
-    fullName,
-    email: account.email,
-    imageUrl: account.image ?? session.user?.image ?? "",
-    initials,
-    phone: member.phone ?? "",
-    location: member.location ?? "",
-    address: member.address ?? "",
-    birthday: member.birthday ?? "",
-    role: preview ?? baseRole,
-    baseRole,
-    status: isStatus(member.status) ? member.status : "pending",
-    requestedRole: baseRole,
-    emailVerified: account.emailVerified,
-  };
-});
+    if (!row.member) {
+      await ensureMember(row.account);
+      row = await loadAccount(session.user.id);
+    }
+    if (!row?.member) {
+      console.error("Could not create a members row for", session.user.id);
+      return null;
+    }
+
+    const { account } = row;
+    let member = row.member;
+
+    const shouldBeOwner =
+      account.emailVerified &&
+      superAdminEmails().includes(account.email.toLowerCase());
+    const needsFix =
+      (shouldBeOwner && member.role !== "super_admin") ||
+      (member.role === "super_admin" && member.status !== "approved");
+
+    if (needsFix) {
+      try {
+        const [updated] = await db
+          .update(members)
+          .set({
+            role: "super_admin",
+            status: "approved",
+            approvedAt: member.approvedAt ?? new Date(),
+          })
+          .where(eq(members.userId, member.userId))
+          .returning();
+        if (updated) member = updated;
+      } catch (err) {
+        console.error("Failed to promote super admin:", err);
+      }
+    }
+
+    const fullName = member.fullName || account.name || "Member";
+    const initials =
+      fullName
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase())
+        .join("") || "MB";
+
+    const baseRole: Role = isRole(member.role) ? member.role : "attendee";
+    const preview = baseRole === "super_admin" ? await readPreviewRole() : null;
+
+    return {
+      id: account.id,
+      firstName: fullName.split(" ")[0] ?? "there",
+      lastName: fullName.split(" ").slice(1).join(" "),
+      fullName,
+      email: account.email,
+      imageUrl: account.image ?? session.user?.image ?? "",
+      initials,
+      phone: member.phone ?? "",
+      location: member.location ?? "",
+      address: member.address ?? "",
+      birthday: member.birthday ?? "",
+      role: preview ?? baseRole,
+      baseRole,
+      status: isStatus(member.status) ? member.status : "pending",
+      requestedRole: baseRole,
+      emailVerified: account.emailVerified,
+    };
+  },
+);
 
 /**
  * Call at the top of every server action / route handler that changes data.
@@ -195,13 +209,17 @@ export async function requireAuth(): Promise<DashboardViewer> {
 export async function requireApproved(): Promise<DashboardViewer> {
   const viewer = await requireAuth();
   if (viewer.baseRole !== "super_admin" && viewer.status !== "approved") {
-    throw new Error("Forbidden: your registration is still waiting for approval.");
+    throw new Error(
+      "Forbidden: your registration is still waiting for approval.",
+    );
   }
   return viewer;
 }
 
 /** Requires the REAL role to be allowed on a dashboard section (and an approved account). */
-export async function requireAccess(section: DashboardSection): Promise<DashboardViewer> {
+export async function requireAccess(
+  section: DashboardSection,
+): Promise<DashboardViewer> {
   const viewer = await requireApproved();
   if (!canAccess(viewer.baseRole, section)) {
     throw new Error("Forbidden: your role can't do this.");

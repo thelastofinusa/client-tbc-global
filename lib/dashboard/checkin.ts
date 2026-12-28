@@ -106,4 +106,6 @@ export type CheckInResult =
     }
   | { status: "error"; message: string };
 
-export type IssueCodeResult = { ok: true; data: CheckInData } | { ok: false; message: string };
+export type IssueCodeResult =
+  | { ok: true; data: CheckInData }
+  | { ok: false; message: string };

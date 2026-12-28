@@ -18,7 +18,10 @@ export async function GET(request: Request) {
     return NextResponse.json({ options }, { headers: cacheHeaders });
   }
 
-  const [projects, categories] = await Promise.all([queryAllProjects(), queryProjectCategories()]);
+  const [projects, categories] = await Promise.all([
+    queryAllProjects(),
+    queryProjectCategories(),
+  ]);
 
   return NextResponse.json({ projects, categories }, { headers: cacheHeaders });
 }

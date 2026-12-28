@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function Services() {
   return (
-    <div className="flex-1 overflow-x-clip divide-y">
+    <div className="flex-1 divide-y overflow-x-clip">
       <QuickHero
         eyebrow="Services & Expressions"
         title="One house, many expressions."
