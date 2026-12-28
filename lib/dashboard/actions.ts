@@ -5,11 +5,11 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { db } from "~/db";
 import {
+  appSettings,
   members,
   notifications,
   supporterPayments,
   supporters,
-  appSettings,
   user as userTable,
 } from "~/db/schema";
 import { requireAccess, requireAuth, requireSuperAdmin } from "./access";
@@ -92,28 +92,32 @@ async function findMemberByEmail(email: string) {
   return target ?? null;
 }
 
+type ActionResult = { ok: true } | { ok: false; error: string };
+
 async function updateMember(
   email: string,
   change: { role?: Role; status?: MemberStatus; statusReason?: string | null },
-) {
+): Promise<ActionResult> {
   const viewer = await requireSuperAdmin();
   const key = email.toLowerCase();
 
   if (key === viewer.email.toLowerCase()) {
-    // Approving yourself is harmless. Demoting or suspending yourself could
-    // lock everyone out of the dashboard, so that stays blocked.
     const demoting = change.role !== undefined && change.role !== "super_admin";
     const suspending =
       change.status !== undefined && change.status !== "approved";
     if (demoting || suspending) {
-      throw new Error(
-        "You can't demote or suspend your own account. Use “View as” to preview other roles.",
-      );
+      return {
+        ok: false,
+        error:
+          "You can't demote or suspend your own account. Use “View as” to preview other roles.",
+      };
     }
   }
 
   const target = await findMemberByEmail(key);
-  if (!target) throw new Error("That member no longer exists.");
+  if (!target) {
+    return { ok: false, error: "That member no longer exists." };
+  }
 
   const approving =
     change.status === "approved" && target.status !== "approved";
@@ -150,28 +154,40 @@ async function updateMember(
       body: "Welcome to the family. You can now check in at services.",
       href: "/dashboard",
     });
-    // Also email the member here (Resend), then write email_log.
   }
 
   revalidatePath("/dashboard", "layout");
+  return { ok: true };
 }
 
-export async function setMemberRole(email: string, role: Role) {
-  if (!ROLES.includes(role)) throw new Error("Unknown role.");
-  await updateMember(email, { role });
+export async function setMemberRole(
+  email: string,
+  role: Role,
+): Promise<ActionResult> {
+  if (!ROLES.includes(role)) return { ok: false, error: "Unknown role." };
+  return updateMember(email, { role });
 }
 
-export async function approveMember(email: string, role: Role) {
-  if (!ROLES.includes(role)) throw new Error("Unknown role.");
-  await updateMember(email, { role, status: "approved", statusReason: null });
+export async function approveMember(
+  email: string,
+  role: Role,
+): Promise<ActionResult> {
+  if (!ROLES.includes(role)) return { ok: false, error: "Unknown role." };
+  return updateMember(email, { role, status: "approved", statusReason: null });
 }
 
-export async function setMemberStatus(email: string, status: MemberStatus) {
-  await updateMember(email, { status });
+export async function setMemberStatus(
+  email: string,
+  status: MemberStatus,
+): Promise<ActionResult> {
+  return updateMember(email, { status });
 }
 
-export async function rejectMember(email: string, reason?: string) {
-  await updateMember(email, {
+export async function rejectMember(
+  email: string,
+  reason?: string,
+): Promise<ActionResult> {
+  return updateMember(email, {
     status: "rejected",
     statusReason: reason?.trim() || null,
   });

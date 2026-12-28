@@ -80,7 +80,7 @@ export const dashboardNav: DashboardNavGroup[] = [
         alternates: { canonical: "/dashboard/members" },
       },
       {
-        label: "Roles & access",
+        label: "Roles & Access",
         section: "roles",
         href: "/dashboard/roles",
         icon: LuBadgeCheck,

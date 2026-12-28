@@ -9,7 +9,6 @@ import { dashboardNav } from "~/components/dashboard/nav-config";
 import { DashboardSidebarNav } from "~/components/dashboard/sidebar-nav";
 import SignInRedirect from "~/components/dashboard/sign-in-redirect";
 import { Button } from "~/components/shadcn/button";
-import { Card } from "~/components/shadcn/card";
 import {
   Sidebar,
   SidebarContent,
@@ -90,9 +89,9 @@ function DashboardLoadingShell() {
             {/* Summary stat cards */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {Array.from({ length: 4 }).map((_, index) => (
-                <Card
+                <div
                   key={index}
-                  className="bg-sidebar! gap-0 space-y-3 border-0! p-4 shadow-none!"
+                  className="bg-sidebar gap-0 space-y-3 rounded-[20px] p-4"
                 >
                   <div className="flex items-center justify-between">
                     <Skeleton className="bg-card h-4 w-24 rounded-sm" />
@@ -100,12 +99,12 @@ function DashboardLoadingShell() {
                   </div>
                   <Skeleton className="bg-card h-7 w-20 rounded-md" />
                   <Skeleton className="bg-card h-3 w-32 rounded-sm" />
-                </Card>
+                </div>
               ))}
             </div>
 
             {/* Main content / table panel */}
-            <Card className="bg-sidebar! flex-1 gap-0 space-y-4 border-0! p-4 shadow-none!">
+            <div className="bg-sidebar flex-1 gap-0 space-y-4 rounded-[20px] p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <Skeleton className="bg-card h-9 w-full max-w-xs rounded-md" />
                 <Skeleton className="bg-card h-9 w-24 rounded-md" />
@@ -118,7 +117,7 @@ function DashboardLoadingShell() {
                   />
                 ))}
               </div>
-            </Card>
+            </div>
           </Container>
         </div>
       </SidebarInset>
@@ -166,16 +165,6 @@ async function DashboardShell(props: { children?: React.ReactNode }) {
                 className="-ml-1"
               />
               <DashboardBreadcrumbs />
-              <div className="ml-auto flex items-center gap-2">
-                <Button
-                  size="sm"
-                  nativeButton={false}
-                  render={<Link href="/" />}
-                  className="max-sm:hidden"
-                >
-                  <span>Back to website</span>
-                </Button>
-              </div>
             </nav>
           </Container>
         </header>

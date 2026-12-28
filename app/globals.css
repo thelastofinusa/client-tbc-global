@@ -33,8 +33,9 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+
   --color-destructive: var(--destructive);
-  --color-destructive: var(--destructive-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
 
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -56,6 +57,12 @@
 
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+
+  --color-flame-1: var(--flame-1);
+  --color-flame-2: var(--flame-2);
+  --color-flame-3: var(--flame-3);
+  --color-flame-4: var(--flame-4);
+  --color-flame-5: var(--flame-5);
 
   --radius: 0.825rem;
   --radius-sm: calc(var(--radius) * 0.6);
@@ -113,6 +120,12 @@
   --sidebar-accent-foreground: #191b1e;
   --sidebar-border: #dfe2e5;
   --sidebar-ring: #d24730;
+
+  --flame-1: #1a0906;
+  --flame-2: #6e3529;
+  --flame-3: #9d503f;
+  --flame-4: #d24730;
+  --flame-5: #f5c27b;
 
   --shadow-color: #17171c;
   --shadow-2xs: 0rem 0.25rem 0.5rem 0rem hsl(240 9.8039% 10% / 0.05);
@@ -192,6 +205,12 @@
   --sidebar-accent-foreground: #edeef0;
   --sidebar-border: #2b2e32;
   --sidebar-ring: #d24730;
+
+  --flame-1: #110705;
+  --flame-2: #5c2419;
+  --flame-3: #b84229;
+  --flame-4: #e87b35;
+  --flame-5: #fde6a8;
 
   --shadow-color: #14181f;
   --shadow-2xs: 0rem 0.3rem 0.6rem 0rem hsl(218.1818 21.5686% 10% / 0.3);

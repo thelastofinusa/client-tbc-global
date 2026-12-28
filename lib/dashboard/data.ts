@@ -202,6 +202,7 @@ export async function getMembers(): Promise<Member[]> {
       lastName,
       email: account.email,
       phone: member.phone ?? undefined,
+      imageUrl: account.image ?? undefined,
       role,
       requestedRole: role,
       status: asStatus(member.status),

@@ -3,8 +3,8 @@ import { db } from "~/db";
 import {
   auditLog,
   members,
-  notificationType,
   notifications,
+  type notificationType,
 } from "~/db/schema";
 import type { Role } from "./types";
 
