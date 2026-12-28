@@ -1,5 +1,8 @@
 "use client";
 
+import { ExternalLinkIcon } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
 import * as React from "react";
 import {
   Frame,
@@ -9,16 +12,21 @@ import {
   FramePanel,
   FrameTitle,
 } from "~/components/reui/frame";
+import { siteConfig } from "~/config/site.config";
 import type { DashboardViewer } from "~/lib/dashboard/access";
 import { updateUserProfile } from "~/lib/dashboard/actions";
-import { sleep } from "~/lib/utils";
+import { getInitials, sleep } from "~/lib/utils";
+import type { SocialItem } from "~/sanity/queries/socials.query";
 import { Button } from "../shadcn/button";
 import { Input } from "../shadcn/input";
 import { Label } from "../shadcn/label";
 import { toast } from "../shadcn/toast";
 
+const SANITY_SOCIALS_HREF = "/studio/structure/social" as Route;
+
 interface SettingsFormProps {
   viewer: DashboardViewer;
+  initialSocials?: SocialItem[];
 }
 
 type ProfileValues = {
@@ -49,7 +57,13 @@ function normalizeProfileValues(values: ProfileValues): ProfileValues {
   };
 }
 
-export function SettingsForm({ viewer }: SettingsFormProps) {
+export function SettingsForm({
+  viewer,
+  initialSocials = [],
+}: SettingsFormProps) {
+  const canAccessStudio =
+    viewer.baseRole === "admin" || viewer.baseRole === "super_admin";
+
   const {
     fullName: viewerFullName,
     location: viewerLocation,
@@ -147,136 +161,200 @@ export function SettingsForm({ viewer }: SettingsFormProps) {
   }
 
   return (
-    <form onSubmit={handleProfileSubmit} className="flex flex-col gap-6">
-      <Frame stacked className="rounded-xl">
-        <FramePanel className="gap-6 rounded-lg p-6 sm:p-7">
+    <div className="flex flex-col gap-6">
+      <form onSubmit={handleProfileSubmit} className="flex flex-col gap-6">
+        <Frame className="rounded-xl">
+          <FramePanel className="gap-6 rounded-lg p-6 sm:p-7">
+            <FrameHeader className="gap-1 p-0">
+              <FrameTitle className="font-serif text-xl font-bold tracking-[-0.02em]">
+                Personal details
+              </FrameTitle>
+              <FrameDescription className="text-sm leading-relaxed">
+                Update your profile and contact details. Your sign-in email
+                can&apos;t be changed here.
+              </FrameDescription>
+            </FrameHeader>
+
+            <div className="mt-6 flex flex-col gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="settings-name">Full name</Label>
+                  <Input
+                    id="settings-name"
+                    name="name"
+                    placeholder="Your full name"
+                    value={values.name}
+                    onChange={handleFieldChange("name")}
+                    className="bg-background"
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="settings-email">Email address</Label>
+                  <Input
+                    id="settings-email"
+                    name="email"
+                    type="email"
+                    disabled
+                    readOnly
+                    defaultValue={viewer.email}
+                    aria-describedby="settings-email-help"
+                    className="bg-background"
+                  />
+                  <p
+                    id="settings-email-help"
+                    className="text-muted-foreground text-xs"
+                  >
+                    Email is tied to your authenticated account.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="settings-location">Location</Label>
+                  <Input
+                    id="settings-location"
+                    name="location"
+                    placeholder="e.g. Kudenda, Kaduna"
+                    value={values.location}
+                    onChange={handleFieldChange("location")}
+                    className="bg-background"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="settings-phone">Phone number</Label>
+                  <Input
+                    id="settings-phone"
+                    name="phone"
+                    type="tel"
+                    placeholder="+234 ..."
+                    value={values.phone}
+                    onChange={handleFieldChange("phone")}
+                    className="bg-background"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="settings-address">Address</Label>
+                  <Input
+                    id="settings-address"
+                    name="address"
+                    placeholder="Street address, area"
+                    value={values.address}
+                    onChange={handleFieldChange("address")}
+                    className="bg-background"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="settings-birthday">Birthday</Label>
+                  <Input
+                    id="settings-birthday"
+                    name="birthday"
+                    type="date"
+                    value={values.birthday}
+                    onChange={handleFieldChange("birthday")}
+                    className="bg-background"
+                  />
+                </div>
+              </div>
+            </div>
+          </FramePanel>
+
+          <FrameFooter className="flex-row items-center justify-between gap-3 px-6 py-3.5 sm:px-7">
+            <span className="text-muted-foreground font-mono text-[10px] font-medium tracking-[0.12em] uppercase">
+              {isDirty ? "Unsaved changes" : "All changes saved"}
+            </span>
+
+            <div className="flex items-center gap-2.5">
+              {isDirty && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isSavingProfile}
+                  onClick={handleCancel}
+                >
+                  Cancel
+                </Button>
+              )}
+              <Button
+                type="submit"
+                size="sm"
+                disabled={!isDirty || isSavingProfile}
+                isLoading={isSavingProfile}
+                loadingTxt="Saving..."
+              >
+                Save changes
+              </Button>
+            </div>
+          </FrameFooter>
+        </Frame>
+      </form>
+
+      {/* Socials Section */}
+      <Frame className="rounded-xl">
+        <FramePanel className="gap-5 rounded-lg p-6 sm:p-7">
           <FrameHeader className="gap-1 p-0">
             <FrameTitle className="font-serif text-xl font-bold tracking-[-0.02em]">
-              Personal details
+              {getInitials(siteConfig.title)} Socials
             </FrameTitle>
             <FrameDescription className="text-sm leading-relaxed">
-              Update your profile and contact details. Your sign-in email
-              can&apos;t be changed here.
+              Public social channels configured for the website footer.
             </FrameDescription>
           </FrameHeader>
 
-          <div className="mt-6 flex flex-col gap-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="settings-name">Full name</Label>
-                <Input
-                  id="settings-name"
-                  name="name"
-                  placeholder="Your full name"
-                  value={values.name}
-                  onChange={handleFieldChange("name")}
-                  className="bg-background"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="settings-email">Email address</Label>
-                <Input
-                  id="settings-email"
-                  name="email"
-                  type="email"
-                  disabled
-                  readOnly
-                  defaultValue={viewer.email}
-                  aria-describedby="settings-email-help"
-                  className="bg-background"
-                />
-                <p
-                  id="settings-email-help"
-                  className="text-muted-foreground text-xs"
+          {initialSocials.length === 0 ? (
+            <p className="text-muted-foreground mt-6 rounded-lg border border-dashed p-4 text-sm">
+              No social links configured yet.
+            </p>
+          ) : (
+            <div className="mt-6 flex flex-col gap-3">
+              {initialSocials.map((item) => (
+                <a
+                  key={item._id}
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-background flex cursor-default items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm"
                 >
-                  Email is tied to your authenticated account.
-                </p>
-              </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{item.platform}</p>
+                    <p className="text-muted-foreground truncate text-xs">
+                      {item.url}
+                    </p>
+                  </div>
+                  <p className="text-primary inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-medium hover:underline">
+                    <span>Visit</span>
+                    <ExternalLinkIcon className="size-3.5" />
+                  </p>
+                </a>
+              ))}
             </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="settings-location">Location</Label>
-                <Input
-                  id="settings-location"
-                  name="location"
-                  placeholder="e.g. Kudenda, Kaduna"
-                  value={values.location}
-                  onChange={handleFieldChange("location")}
-                  className="bg-background"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="settings-phone">Phone number</Label>
-                <Input
-                  id="settings-phone"
-                  name="phone"
-                  type="tel"
-                  placeholder="+234 ..."
-                  value={values.phone}
-                  onChange={handleFieldChange("phone")}
-                  className="bg-background"
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="settings-address">Address</Label>
-                <Input
-                  id="settings-address"
-                  name="address"
-                  placeholder="Street address, area"
-                  value={values.address}
-                  onChange={handleFieldChange("address")}
-                  className="bg-background"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="settings-birthday">Birthday</Label>
-                <Input
-                  id="settings-birthday"
-                  name="birthday"
-                  type="date"
-                  value={values.birthday}
-                  onChange={handleFieldChange("birthday")}
-                  className="bg-background"
-                />
-              </div>
-            </div>
-          </div>
+          )}
         </FramePanel>
 
-        <FrameFooter className="flex-row items-center justify-between gap-3 px-6 py-3.5 sm:px-7">
-          <span className="text-muted-foreground font-mono text-[10px] font-medium tracking-[0.12em] uppercase">
-            {isDirty ? "Unsaved changes" : "All changes saved"}
-          </span>
+        {canAccessStudio && (
+          <FrameFooter className="flex-row items-center justify-between gap-3 px-6 py-3.5 sm:px-7">
+            <span className="text-muted-foreground font-mono text-[10px] font-medium tracking-[0.12em] uppercase">
+              Sanity Studio
+            </span>
 
-          <div className="flex items-center gap-2.5">
-            {isDirty && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isSavingProfile}
-                onClick={handleCancel}
-              >
-                Cancel
-              </Button>
-            )}
             <Button
-              type="submit"
+              type="button"
+              variant="outline"
               size="sm"
-              disabled={!isDirty || isSavingProfile}
-              isLoading={isSavingProfile}
-              loadingTxt="Saving..."
+              nativeButton={false}
+              render={<Link href={SANITY_SOCIALS_HREF} />}
             >
-              Save changes
+              <span>Open Socials Schema</span>
+              <ExternalLinkIcon className="size-3.5" />
             </Button>
-          </div>
-        </FrameFooter>
+          </FrameFooter>
+        )}
       </Frame>
-    </form>
+    </div>
   );
 }

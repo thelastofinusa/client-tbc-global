@@ -1,6 +1,7 @@
 import {
   CalendarDaysIcon,
   FolderKanbanIcon,
+  GlobeIcon,
   HandHeartIcon,
   LayersIcon,
   SparklesIcon,
@@ -17,14 +18,13 @@ const STRUCTURED_TYPES = new Set([
   "project",
   "projectCategory",
   "partnershipTrack",
+  "social",
 ]);
 
-// https://www.sanity.io/docs/structure-builder-cheat-sheet
 export const structure: StructureResolver = (S) =>
   S.list()
     .title(`${getInitials(siteConfig.title)}'s Content Studio`)
     .items([
-      // Gatherings & Calendar
       S.listItem()
         .title("Gatherings")
         .icon(CalendarDaysIcon)
@@ -46,7 +46,6 @@ export const structure: StructureResolver = (S) =>
 
       S.divider(),
 
-      // Projects & Outreach
       S.listItem()
         .title("Projects")
         .icon(FolderKanbanIcon)
@@ -65,12 +64,14 @@ export const structure: StructureResolver = (S) =>
 
       S.divider(),
 
-      // Partnership
       S.documentTypeListItem("partnershipTrack")
         .title("Partnership Tracks")
         .icon(HandHeartIcon),
 
-      // Auto-include any future document types not listed above
+      S.documentTypeListItem("social")
+        .title("Social Media Links")
+        .icon(GlobeIcon),
+
       ...S.documentTypeListItems().filter(
         (listItem) => !STRUCTURED_TYPES.has(listItem.getId() ?? ""),
       ),

@@ -65,6 +65,7 @@ export const FindUs = () => {
 
           {/* Framed map panel */}
           <MapEmbed
+            size="lg"
             frameClassName="lg:col-span-7"
             panelClassName="aspect-video lg:aspect-auto lg:min-h-[380px]"
             footer={

@@ -6,6 +6,7 @@ import { RoleGate } from "~/components/dashboard/role-gate";
 import { SettingsForm } from "~/components/dashboard/settings-form";
 import { getDashboardViewer } from "~/lib/dashboard/access";
 import type { DashboardSection } from "~/lib/dashboard/access-control";
+import { queryAllSocials } from "~/sanity/queries/socials.query";
 
 const navItem = dashboardNavData("/dashboard/settings");
 
@@ -18,8 +19,13 @@ export const metadata: Metadata = {
 };
 
 async function Content() {
-  const viewer = await getDashboardViewer();
+  const [viewer, socials] = await Promise.all([
+    getDashboardViewer(),
+    queryAllSocials({ onlyActive: true }),
+  ]);
+
   if (!viewer) return null;
+
 
   return (
     <React.Fragment>
@@ -29,7 +35,7 @@ async function Content() {
         description={navItem?.description as string}
       />
       <div className="max-w-3xl">
-        <SettingsForm viewer={viewer} />
+        <SettingsForm viewer={viewer} initialSocials={socials} />
       </div>
     </React.Fragment>
   );

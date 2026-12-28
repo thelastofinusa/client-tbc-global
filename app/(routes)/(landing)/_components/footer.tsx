@@ -23,6 +23,7 @@ import { Show } from "~/components/shared/show";
 import { siteConfig } from "~/config/site.config";
 import { type NavItemType, navItems } from "~/constants/navigation";
 import { isActivePath } from "~/lib/utils";
+import type { SocialItem } from "~/sanity/queries/socials.query";
 
 type FooterLinkItem = Omit<NavItemType, "path" | "label"> & {
   label: string;
@@ -35,13 +36,37 @@ type FooterSection = {
   showArrow?: boolean;
 };
 
-const socialLinks = [
-  { label: "Instagram", href: "https://instagram.com", icon: FaInstagram },
-  { label: "Facebook", href: "https://facebook.com", icon: FaFacebookF },
-  { label: "YouTube", href: "https://youtube.com", icon: FaYoutube },
-  { label: "X", href: "https://x.com", icon: FaXTwitter },
-  { label: "TikTok", href: "https://tiktok.com", icon: FaTiktok },
-] as const;
+const SOCIAL_ICONS = {
+  instagram: FaInstagram,
+  facebook: FaFacebookF,
+  youtube: FaYoutube,
+  x: FaXTwitter,
+  twitter: FaXTwitter,
+  tiktok: FaTiktok,
+} as const;
+
+const fallbackSocialLinks = [
+  {
+    _id: "ig",
+    platform: "Instagram",
+    slug: "instagram",
+    url: "https://instagram.com",
+  },
+  {
+    _id: "fb",
+    platform: "Facebook",
+    slug: "facebook",
+    url: "https://facebook.com",
+  },
+  {
+    _id: "yt",
+    platform: "YouTube",
+    slug: "youtube",
+    url: "https://youtube.com",
+  },
+  { _id: "x", platform: "X", slug: "x", url: "https://x.com" },
+  { _id: "tt", platform: "TikTok", slug: "tiktok", url: "https://tiktok.com" },
+];
 
 const communityLabels: Partial<Record<NavItemType["path"], string>> = {
   "/sign-up": "Join the Family",
@@ -82,15 +107,19 @@ const footerSections: FooterSection[] = [
   },
 ];
 
-export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({
-  canAccessStudio = false,
-}) => {
+export const Footer: React.FC<{
+  canAccessStudio?: boolean;
+  socials?: SocialItem[];
+}> = ({ canAccessStudio = false, socials }) => {
   const pathname = usePathname();
   const [year, setYear] = React.useState<number>(2026);
 
   React.useEffect(() => {
     setYear(new Date().getFullYear());
   }, []);
+
+  const socialLinks =
+    socials && socials.length > 0 ? socials : fallbackSocialLinks;
 
   return (
     <footer className="bg-card relative overflow-hidden border-t">
@@ -134,18 +163,25 @@ export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({
               everywhere.
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              {socialLinks.map(({ label, href, icon: Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="border-border bg-card text-muted-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-ring inline-flex size-9 items-center justify-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                >
-                  <Icon className="size-4" aria-hidden="true" />
-                </a>
-              ))}
+              {socialLinks.map((item) => {
+                const key = (
+                  item.slug ?? item.platform
+                ).toLowerCase() as keyof typeof SOCIAL_ICONS;
+                const Icon = SOCIAL_ICONS[key] ?? ArrowUpRightIcon;
+
+                return (
+                  <a
+                    key={item._id}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={item.platform}
+                    className="border-border bg-card text-muted-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-ring inline-flex size-9 items-center justify-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                  >
+                    <Icon className="size-4" aria-hidden="true" />
+                  </a>
+                );
+              })}
             </div>
           </div>
 
@@ -199,19 +235,24 @@ export const Footer: React.FC<{ canAccessStudio?: boolean }> = ({
               <Eyebrow label="Where to find us" className="text-primary" />
             </div>
 
-            <div className="aspect-video overflow-hidden">
-              <MapEmbed shouldLoad={true} />
-            </div>
-
-            <a
-              href={siteConfig.map.direction}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground/80 hover:text-foreground inline-flex w-max items-center gap-2 text-xs transition-colors"
-            >
-              <span>Kudenda, Kaduna · Get directions</span>
-              <ArrowUpRightIcon size={14} />
-            </a>
+            <MapEmbed
+              shouldLoad
+              panelClassName="aspect-video"
+              footer={
+                <>
+                  <span>Map · Kudenda, Kaduna</span>
+                  <a
+                    href={siteConfig.map.direction}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary inline-flex items-center gap-1 transition-opacity hover:opacity-80"
+                  >
+                    <span>Get directions</span>
+                    <ArrowUpRightIcon size={12} aria-hidden="true" />
+                  </a>
+                </>
+              }
+            />
           </div>
         </div>
 

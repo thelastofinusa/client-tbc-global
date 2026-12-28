@@ -3,6 +3,7 @@
 import { CalendarDaysIcon } from "lucide-react";
 import React from "react";
 import { RiMapPinRangeLine } from "react-icons/ri";
+import { NotFoundComp } from "~/components/shared/not-found";
 import { urlFor } from "~/sanity/lib/image";
 import type { ProjectQueryResult } from "~/sanity/queries/project.query";
 import { QuickHero, QuickHeroSkeleton } from "../../_components/quick-hero";
@@ -85,21 +86,10 @@ export function ProjectDetailsClient({ slug }: { slug: string }) {
     };
   }, [slug]);
 
-  if (loading) {
-    return <QuickHeroSkeleton />;
-  }
+  if (loading) return <QuickHeroSkeleton hasFooter />;
 
   if (notFoundState || !project) {
-    return (
-      <section className="bg-secondary py-20 text-center">
-        <h1 className="font-serif text-3xl font-extrabold">
-          Project not found
-        </h1>
-        <p className="text-muted-foreground mt-2 text-sm">
-          This initiative may have been moved or removed.
-        </p>
-      </section>
-    );
+    return <NotFoundComp fullHeight={false} />;
   }
 
   const statusLabel = project.status ? STATUS_LABELS[project.status] : "Active";
