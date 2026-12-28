@@ -11,7 +11,6 @@ import {
   SparklesIcon,
   XIcon,
 } from "lucide-react";
-import Link from "next/link";
 import * as React from "react";
 import {
   Avatar,
@@ -274,9 +273,6 @@ export const OverviewClient = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <Button nativeButton={false} render={<Link href="/" />} className="w-max">
-        Bact to home
-      </Button>
       <input
         ref={fileInputRef}
         type="file"

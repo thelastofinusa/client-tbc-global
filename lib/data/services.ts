@@ -1,6 +1,6 @@
-import { queryActiveServices } from "~/sanity/queries/service.query";
 import type { ChurchService } from "~/lib/dashboard/types";
 import type { ServiceQueryResult } from "~/sanity/queries/service.query";
+import { queryActiveServices } from "~/sanity/queries/service.query";
 
 function toChurchService(record: ServiceQueryResult): ChurchService {
   return {

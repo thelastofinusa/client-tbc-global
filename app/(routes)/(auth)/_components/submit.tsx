@@ -518,7 +518,7 @@ export const AuthForm: React.FC<{
 
               <div className="flex items-center gap-4">
                 <Separator orientation="horizontal" className="flex-1" />
-                <span className="text-muted-foreground font-mono text-[10px] tracking-wider uppercase">
+                <span className="text-muted-foreground text-[10px] tracking-wider uppercase">
                   or use your email
                 </span>
                 <Separator orientation="horizontal" className="flex-1" />

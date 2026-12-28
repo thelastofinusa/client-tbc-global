@@ -9,6 +9,7 @@ export interface Member {
   email: string;
   phone?: string;
   role: Role;
+  imageUrl?: string;
   /** Everyone registers as an attendee now, so this always equals `role`. Kept for older components. */
   requestedRole: Role;
   status: MemberStatus;

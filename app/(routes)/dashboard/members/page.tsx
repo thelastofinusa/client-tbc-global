@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import React from "react";
+import { MembersTable } from "~/components/dashboard/members-table";
 import { dashboardNavData } from "~/components/dashboard/nav-config";
 import { PageHeader } from "~/components/dashboard/page-header";
 import { RoleGate } from "~/components/dashboard/role-gate";
-import { getDashboardViewer } from "~/lib/dashboard/access";
 import type { DashboardSection } from "~/lib/dashboard/access-control";
+import { getMembers } from "~/lib/dashboard/data";
+import type { MemberStatus } from "~/lib/dashboard/types";
 
 const navItem = dashboardNavData("/dashboard/members");
 
@@ -16,9 +18,14 @@ export const metadata: Metadata = {
   alternates: navItem?.alternates,
 };
 
-async function Content() {
-  const viewer = await getDashboardViewer();
-  if (!viewer) return null;
+const statuses: MemberStatus[] = ["pending", "approved", "suspended"];
+
+type SearchParams = Promise<{ status?: string }>;
+
+async function Content(props: { searchParams: SearchParams }) {
+  const { status } = await props.searchParams;
+  const initialFilter = statuses.find((s) => s === status) ?? "all";
+  const list = await getMembers();
 
   return (
     <React.Fragment>
@@ -27,15 +34,16 @@ async function Content() {
         title={navItem?.label as string}
         description={navItem?.description as string}
       />
-      <div>{navItem?.label}</div>
+
+      <MembersTable initialMembers={list} initialFilter={initialFilter} />
     </React.Fragment>
   );
 }
 
-export default function Page() {
+export default function Page(props: PageProps<"/dashboard/members">) {
   return (
     <RoleGate section={navItem?.section as DashboardSection}>
-      <Content />
+      <Content searchParams={props.searchParams} />
     </RoleGate>
   );
 }
