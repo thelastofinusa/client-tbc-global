@@ -1,3 +1,5 @@
+export { cn } from "cn";
+
 function createRandomSeed(): string {
   if (
     typeof globalThis.crypto !== "undefined" &&

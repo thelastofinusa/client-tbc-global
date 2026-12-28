@@ -1,30 +1,21 @@
 /** biome-ignore-all lint/suspicious/noArrayIndexKey: <explanation> */
 import type { Metadata } from "next";
-import Link from "next/link";
 import type React from "react";
 import { Suspense } from "react";
 import { DashboardAccountMenu } from "~/components/dashboard/account-menu";
-import { DashboardBreadcrumbs } from "~/components/dashboard/breadcrumbs";
 import { DashboardHeader } from "~/components/dashboard/header";
-import { dashboardNav } from "~/components/dashboard/nav-config";
 import { DashboardSidebarNav } from "~/components/dashboard/sidebar-nav";
 import SignInRedirect from "~/components/dashboard/sign-in-redirect";
-import { Button } from "~/components/shadcn/button";
+import { DashboardLoadingShell } from "~/components/dashboard/skeleton";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
   SidebarHeader,
   SidebarInset,
-  SidebarMenu,
-  SidebarMenuItem,
   SidebarProvider,
   SidebarSeparator,
-  SidebarTrigger,
 } from "~/components/shadcn/sidebar";
-import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { LogoComponent } from "~/components/shared/logo";
 import { siteConfig } from "~/config/site.config";
@@ -42,89 +33,6 @@ export const metadata: Metadata = {
     follow: false,
   },
 };
-
-const LOADING_GROUP_COUNTS = dashboardNav.map((group) => group.items.length);
-
-function DashboardLoadingShell() {
-  return (
-    <SidebarProvider className="relative h-dvh min-h-0 w-full overflow-hidden">
-      <Sidebar variant="inset" className="absolute h-full">
-        <SidebarHeader>
-          <Skeleton className="bg-card h-11 w-full rounded-md" />
-        </SidebarHeader>
-        <SidebarContent
-          role="navigation"
-          aria-label="Dashboard navigation"
-          className="pt-2"
-        >
-          {LOADING_GROUP_COUNTS.map((itemCount, index) => (
-            <SidebarGroup key={index} className="last-of-type:mt-auto">
-              <Skeleton className="bg-card mb-1 h-3 w-24 rounded-sm" />
-              <SidebarGroupContent>
-                <SidebarMenu className="gap-1">
-                  {Array.from({ length: itemCount }).map((_, itemIndex) => (
-                    <SidebarMenuItem key={itemIndex}>
-                      <Skeleton className="bg-card h-10 w-full rounded-md" />
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          ))}
-        </SidebarContent>
-        <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <Skeleton className="bg-card h-11 w-full rounded-md" />
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
-      </Sidebar>
-
-      <SidebarInset className="min-w-0 overflow-hidden">
-        {/* Page header */}
-        <header className="h-14" />
-
-        <div className="flex-1 overflow-auto py-4 md:py-6">
-          <Container size="lg" className="flex flex-1 flex-col gap-6">
-            {/* Summary stat cards */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="bg-sidebar gap-0 space-y-3 rounded-[20px] p-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <Skeleton className="bg-card h-4 w-24 rounded-sm" />
-                    <Skeleton className="bg-card size-5 rounded-md" />
-                  </div>
-                  <Skeleton className="bg-card h-7 w-20 rounded-md" />
-                  <Skeleton className="bg-card h-3 w-32 rounded-sm" />
-                </div>
-              ))}
-            </div>
-
-            {/* Main content / table panel */}
-            <div className="bg-sidebar flex-1 gap-0 space-y-4 rounded-[20px] p-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <Skeleton className="bg-card h-9 w-full max-w-xs rounded-md" />
-                <Skeleton className="bg-card h-9 w-24 rounded-md" />
-              </div>
-              <div className="space-y-3">
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <Skeleton
-                    key={index}
-                    className="bg-card h-12 w-full rounded-md"
-                  />
-                ))}
-              </div>
-            </div>
-          </Container>
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
-  );
-}
 
 async function DashboardShell(props: { children?: React.ReactNode }) {
   const viewer = await getDashboardViewer();
