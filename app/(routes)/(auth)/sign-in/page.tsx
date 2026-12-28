@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function SignIn() {
   return (
-    <React.Suspense fallback={<AuthLoading />}>
+    <React.Suspense fallback={<AuthLoading type="sign-in" />}>
       <AuthForm type="sign-in" />
     </React.Suspense>
   );

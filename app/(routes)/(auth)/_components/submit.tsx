@@ -118,7 +118,7 @@ const defaultValuesByType = {
 const LastUsedBadge: React.FC<{ className?: string }> = ({ className }) => (
   <span
     className={cn(
-      "border-background pointer-events-none absolute -top-2 right-2.5 rounded-md border px-2 py-0.5 font-mono text-[8px] leading-none font-bold tracking-wider uppercase",
+      "border-background pointer-events-none absolute -top-2 right-2.5 rounded-sm border px-2 py-1 text-[8px] leading-none font-bold tracking-wider uppercase",
       className,
     )}
   >
@@ -460,7 +460,7 @@ export const AuthForm: React.FC<{
         >
           <FrameHeader className="gap-1.5 p-0">
             <div className="flex items-center justify-between gap-3">
-              <Eyebrow lineClass="bg-primary" label={copy.eyebrow} />
+              <Eyebrow label={copy.eyebrow} />
               {type === "sign-in" && (
                 <Link
                   href={
