@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 import { assetPath } from "keltra";
+import { ThemeProvider } from "~/components/providers/theme";
 import { PwaSplash } from "~/components/pwa/pwa-splash";
 import { siteConfig } from "~/config/site.config";
 import { fontVariables } from "~/lib/fonts";
@@ -126,11 +127,13 @@ export default function RootLayout(props: Readonly<LayoutProps<"/">>) {
       className={fontVariables("h-full antialiased bg-background")}
     >
       <body className="flex min-h-full flex-col">
-        <PwaSplash
-          name={siteConfig.slogan}
-          logoSrc={assetPath("/icons/icon-512x512.png")}
-        />
-        {props.children}
+        <ThemeProvider>
+          <PwaSplash
+            name={siteConfig.slogan}
+            logoSrc={assetPath("/icons/icon-512x512.png")}
+          />
+          {props.children}
+        </ThemeProvider>
       </body>
     </html>
   );

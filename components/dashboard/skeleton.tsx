@@ -495,17 +495,17 @@ export const DashboardLoadingShell = ({ role }: { role?: Role }) => {
     <SidebarProvider className="relative h-dvh min-h-0 w-full overflow-hidden">
       <Sidebar variant="inset" className="absolute h-full">
         <SidebarHeader>
-          <Skeleton className="bg-card h-11 w-full rounded-md" />
+          <Skeleton className="h-11 w-full rounded-md" />
         </SidebarHeader>
         <SidebarContent role="navigation" aria-label="Dashboard navigation">
           {LOADING_GROUP_COUNTS.map((itemCount, index) => (
             <SidebarGroup key={index} className="last-of-type:mt-auto">
-              <Skeleton className="bg-card mb-1 h-3 w-24 rounded-sm" />
+              <Skeleton className="mb-1 h-3 w-24 rounded-sm" />
               <SidebarGroupContent>
                 <SidebarMenu className="gap-1">
                   {Array.from({ length: itemCount }).map((_, itemIndex) => (
                     <SidebarMenuItem key={itemIndex}>
-                      <Skeleton className="bg-card h-12 w-full rounded-md" />
+                      <Skeleton className="h-12 w-full rounded-md" />
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>
@@ -516,7 +516,7 @@ export const DashboardLoadingShell = ({ role }: { role?: Role }) => {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <Skeleton className="bg-card h-11 w-full rounded-md" />
+              <Skeleton className="h-11 w-full rounded-md" />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>

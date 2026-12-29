@@ -12,7 +12,10 @@ import { notFound } from "next/navigation";
 import React from "react";
 import { GoFlame } from "react-icons/go";
 import { RiMapPinRangeLine } from "react-icons/ri";
-import { QuickHero } from "~/app/(routes)/(landing)/_components/quick-hero";
+import {
+  QuickHero,
+  QuickHeroSkeleton,
+} from "~/app/(routes)/(landing)/_components/quick-hero";
 import {
   Frame,
   FrameDescription,
@@ -22,7 +25,6 @@ import {
   FrameTitle,
 } from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
-import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 import { urlFor } from "~/sanity/lib/image";
@@ -45,27 +47,6 @@ export async function generateMetadata(
     description: event.summary,
     alternates: { canonical: `/services/${slug}` },
   };
-}
-
-function ServiceDetailsSkeleton() {
-  return (
-    <main className="bg-background text-foreground" aria-busy="true">
-      <section className="py-16 md:py-24">
-        <Container className="grid gap-10 lg:grid-cols-[1fr_360px] lg:items-start">
-          <div className="space-y-4">
-            <Skeleton className="h-4 w-36 rounded-md" />
-            <Skeleton className="h-12 w-3/4 rounded-lg" />
-            <Skeleton className="h-5 w-full max-w-xl rounded-md" />
-          </div>
-          <Frame stacked className="rounded-xl">
-            <FramePanel className="h-64 rounded-lg p-6">
-              <Skeleton className="h-full w-full rounded-md" />
-            </FramePanel>
-          </Frame>
-        </Container>
-      </section>
-    </main>
-  );
 }
 
 async function ServiceDetailsContent({
@@ -266,7 +247,7 @@ export default function ServiceDetailsPage(
   props: PageProps<"/services/[slug]">,
 ) {
   return (
-    <React.Suspense fallback={<ServiceDetailsSkeleton />}>
+    <React.Suspense fallback={<QuickHeroSkeleton hasFooter />}>
       <ServiceDetailsContent params={props.params} />
     </React.Suspense>
   );
