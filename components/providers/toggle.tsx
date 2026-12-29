@@ -2,7 +2,11 @@
 
 import React from "react";
 
-export type ToggleId = "menu" | "installation" | "verify-email";
+export type ToggleId =
+  | "menu"
+  | "installation"
+  | "verify-email"
+  | "account-menu";
 
 type ToggleContextValue = {
   activeToggle: ToggleId | null;

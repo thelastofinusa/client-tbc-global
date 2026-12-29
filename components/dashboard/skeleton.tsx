@@ -36,7 +36,7 @@ function PageHeaderSkeleton({
   hasAction?: boolean;
 }) {
   return (
-    <div className="flex flex-col justify-between gap-4 px-6 pb-6 sm:flex-row sm:items-end">
+    <div className="flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-end md:px-6">
       <div>
         <div className="flex items-center gap-2.5">
           <Skeleton className="h-px w-8" />
@@ -516,7 +516,7 @@ export const DashboardLoadingShell = ({ role }: { role?: Role }) => {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <Skeleton className="h-11 w-full rounded-md" />
+              <Skeleton className="h-12 w-full rounded-md" />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>

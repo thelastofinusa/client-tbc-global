@@ -530,7 +530,7 @@ const sidebarMenuButtonVariants = cva(
           "hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground",
           "active:scale-[0.99] active:bg-sidebar-accent",
           "data-open:bg-sidebar-accent/60 data-open:text-sidebar-accent-foreground",
-          "data-active:bg-sidebar-accent data-active:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--sidebar-border)_60%,transparent)]",
+          "data-active:bg-sidebar-accent/40 data-active:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--sidebar-border)_60%,transparent)]",
           "group-data-[variant=topbar]/sidebar-wrapper:data-active:bg-transparent group-data-[variant=topbar]/sidebar-wrapper:data-active:shadow-none",
         ].join(" "),
         outline: [
@@ -546,7 +546,7 @@ const sidebarMenuButtonVariants = cva(
       size: {
         default: "h-10 text-sm",
         sm: "h-8.5 rounded-md px-2 text-xs [&_svg]:size-4",
-        lg: "h-12 rounded-xl px-3 text-sm group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-0!",
+        lg: "h-12 rounded-lg px-3 text-sm group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-0!",
       },
     },
     defaultVariants: {
