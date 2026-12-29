@@ -15,10 +15,7 @@ export const NotFoundComp: React.FC<{
 }> = ({ fullHeight = true, ...props }) => {
   return (
     <main
-      className={cn(
-        "bg-background text-foreground flex flex-col justify-between",
-        fullHeight && "min-h-dvh",
-      )}
+      className={cn("flex flex-col justify-between", fullHeight && "min-h-dvh")}
     >
       <section className="my-auto py-16 md:py-24">
         <Container>

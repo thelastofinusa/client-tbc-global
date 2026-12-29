@@ -111,7 +111,7 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
                   inViewMargin="-50px"
                   className="text-foreground font-mono text-4xl font-medium tracking-[-0.04em] tabular-nums sm:text-5xl"
                   padStart
-                  padLength={3}
+                  padLength={2}
                 />
                 <FrameTitle className="text-muted-foreground text-right text-xs font-normal">
                   Sponsors backing outreach
@@ -141,7 +141,7 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
                   inViewMargin="-50px"
                   className="text-foreground font-mono text-4xl font-medium tracking-[-0.04em] tabular-nums sm:text-5xl"
                   padStart
-                  padLength={3}
+                  padLength={2}
                 />
                 <FrameTitle className="text-muted-foreground text-right text-xs font-normal">
                   Partners in service

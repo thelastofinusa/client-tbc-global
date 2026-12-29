@@ -311,14 +311,14 @@ export function SettingsForm({
               No social links configured yet.
             </p>
           ) : (
-            <div className="mt-6 flex flex-col gap-3">
+            <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
               {initialSocials.map((item) => (
                 <a
                   key={item._id}
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-background flex cursor-default items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm"
+                  className="bg-background flex cursor-default items-center justify-between gap-4 rounded-lg border px-4 py-3 text-sm"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-medium">{item.platform}</p>
@@ -342,16 +342,13 @@ export function SettingsForm({
               Sanity Studio
             </span>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              nativeButton={false}
-              render={<Link href={SANITY_SOCIALS_HREF} />}
+            <Link
+              href={SANITY_SOCIALS_HREF}
+              className="text-primary flex items-center gap-2 font-mono text-[10px] font-medium tracking-[0.12em] uppercase"
             >
               <span>Open Socials Schema</span>
-              <ExternalLinkIcon className="size-3.5" />
-            </Button>
+              <ExternalLinkIcon className="size-3" />
+            </Link>
           </FrameFooter>
         )}
       </Frame>

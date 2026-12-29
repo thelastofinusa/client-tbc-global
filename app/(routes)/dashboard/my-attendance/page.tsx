@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import React from "react";
+import { MyAttendance } from "~/components/dashboard/my-attendance";
 import { dashboardNavData } from "~/components/dashboard/nav-config";
 import { PageHeader } from "~/components/dashboard/page-header";
 import { RoleGate } from "~/components/dashboard/role-gate";
 import { getDashboardViewer } from "~/lib/dashboard/access";
 import type { DashboardSection } from "~/lib/dashboard/access-control";
+import { getMyAttendance } from "~/lib/dashboard/data";
 
 const navItem = dashboardNavData("/dashboard/my-attendance");
 
@@ -20,6 +22,8 @@ async function Content() {
   const viewer = await getDashboardViewer();
   if (!viewer) return null;
 
+  const mine = await getMyAttendance(viewer.id);
+
   return (
     <React.Fragment>
       <PageHeader
@@ -27,7 +31,12 @@ async function Content() {
         title={navItem?.label as string}
         description={navItem?.description as string}
       />
-      <div>{navItem?.label}</div>
+
+      <MyAttendance
+        records={mine.records}
+        attendanceRate={mine.attendanceRate}
+        lastAttended={mine.lastAttended}
+      />
     </React.Fragment>
   );
 }

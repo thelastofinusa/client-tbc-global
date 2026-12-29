@@ -1,13 +1,33 @@
 "use client";
 
-import { CalendarDaysIcon } from "lucide-react";
+import {
+  ArrowUpRightIcon,
+  CalendarDaysIcon,
+  CheckCircle2Icon,
+  CircleDashedIcon,
+  HeartHandshakeIcon,
+  UsersIcon,
+} from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
 import React from "react";
 import { RiMapPinRangeLine } from "react-icons/ri";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+} from "~/components/reui/frame";
+import { Button } from "~/components/shadcn/button";
+import {
+  type DetailGalleryItem,
+  DetailMainContent,
+} from "~/components/shared/detail-main-content";
 import { NotFoundComp } from "~/components/shared/not-found";
 import { urlFor } from "~/sanity/lib/image";
 import type { ProjectQueryResult } from "~/sanity/queries/project.query";
 import { QuickHero, QuickHeroSkeleton } from "../../_components/quick-hero";
-import { MainContent } from "../_components/content";
 
 const STATUS_LABELS: Record<
   NonNullable<ProjectQueryResult["status"]>,
@@ -18,6 +38,15 @@ const STATUS_LABELS: Record<
   completed: "Completed",
   paused: "Paused",
 };
+
+function formatNaira(amount?: number): string {
+  if (amount == null || Number.isNaN(amount)) return "₦0";
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
 
 function formatNairaCompact(amount?: number): string {
   if (amount == null || Number.isNaN(amount)) return "₦0";
@@ -42,6 +71,175 @@ function formatTimeline(
   if (start) return `Since ${fmt(start)}`;
   if (end) return `By ${fmt(end)}`;
   return null;
+}
+
+function ProjectAside({
+  project,
+  locationName,
+  partnerHref,
+  isComplete,
+}: {
+  project: NonNullable<ProjectQueryResult>;
+  locationName: string;
+  partnerHref: Route | "/partner";
+  isComplete: boolean;
+}) {
+  const milestones = project.progress?.milestones ?? [];
+  const percentage = Math.max(
+    0,
+    Math.min(100, project.progress?.percentage ?? 0),
+  );
+  const supportersCount = project.progress?.supportersCount ?? 0;
+  const raisedLabel = formatNaira(project.progress?.raisedAmount);
+  const goalAmount = project.progress?.goalAmount;
+
+  return (
+    <>
+      {/* Progress Frame */}
+      <Frame stacked className="rounded-2xl">
+        <FramePanel className="rounded-[20px] p-6">
+          <FrameHeader className="flex-row items-center justify-between p-0">
+            <span className="text-muted-foreground font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
+              Project Progress
+            </span>
+            <span className="text-primary font-mono text-xl font-extrabold tabular-nums">
+              {percentage}%
+            </span>
+          </FrameHeader>
+
+          <div className="bg-muted mt-3 h-2 w-full overflow-hidden rounded-full">
+            <div
+              className="bg-primary h-full rounded-full transition-all"
+              style={{ width: `${percentage}%` }}
+            />
+          </div>
+
+          <div className="mt-5 flex items-baseline justify-between gap-2">
+            {goalAmount != null ? (
+              <div>
+                <p className="font-mono text-2xl font-extrabold tracking-[-0.03em] tabular-nums">
+                  {raisedLabel}
+                </p>
+                <p className="text-muted-foreground mt-0.5 text-xs">
+                  raised of{" "}
+                  <strong className="text-foreground">
+                    {formatNaira(goalAmount)}
+                  </strong>{" "}
+                  goal
+                </p>
+              </div>
+            ) : (
+              <p className="font-mono text-2xl font-extrabold tracking-[-0.03em] tabular-nums">
+                {percentage}%
+                <span className="text-muted-foreground ml-1.5 font-sans text-xs font-normal">
+                  complete
+                </span>
+              </p>
+            )}
+
+            <div className="text-muted-foreground flex items-center gap-1.5 font-mono text-[11px] font-semibold">
+              <UsersIcon
+                size={14}
+                className="text-primary"
+                aria-hidden="true"
+              />
+              <span>
+                {supportersCount}+{" "}
+                {supportersCount === 1 ? "partner" : "partners"}
+              </span>
+            </div>
+          </div>
+
+          {milestones.length > 0 && (
+            <div className="border-border mt-6 border-t pt-5">
+              <h3 className="text-muted-foreground font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
+                Key Milestones
+              </h3>
+              <ul className="mt-3.5 space-y-3">
+                {milestones.map((milestone) => (
+                  <li
+                    key={milestone._key}
+                    className="flex items-start gap-2.5 text-xs leading-relaxed"
+                  >
+                    {milestone.completed ? (
+                      <CheckCircle2Icon
+                        size={15}
+                        className="text-primary mt-0.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <CircleDashedIcon
+                        size={15}
+                        className="text-muted-foreground mt-0.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span
+                      className={
+                        milestone.completed
+                          ? "text-foreground font-medium"
+                          : "text-muted-foreground"
+                      }
+                    >
+                      {milestone.label}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </FramePanel>
+
+        <FrameFooter className="text-muted-foreground flex-row items-center justify-between px-6 py-3 text-[10px] font-medium tracking-[0.12em] uppercase">
+          <span>{isComplete ? "Completed" : "Active"}</span>
+          <span>{project.code ?? "Initiative"}</span>
+        </FrameFooter>
+      </Frame>
+
+      {/* Support Frame */}
+      {!isComplete && (
+        <Frame stacked className="rounded-2xl">
+          <FramePanel className="rounded-[20px] p-6">
+            <FrameHeader className="flex-row items-center gap-2 p-0">
+              <HeartHandshakeIcon className="size-4" aria-hidden="true" />
+              <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
+                Support This Initiative
+              </span>
+            </FrameHeader>
+
+            <h3 className="mt-3 font-serif text-xl leading-snug font-extrabold tracking-[-0.03em]">
+              Partner with us on {project.code ?? "this project"}
+            </h3>
+
+            <FrameDescription className="mt-2 text-sm leading-relaxed">
+              Give toward this project or volunteer your time with our team in{" "}
+              {locationName}.
+            </FrameDescription>
+          </FramePanel>
+
+          <FrameFooter className="flex-row gap-2 p-2">
+            <Button
+              nativeButton={false}
+              render={<Link href={partnerHref} />}
+              className="flex-1"
+            >
+              <span>Support Project</span>
+              <ArrowUpRightIcon size={16} />
+            </Button>
+
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link href="/services" />}
+              className="w-auto"
+            >
+              <span>Plan Visit</span>
+            </Button>
+          </FrameFooter>
+        </Frame>
+      )}
+    </>
+  );
 }
 
 export function ProjectDetailsClient({ slug }: { slug: string }) {
@@ -104,13 +302,39 @@ export function ProjectDetailsClient({ slug }: { slug: string }) {
     : null;
   const bannerAlt =
     project.bannerImage?.alt || project.title || "Project banner";
-  const raisedLabel = formatNairaCompact(project.progress?.raisedAmount);
+
+  const raisedAmount = project.progress?.raisedAmount ?? 0;
+  const goalAmount = project.progress?.goalAmount;
+  const percentage = Math.max(
+    0,
+    Math.min(100, project.progress?.percentage ?? 0),
+  );
+  const isGoalReached =
+    goalAmount != null && goalAmount > 0 && raisedAmount >= goalAmount;
+  const isComplete = isGoalReached && percentage >= 100;
+
+  const raisedLabel = formatNairaCompact(raisedAmount);
   const goalLabel =
-    project.progress?.goalAmount != null
-      ? formatNairaCompact(project.progress.goalAmount)
-      : "Open goal";
-  const percentage = project.progress?.percentage ?? 0;
+    goalAmount != null ? formatNairaCompact(goalAmount) : "Open goal";
   const supportersCount = project.progress?.supportersCount ?? 0;
+  const locationName = project.location?.name || "Kudenda, Kaduna";
+  const partnerHref = project.slug
+    ? (`/partner?project=${encodeURIComponent(project.slug)}` as Route)
+    : "/partner";
+
+  const gallery: DetailGalleryItem[] = (project.gallery ?? [])
+    .filter((photo) => photo.asset)
+    .map((photo) => ({
+      _key: photo._key,
+      src: urlFor(photo)
+        .width(900)
+        .height(675)
+        .fit("crop")
+        .auto("format")
+        .url(),
+      alt: photo.alt || project.title || "Project photo",
+      caption: photo.caption,
+    }));
 
   return (
     <main className="bg-background text-foreground divide-y">
@@ -168,7 +392,34 @@ export function ProjectDetailsClient({ slug }: { slug: string }) {
         }
       />
 
-      <MainContent project={project} />
+      <DetailMainContent
+        aboutHeading="What this project is about"
+        about={
+          project.about && project.about.length > 0
+            ? { kind: "portableText", value: project.about }
+            : undefined
+        }
+        purpose={
+          project.purpose
+            ? {
+                heading: project.purpose.heading,
+                description: project.purpose.description,
+                objectives: project.purpose.objectives,
+                footerRight: locationName,
+              }
+            : undefined
+        }
+        gallery={gallery}
+        galleryHeading="Project Gallery"
+        aside={
+          <ProjectAside
+            project={project}
+            locationName={locationName}
+            partnerHref={partnerHref}
+            isComplete={isComplete}
+          />
+        }
+      />
     </main>
   );
 }

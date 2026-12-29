@@ -1,8 +1,5 @@
-import { Image } from "keltra/image/next";
 import { ArrowUpRightIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { RiMapPinRangeLine } from "react-icons/ri";
-import { Card } from "~/components/shadcn/card";
 import { navItemsData } from "~/constants/navigation";
 import { QuickHero } from "../_components/quick-hero";
 import { AboutPracticesComponent } from "./_components/practices";

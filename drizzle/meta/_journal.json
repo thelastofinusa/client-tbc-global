@@ -36,6 +36,20 @@
       "when": 1798279064611,
       "tag": "0004_equal_mandroid",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798547765244,
+      "tag": "0005_productive_patch",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798559016149,
+      "tag": "0006_pink_carmella_unuscione",
+      "breakpoints": true
     }
   ]
 }
