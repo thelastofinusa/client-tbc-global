@@ -45,3 +45,6 @@ next-env.d.ts
 .keltra/
 
 certificates
+
+DOC.md
+TODO.md
