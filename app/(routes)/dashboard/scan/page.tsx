@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import React from "react";
+import { CheckInScanner } from "~/components/dashboard/checkin-scanner";
 import { dashboardNavData } from "~/components/dashboard/nav-config";
 import { PageHeader } from "~/components/dashboard/page-header";
 import { RoleGate } from "~/components/dashboard/role-gate";
@@ -27,7 +28,10 @@ async function Content() {
         title={navItem?.label as string}
         description={navItem?.description as string}
       />
-      <div>{navItem?.label}</div>
+
+      <div className="max-w-3xl">
+        <CheckInScanner />
+      </div>
     </React.Fragment>
   );
 }

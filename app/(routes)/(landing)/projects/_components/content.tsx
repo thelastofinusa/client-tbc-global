@@ -321,11 +321,8 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({
               <Frame stacked className="rounded-2xl">
                 <FramePanel className="rounded-[20px] p-6">
                   <FrameHeader className="flex-row items-center gap-2 p-0">
-                    <HeartHandshakeIcon
-                      className="text-primary-foreground/85 size-4"
-                      aria-hidden="true"
-                    />
-                    <span className="text-primary-foreground/85 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
+                    <HeartHandshakeIcon className="size-4" aria-hidden="true" />
+                    <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
                       Support This Initiative
                     </span>
                   </FrameHeader>
@@ -334,7 +331,7 @@ export const MainContent: React.FC<{ project: ProjectQueryResult }> = ({
                     Partner with us on {project.code ?? "this project"}
                   </h3>
 
-                  <FrameDescription className="text-primary-foreground/85 mt-2 text-sm leading-relaxed">
+                  <FrameDescription className="mt-2 text-sm leading-relaxed">
                     Give toward this project or volunteer your time with our
                     team in {locationName}.
                   </FrameDescription>

@@ -13,7 +13,7 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col justify-between gap-4 px-6 pb-6 sm:flex-row sm:items-end">
+    <div className="flex flex-col justify-between gap-4 pb-6 sm:flex-row sm:items-end md:px-6">
       <div>
         <Eyebrow lineClass="bg-primary" label={eyebrow} />
         <h1 className="mt-3 font-serif text-3xl font-extrabold tracking-tighter sm:text-4xl">
