@@ -5,12 +5,19 @@ import {
   CameraIcon,
   CheckIcon,
   ChevronDownIcon,
+  LifeBuoyIcon,
   Loader2Icon,
   LogOutIcon,
+  MessageSquarePlusIcon,
+  MonitorIcon,
+  MoonIcon,
+  SettingsIcon,
   ShieldCheckIcon,
   SparklesIcon,
+  SunIcon,
   XIcon,
 } from "lucide-react";
+import Link from "next/link";
 import * as React from "react";
 import {
   Avatar,
@@ -19,25 +26,44 @@ import {
 } from "~/components/shadcn/avatar";
 import { Button } from "~/components/shadcn/button";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "~/components/shadcn/popover";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "~/components/shadcn/dropdown-menu";
 import { SidebarTrigger } from "~/components/shadcn/sidebar";
 import { toast } from "~/components/shadcn/toast";
 import { Container } from "~/components/shared/container";
 import { useRequireVerified } from "~/hooks/use-require-verified";
 import { authClient, signOut, useSession } from "~/lib/auth/client";
 import { getDiceBearAvatarUrl, getInitials } from "~/lib/utils";
+import { useTheme } from "../providers/theme";
+import { useToggle } from "../providers/toggle";
 import { DashboardBreadcrumbs } from "./breadcrumbs";
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
 
+const THEME_OPTIONS = [
+  { value: "light", label: "Light", icon: SunIcon },
+  { value: "dark", label: "Dark", icon: MoonIcon },
+  { value: "system", label: "System", icon: MonitorIcon },
+] as const;
+
 export const DashboardHeader = () => {
   const { requireVerified } = useRequireVerified();
   const { data: session, isPending, refetch } = useSession();
+  const { theme, setTheme } = useTheme();
+  const {
+    isOpen: menuOpen,
+    open: openMenu,
+    close: closeMenu,
+  } = useToggle("account-menu");
 
-  const [menuOpen, setMenuOpen] = React.useState(false);
   const [signingOut, setSigningOut] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
   const [confirmSignOut, setConfirmSignOut] = React.useState(false);
@@ -63,6 +89,7 @@ export const DashboardHeader = () => {
   const displayName =
     user?.name?.trim() || user?.email?.split("@")[0] || "Member";
   const initials = getInitials(displayName);
+  const activeTheme = theme ?? "system";
 
   React.useEffect(() => {
     return () => {
@@ -72,7 +99,6 @@ export const DashboardHeader = () => {
     };
   }, []);
 
-  // Reset inline confirmation when dropdown closes
   React.useEffect(() => {
     if (!menuOpen) setConfirmSignOut(false);
   }, [menuOpen]);
@@ -263,7 +289,7 @@ export const DashboardHeader = () => {
   }
 
   return (
-    <header className="h-14 border-b">
+    <header className="border-border/70 bg-background/95 h-14 border-b backdrop-blur-sm">
       <input
         ref={fileInputRef}
         type="file"
@@ -278,15 +304,18 @@ export const DashboardHeader = () => {
           <DashboardBreadcrumbs />
 
           <div className="ml-auto">
-            <Popover open={menuOpen} onOpenChange={setMenuOpen}>
-              <PopoverTrigger
+            <DropdownMenu
+              open={menuOpen}
+              onOpenChange={(nextOpen) => (nextOpen ? openMenu() : closeMenu())}
+            >
+              <DropdownMenuTrigger
                 render={
                   <Button
                     type="button"
                     variant="outline"
-                    size="sm"
+                    size="xs"
                     disabled={isPending}
-                    className="gap-2 rounded-full pr-2.5 pl-1.5"
+                    className="border-border/80 bg-card/60 hover:bg-accent/60 gap-2 rounded-full pr-2.5 pl-1.5 shadow-none"
                   />
                 }
               >
@@ -302,84 +331,79 @@ export const DashboardHeader = () => {
                     {initials}
                   </AvatarFallback>
                 </Avatar>
-                <span className="max-w-28 truncate">{displayName}</span>
                 <ChevronDownIcon
                   className={`text-muted-foreground size-3.5 transition-transform duration-150 ${
                     menuOpen ? "rotate-180" : ""
                   }`}
                 />
-              </PopoverTrigger>
+              </DropdownMenuTrigger>
 
-              <PopoverContent
+              <DropdownMenuContent
                 align="end"
                 sideOffset={8}
-                className="w-80 overflow-hidden rounded-2xl p-0 shadow-lg"
+                className="w-72 overflow-hidden rounded-xl p-0 shadow-xl"
               >
-                {/* Identity & Avatar Stage */}
-                <div className="bg-muted/40 border-border/70 border-b p-4">
-                  <div className="flex items-center gap-3.5">
-                    <button
-                      type="button"
-                      onClick={handlePickFile}
-                      disabled={isPending || uploading}
-                      aria-label="Change profile picture"
-                      className="group relative size-13 shrink-0 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed"
+                {/* Clean centered identity header */}
+                <div className="bg-muted/35 flex flex-col items-center px-4 pt-5 pb-4 text-center">
+                  <button
+                    type="button"
+                    onClick={handlePickFile}
+                    disabled={isPending || uploading}
+                    aria-label="Change profile picture"
+                    className="group relative size-14 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed"
+                  >
+                    <Avatar
+                      className={`border-background size-14 border-2 shadow-sm ${
+                        draftAvatarUrl ? "ring-primary ring-2" : ""
+                      }`}
                     >
-                      <Avatar
-                        className={`border-background size-13 border-2 shadow-sm ${
-                          draftAvatarUrl ? "ring-primary ring-2" : ""
-                        }`}
-                      >
-                        <AvatarImage
-                          key={displayedImage ?? "fallback"}
-                          src={displayedImage ?? undefined}
-                          alt={displayName}
-                          referrerPolicy="no-referrer"
-                          className="object-cover"
-                        />
-                        <AvatarFallback className="bg-primary/15 text-primary font-serif text-base font-bold">
-                          {initials}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="bg-background text-foreground border-border absolute -right-0.5 -bottom-0.5 flex size-5.5 items-center justify-center rounded-full border shadow-xs transition-transform group-hover:scale-105">
-                        {uploading ? (
-                          <Loader2Icon className="size-3 animate-spin" />
-                        ) : (
-                          <CameraIcon className="size-3" />
-                        )}
-                      </span>
-                    </button>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <p className="truncate font-serif text-base font-bold tracking-tight">
-                          {displayName}
-                        </p>
-                        {user?.emailVerified && (
-                          <span className="bg-primary/10 text-primary inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-medium">
-                            <ShieldCheckIcon className="size-2.5" />
-                            Verified
-                          </span>
-                        )}
-                      </div>
-                      {user?.email && (
-                        <p className="text-muted-foreground mt-0.5 truncate text-xs">
-                          {user.email}
-                        </p>
+                      <AvatarImage
+                        key={displayedImage ?? "fallback"}
+                        src={displayedImage ?? undefined}
+                        alt={displayName}
+                        referrerPolicy="no-referrer"
+                        className="object-cover"
+                      />
+                      <AvatarFallback className="bg-primary/15 text-primary font-serif text-base font-bold">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="bg-background text-foreground border-border absolute right-0 bottom-0 flex size-5 items-center justify-center rounded-full border shadow-xs transition-transform group-hover:scale-105">
+                      {uploading ? (
+                        <Loader2Icon className="size-2.5 animate-spin" />
+                      ) : (
+                        <CameraIcon className="size-2.5" />
                       )}
-                    </div>
-                  </div>
+                    </span>
+                  </button>
 
-                  {/* Subtle inline DiceBear controls */}
-                  <div className="mt-3.5 flex items-center gap-1.5">
+                  <div className="mt-2.5 flex max-w-full items-center gap-1.5">
+                    <p className="truncate font-serif text-sm font-bold tracking-tight">
+                      {displayName}
+                    </p>
+                    {user?.emailVerified && (
+                      <ShieldCheckIcon
+                        className="text-primary size-3.5 shrink-0"
+                        aria-label="Verified"
+                      />
+                    )}
+                  </div>
+                  {user?.email && (
+                    <p className="text-muted-foreground max-w-full truncate text-[11px]">
+                      {user.email}
+                    </p>
+                  )}
+
+                  {/* Compact avatar actions */}
+                  <div className="mt-3 flex items-center justify-center gap-1.5">
                     <button
                       type="button"
                       disabled={uploading || isPending}
                       onClick={handleGeneratePreview}
-                      className="bg-background text-foreground hover:bg-accent border-border/80 inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-50"
+                      className="bg-background text-foreground hover:bg-accent border-border/80 inline-flex h-6.5 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-50"
                     >
                       <SparklesIcon className="text-primary size-3" />
-                      {draftAvatarUrl ? "Regenerate" : "Generate avatar"}
+                      {draftAvatarUrl ? "Shuffle" : "Generate"}
                     </button>
 
                     {draftAvatarUrl && (
@@ -391,7 +415,7 @@ export const DashboardHeader = () => {
                           isLoading={uploading}
                           loadingTxt="Saving.."
                           onClick={handleSaveDraftAvatar}
-                          className="h-7 rounded-full px-3 text-xs"
+                          className="h-6.5 rounded-full px-2.5 text-[11px]"
                         >
                           <CheckIcon className="size-3" />
                           Save
@@ -401,69 +425,128 @@ export const DashboardHeader = () => {
                           disabled={uploading}
                           onClick={handleCancelDraft}
                           aria-label="Cancel avatar preview"
-                          className="text-muted-foreground hover:text-foreground hover:bg-background/80 ml-auto inline-flex size-7 items-center justify-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-50"
+                          className="text-muted-foreground hover:text-foreground hover:bg-background inline-flex size-6.5 items-center justify-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-50"
                         >
-                          <XIcon className="size-3.5" />
+                          <XIcon className="size-3" />
                         </button>
                       </>
                     )}
                   </div>
                 </div>
 
-                {/* Actions */}
+                <DropdownMenuSeparator className="m-0" />
+
+                {/* Inline segmented theme switcher */}
+                <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+                  <span className="text-muted-foreground text-xs font-medium">
+                    Theme
+                  </span>
+                  <div className="bg-muted/70 inline-flex items-center rounded-lg p-0.5">
+                    {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
+                      const isActive = activeTheme === value;
+                      return (
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => setTheme(value)}
+                          aria-label={`Switch to ${label} theme`}
+                          className={`inline-flex size-6.5 items-center justify-center rounded-md transition-colors ${
+                            isActive
+                              ? "bg-background text-foreground shadow-xs"
+                              : "text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          <Icon className="size-3.5" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <DropdownMenuSeparator className="m-0" />
+
+                {/* Links */}
+                <DropdownMenuGroup className="p-1.5">
+                  <DropdownMenuItem
+                    render={<Link href="/dashboard/settings" />}
+                    className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium"
+                  >
+                    <SettingsIcon className="text-muted-foreground size-4" />
+                    <span>Settings</span>
+                  </DropdownMenuItem>
+
+                  {/* <DropdownMenuSub>
+                    <DropdownMenuSubTrigger className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium">
+                      <LifeBuoyIcon className="text-muted-foreground size-4" />
+                      <span>Help</span>
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent className="w-44 rounded-xl p-1">
+                      <DropdownMenuItem
+                        render={<Link href="/contact" />}
+                        className="gap-2.5 rounded-lg px-2.5 py-2 text-xs"
+                      >
+                        <LifeBuoyIcon className="text-muted-foreground size-3.5" />
+                        <span>Get help</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        render={<Link href="/contact?topic=feedback" />}
+                        className="gap-2.5 rounded-lg px-2.5 py-2 text-xs"
+                      >
+                        <MessageSquarePlusIcon className="text-muted-foreground size-3.5" />
+                        <span>Send feedback</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub> */}
+                </DropdownMenuGroup>
+
+                <DropdownMenuSeparator className="m-0" />
+
+                {/* Logout */}
                 <div className="p-1.5">
                   {confirmSignOut ? (
-                    <div className="bg-muted/50 space-y-2.5 rounded-xl p-3">
-                      <div className="space-y-0.5">
-                        <p className="text-xs font-semibold">Sign out?</p>
-                        <p className="text-muted-foreground text-[11px]">
-                          You&apos;ll need to sign back in to access the
-                          dashboard.
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
+                    <div className="bg-destructive/5 flex items-center justify-between gap-2 rounded-lg px-2.5 py-2">
+                      <span className="text-destructive text-xs font-medium">
+                        Log out?
+                      </span>
+                      <div className="flex items-center gap-1.5">
                         <Button
                           type="button"
-                          variant="outline"
+                          variant="ghost"
                           size="xs"
                           disabled={signingOut}
                           onClick={() => setConfirmSignOut(false)}
-                          className="h-7 flex-1 text-xs"
+                          className="h-6.5 px-2 text-xs"
                         >
-                          Cancel
+                          No
                         </Button>
                         <Button
                           type="button"
                           variant="destructive"
                           size="xs"
                           isLoading={signingOut}
-                          loadingTxt="Signing out.."
+                          loadingTxt="..."
                           onClick={handleSignOut}
-                          className="h-7 flex-1 text-xs"
+                          className="h-6.5 px-2.5 text-xs"
                         >
-                          Sign out
+                          Yes
                         </Button>
                       </div>
                     </div>
                   ) : (
-                    <button
-                      type="button"
+                    <DropdownMenuItem
+                      variant="destructive"
                       disabled={signingOut || uploading}
+                      closeOnClick={false}
                       onClick={() => setConfirmSignOut(true)}
-                      className="text-destructive hover:bg-destructive/10 flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-50"
+                      className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium"
                     >
-                      <span className="flex items-center gap-2">
-                        <LogOutIcon className="size-3.5" />
-                        Sign out
-                      </span>
-                      <span className="text-muted-foreground font-mono text-[10px]">
-                        Session
-                      </span>
-                    </button>
+                      <LogOutIcon className="size-4" />
+                      <span>Log out</span>
+                    </DropdownMenuItem>
                   )}
                 </div>
-              </PopoverContent>
-            </Popover>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </nav>
       </Container>

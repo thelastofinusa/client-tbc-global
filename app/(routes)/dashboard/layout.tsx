@@ -1,18 +1,26 @@
 /** biome-ignore-all lint/suspicious/noArrayIndexKey: <explanation> */
+import { ShieldCheckIcon } from "lucide-react";
 import type { Metadata } from "next";
 import type React from "react";
 import { Suspense } from "react";
-import { DashboardAccountMenu } from "~/components/dashboard/account-menu";
 import { DashboardHeader } from "~/components/dashboard/header";
 import { DashboardSidebarNav } from "~/components/dashboard/sidebar-nav";
 import SignInRedirect from "~/components/dashboard/sign-in-redirect";
 import { DashboardLoadingShell } from "~/components/dashboard/skeleton";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "~/components/shadcn/avatar";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarProvider,
   SidebarSeparator,
 } from "~/components/shadcn/sidebar";
@@ -52,16 +60,29 @@ async function DashboardShell(props: { children?: React.ReactNode }) {
         </SidebarContent>
         <SidebarFooter>
           <SidebarSeparator className="mx-0" />
-          <DashboardAccountMenu
-            user={{
-              fullName: viewer.fullName,
-              email: viewer.email,
-              imageUrl: viewer.imageUrl,
-              initials: viewer.initials,
-              roleLabel: ROLE_META[viewer.role].label,
-              emailVerified: viewer.emailVerified,
-            }}
-          />
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton size="lg">
+                <Avatar>
+                  <AvatarImage src={viewer.imageUrl} alt={viewer.fullName} />
+                  <AvatarFallback>{viewer.initials}</AvatarFallback>
+                </Avatar>
+                <span className="grid min-w-0 flex-1 text-left leading-tight">
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate text-sm font-semibold">
+                      {viewer.fullName}
+                    </p>
+                    {viewer?.emailVerified && (
+                      <ShieldCheckIcon className="text-primary! size-3.5! shrink-0" />
+                    )}
+                  </div>
+                  <span className="text-sidebar-foreground/70 truncate text-xs">
+                    {ROLE_META[viewer.role].label}
+                  </span>
+                </span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
 
