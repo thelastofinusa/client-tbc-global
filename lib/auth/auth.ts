@@ -7,24 +7,20 @@ import { db } from "~/db";
 import * as schema from "~/db/schema";
 import { ensureMember, superAdminEmails } from "./ensure-member";
 
-/** Base URL for auth callbacks/emails. BETTER_AUTH_URL wins; otherwise localhost in dev,
- *  Vercel's production domain in production. */
+const vercelProdOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : undefined;
+
 export const baseURL =
   process.env.BETTER_AUTH_URL ??
   (process.env.NODE_ENV === "production"
-    ? process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : undefined
+    ? vercelProdOrigin
     : "http://localhost:3000");
 
-/** Local development origin, so trust it when running on localhost. */
-const localhostOrigin =
-  process.env.NODE_ENV !== "production" ? "http://localhost:3000" : undefined;
-
-/** Preview deployments get their own URL, so trust those too. */
 const trustedOrigins = [
   baseURL,
-  localhostOrigin,
+  vercelProdOrigin, // always trust the production alias
+  process.env.NODE_ENV !== "production" ? "http://localhost:3000" : undefined,
   process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`,
   process.env.VERCEL_BRANCH_URL && `https://${process.env.VERCEL_BRANCH_URL}`,
 ].filter((value): value is string => Boolean(value));
