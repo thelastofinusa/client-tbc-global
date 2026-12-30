@@ -4,6 +4,7 @@ import { MembersTable } from "~/components/dashboard/members-table";
 import { dashboardNavData } from "~/components/dashboard/nav-config";
 import { PageHeader } from "~/components/dashboard/page-header";
 import { RoleGate } from "~/components/dashboard/role-gate";
+import { getDashboardViewer } from "~/lib/dashboard/access";
 import type { DashboardSection } from "~/lib/dashboard/access-control";
 import { getMembers } from "~/lib/dashboard/data";
 import type { MemberStatus } from "~/lib/dashboard/types";
@@ -25,6 +26,7 @@ type SearchParams = Promise<{ status?: string }>;
 async function Content(props: { searchParams: SearchParams }) {
   const { status } = await props.searchParams;
   const initialFilter = statuses.find((s) => s === status) ?? "all";
+  const viewer = await getDashboardViewer();
   const list = await getMembers();
 
   return (
@@ -35,7 +37,11 @@ async function Content(props: { searchParams: SearchParams }) {
         description={navItem?.description as string}
       />
 
-      <MembersTable initialMembers={list} initialFilter={initialFilter} />
+      <MembersTable
+        initialMembers={list}
+        initialFilter={initialFilter}
+        viewerRole={viewer?.baseRole}
+      />
     </React.Fragment>
   );
 }

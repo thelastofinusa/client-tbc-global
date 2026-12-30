@@ -20,6 +20,7 @@ import {
   FrameTitle,
 } from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
+import { Checkbox } from "~/components/shadcn/checkbox";
 import { Field, FieldError, FieldGroup } from "~/components/shadcn/field";
 import {
   InputGroup,
@@ -98,6 +99,7 @@ const defaultValuesByType = {
     lastName: "",
     email: "",
     password: "",
+    consent: false,
   },
   "sign-in": {
     email: "",
@@ -690,6 +692,43 @@ export const AuthForm: React.FC<{
                 )}
               />
             ) : null}
+
+            {type === "sign-up" && (
+              <Controller
+                name="consent"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <div className="space-y-1.5 pt-1">
+                    <div className="flex items-start gap-2.5">
+                      <Checkbox
+                        checked={field.value as boolean}
+                        onCheckedChange={(value) => field.onChange(value)}
+                        id={`auth-consent-${type}`}
+                        disabled={formLoading}
+                        className="mt-0.5"
+                      />
+                      <label
+                        htmlFor={`auth-consent-${type}`}
+                        className="text-muted-foreground cursor-pointer text-xs leading-relaxed"
+                      >
+                        I accept the{" "}
+                        <Link
+                          href="/privacy"
+                          className="text-foreground hover:text-primary font-medium underline underline-offset-4 transition-colors"
+                          target="_blank"
+                        >
+                          Privacy Notice
+                        </Link>{" "}
+                        and consent to its terms.
+                      </label>
+                    </div>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </div>
+                )}
+              />
+            )}
 
             {error && (
               <div

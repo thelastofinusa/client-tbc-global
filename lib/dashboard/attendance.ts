@@ -1,21 +1,27 @@
 "use server";
 
 import { format, parseISO } from "date-fns";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "~/db";
 import {
   attendanceRecords,
   attendanceSessions,
   members,
+  user as userTable,
   visitors,
 } from "~/db/schema";
 import { getServiceById } from "~/lib/data/services";
+import {
+  type VisitorStatus,
+  visitorSchema,
+  visitorStatusSchema,
+} from "~/lib/validators/visitor";
 import { requireAccess, requireApproved } from "./access";
 import type { CheckInResult, IssueCodeResult } from "./checkin";
 import {
-  isValidCode,
   issueCode,
+  isValidCode,
   lagosDate,
   newTokenSalt,
 } from "./checkin-server";
@@ -83,6 +89,13 @@ export async function issueCheckInCode(
   const service = await getServiceById(serviceId);
   if (!service) {
     return { ok: false, message: "That service no longer exists in Sanity." };
+  }
+
+  if (!service.attendanceEnabled) {
+    return {
+      ok: false,
+      message: "Attendance tracking is not enabled for this service.",
+    };
   }
 
   await closeExpiredSessions();
@@ -291,35 +304,248 @@ export async function markMemberAttendance(input: {
   return { success: true };
 }
 
-/** Ushers and above: add a first-timer or guest to a session (name and phone only). */
+/** Ushers and above: add a first-timer or guest to a session. */
 export async function addVisitor(input: {
   sessionId: string;
   fullName: string;
   phone?: string;
+  email?: string;
+  note?: string;
 }) {
   const viewer = await requireAccess("attendance");
 
-  const fullName = input.fullName.trim();
-  if (!fullName) throw new Error("Enter the visitor's name.");
+  const parsed = visitorSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error(
+      parsed.error.issues[0]?.message ?? "Please check the visitor details.",
+    );
+  }
+  const { fullName, email, phone, note, sessionId } = parsed.data;
+
+  const [session] = await db
+    .select({ id: attendanceSessions.id })
+    .from(attendanceSessions)
+    .where(eq(attendanceSessions.id, sessionId))
+    .limit(1);
+  if (!session) throw new Error("That session no longer exists.");
 
   const [visitor] = await db
     .insert(visitors)
     .values({
       fullName,
-      phone: input.phone?.trim() || null,
-      firstSessionId: input.sessionId,
+      phone: phone || null,
+      email: email?.toLowerCase() || null,
+      note: note || null,
+      firstSessionId: sessionId,
       addedBy: viewer.id,
     })
     .returning({ id: visitors.id });
   if (!visitor) throw new Error("Could not add the visitor.");
 
   await db.insert(attendanceRecords).values({
-    sessionId: input.sessionId,
+    sessionId,
     visitorId: visitor.id,
     method: "manual",
     markedBy: viewer.id,
   });
 
+  await audit({
+    actorId: viewer.id,
+    action: "visitor.added",
+    targetType: "visitor",
+    targetId: visitor.id,
+    meta: { sessionId },
+  });
+
+  revalidatePath("/dashboard", "layout");
+  return { success: true, visitorId: visitor.id };
+}
+
+/** Ushers and above: update a visitor's follow-up status. */
+export async function setVisitorStatus(
+  visitorId: string,
+  status: VisitorStatus,
+) {
+  const viewer = await requireAccess("attendance");
+
+  const parsedStatus = visitorStatusSchema.safeParse(status);
+  if (!parsedStatus.success) {
+    throw new Error("That visitor status is not valid.");
+  }
+
+  const [visitor] = await db
+    .select({ id: visitors.id })
+    .from(visitors)
+    .where(eq(visitors.id, visitorId))
+    .limit(1);
+  if (!visitor) throw new Error("Visitor not found.");
+
+  await db
+    .update(visitors)
+    .set({ status: parsedStatus.data })
+    .where(eq(visitors.id, visitorId));
+
+  await audit({
+    actorId: viewer.id,
+    action: "visitor.status_changed",
+    targetType: "visitor",
+    targetId: visitorId,
+    meta: { status },
+  });
+
   revalidatePath("/dashboard", "layout");
   return { success: true };
 }
+
+/**
+ * Ushers and above: turn a visitor into a member record.
+ * Reuses an existing account if the email matches, otherwise creates a shell user.
+ */
+export async function convertVisitorToMember(visitorId: string) {
+  const viewer = await requireAccess("attendance");
+
+  const [visitor] = await db
+    .select()
+    .from(visitors)
+    .where(eq(visitors.id, visitorId))
+    .limit(1);
+  if (!visitor) throw new Error("Visitor not found.");
+  if (visitor.convertedMemberId) {
+    throw new Error("This visitor has already been converted to a member.");
+  }
+
+  const email = visitor.email?.trim().toLowerCase();
+  if (!email) {
+    throw new Error("Add an email address before converting this visitor.");
+  }
+
+  const result = await db.transaction(async (tx) => {
+    const [existingUser] = await tx
+      .select({ id: userTable.id })
+      .from(userTable)
+      .where(eq(userTable.email, email))
+      .limit(1);
+
+    let userId = existingUser?.id;
+    if (!userId) {
+      userId = crypto.randomUUID();
+      await tx.insert(userTable).values({
+        id: userId,
+        name: visitor.fullName,
+        email,
+        emailVerified: false,
+      });
+    }
+
+    const [existingMember] = await tx
+      .select({ userId: members.userId })
+      .from(members)
+      .where(eq(members.userId, userId))
+      .limit(1);
+
+    if (!existingMember) {
+      await tx.insert(members).values({
+        userId,
+        fullName: visitor.fullName,
+        phone: visitor.phone,
+        status: "pending",
+      });
+    }
+
+    await tx
+      .update(visitors)
+      .set({ status: "joined", convertedMemberId: userId })
+      .where(eq(visitors.id, visitorId));
+
+    return { userId };
+  });
+
+  await audit({
+    actorId: viewer.id,
+    action: "visitor.converted",
+    targetType: "visitor",
+    targetId: visitorId,
+    meta: { memberId: result.userId },
+  });
+
+  revalidatePath("/dashboard", "layout");
+  return { success: true, memberId: result.userId };
+}
+
+export type AttendanceSessionOption = {
+  id: string;
+  title: string;
+  date: string;
+  status: string;
+};
+
+/** Sessions available for the visitor form, most recent first. */
+export async function getVisitorSessionOptions(): Promise<
+  AttendanceSessionOption[]
+> {
+  const rows = await db
+    .select({
+      id: attendanceSessions.id,
+      title: attendanceSessions.sourceTitle,
+      date: attendanceSessions.sessionDate,
+      status: attendanceSessions.status,
+    })
+    .from(attendanceSessions)
+    .orderBy(
+      desc(attendanceSessions.sessionDate),
+      desc(attendanceSessions.openedAt),
+    )
+    .limit(20);
+
+  return rows;
+}
+
+export async function getVisitors(): Promise<VisitorRow[]> {
+  const rows = await db
+    .select({
+      visitor: visitors,
+      addedByName: userTable.name,
+      addedByEmail: userTable.email,
+      firstSessionTitle: attendanceSessions.sourceTitle,
+      firstSessionDate: attendanceSessions.sessionDate,
+    })
+    .from(visitors)
+    .leftJoin(userTable, eq(visitors.addedBy, userTable.id))
+    .leftJoin(
+      attendanceSessions,
+      eq(visitors.firstSessionId, attendanceSessions.id),
+    )
+    .orderBy(desc(visitors.createdAt));
+
+  return rows.map(({ visitor, ...extra }) => ({
+    id: visitor.id,
+    fullName: visitor.fullName,
+    email: visitor.email,
+    phone: visitor.phone,
+    status: visitor.status,
+    note: visitor.note,
+    addedBy: visitor.addedBy,
+    addedByName: extra.addedByName ?? extra.addedByEmail ?? null,
+    createdAt: visitor.createdAt.toISOString(),
+    firstSessionId: visitor.firstSessionId,
+    firstSessionTitle: extra.firstSessionTitle ?? null,
+    firstSessionDate: extra.firstSessionDate ?? null,
+    convertedMemberId: visitor.convertedMemberId,
+  }));
+}
+
+export type VisitorRow = {
+  id: string;
+  fullName: string;
+  email: string | null;
+  phone: string | null;
+  status: string;
+  note: string | null;
+  addedBy: string | null;
+  addedByName: string | null;
+  createdAt: string;
+  firstSessionId: string | null;
+  firstSessionTitle: string | null;
+  firstSessionDate: string | null;
+  convertedMemberId: string | null;
+};

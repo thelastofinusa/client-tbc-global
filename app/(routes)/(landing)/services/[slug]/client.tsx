@@ -18,10 +18,7 @@ import {
   FramePanel,
 } from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
-import {
-  type DetailGalleryItem,
-  DetailMainContent,
-} from "~/components/shared/detail-main-content";
+import { DetailMainContent } from "~/components/shared/detail-main-content";
 import { NotFoundComp } from "~/components/shared/not-found";
 import { urlFor } from "~/sanity/lib/image";
 import type { EventQueryResult } from "~/sanity/queries/event.query";

@@ -57,6 +57,17 @@ export const AuthLoading: React.FC<{ type: SchemaKey }> = ({ type }) => {
               <Skeleton className="h-12 w-full rounded-md" />
             )}
 
+            {/* Privacy consent checkbox (sign-up) */}
+            {isSignUp && (
+              <div className="flex items-start gap-2.5 pt-1">
+                <Skeleton className="mt-0.5 size-4 shrink-0 rounded-sm" />
+                <Skeleton className="h-4 w-64 max-w-full" />
+              </div>
+            )}
+
+            {/* Submit button */}
+            <Skeleton className="h-12 w-full rounded-md" />
+
             {/* Resend code link */}
             {isVerify && (
               <div className="mt-1 flex justify-center">

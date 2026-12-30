@@ -8,7 +8,6 @@ import Link from "next/link";
 import React from "react";
 import { IoMdCheckmarkCircleOutline } from "react-icons/io";
 import { RiMapPinRangeLine } from "react-icons/ri";
-import { Frame } from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
 import {
   Card,

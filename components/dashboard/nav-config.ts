@@ -4,13 +4,19 @@ import { FaRegHandshake } from "react-icons/fa6";
 import { FiSettings } from "react-icons/fi";
 import { GoSponsorTiers } from "react-icons/go";
 import { HiCalendarDays, HiOutlineUsers } from "react-icons/hi2";
+import { IoNotificationsOutline } from "react-icons/io5";
 import { LuBadgeCheck, LuScanQrCode } from "react-icons/lu";
-import { MdHistory } from "react-icons/md";
+import {
+  MdHistory,
+  MdOutlineFactCheck,
+  MdOutlineNaturePeople,
+} from "react-icons/md";
 import {
   PiCircleDashed,
   PiProjectorScreenChart,
   PiQrCode,
 } from "react-icons/pi";
+import { VscReport } from "react-icons/vsc";
 import {
   canAccess,
   type DashboardSection,
@@ -65,6 +71,14 @@ export const dashboardNav: DashboardNavGroup[] = [
           "Review your personal attendance history across services, fellowships, and special gatherings.",
         alternates: { canonical: "/dashboard/my-attendance" },
       },
+      {
+        label: "Notifications",
+        section: "notifications",
+        href: "/dashboard/notifications",
+        icon: IoNotificationsOutline,
+        description: "View your notifications and mark them as read.",
+        alternates: { canonical: "/dashboard/notifications" },
+      },
     ],
   },
   {
@@ -97,6 +111,15 @@ export const dashboardNav: DashboardNavGroup[] = [
         description:
           "Track congregation attendance, generate check-in codes, and monitor service turnouts.",
         alternates: { canonical: "/dashboard/attendance" },
+      },
+      {
+        label: "Visitors",
+        section: "visitors",
+        href: "/dashboard/visitors",
+        icon: MdOutlineNaturePeople,
+        description:
+          "Manage first-timers and guests, convert visitors to members.",
+        alternates: { canonical: "/dashboard/visitors" },
       },
       {
         label: "Services & Events",
@@ -152,6 +175,23 @@ export const dashboardNav: DashboardNavGroup[] = [
         description:
           "Configure church dashboard preferences, account settings, and workspace options.",
         alternates: { canonical: "/dashboard/settings" },
+      },
+      {
+        label: "Reports",
+        section: "reports",
+        href: "/dashboard/reports",
+        icon: VscReport,
+        description: "View attendance, giving, and membership reports.",
+        alternates: { canonical: "/dashboard/reports" },
+      },
+      {
+        label: "Audit Log",
+        section: "audit-log",
+        href: "/dashboard/audit-log",
+        icon: MdOutlineFactCheck,
+        description:
+          "Review a chronological record of actions taken across the dashboard.",
+        alternates: { canonical: "/dashboard/audit-log" },
       },
     ],
   },

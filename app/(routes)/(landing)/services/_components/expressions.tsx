@@ -3,7 +3,6 @@
 import { cn } from "cn";
 import { FlameIcon } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import React from "react";
 import {
   Frame,
@@ -12,7 +11,6 @@ import {
   FramePanel,
   FrameTitle,
 } from "~/components/reui/frame";
-import { Button } from "~/components/shadcn/button";
 import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";

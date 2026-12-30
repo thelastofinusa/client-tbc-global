@@ -256,7 +256,7 @@ export function SettingsForm({
                     type="date"
                     value={values.birthday}
                     onChange={handleFieldChange("birthday")}
-                    className="bg-background"
+                    className="bg-background flex-1"
                   />
                 </div>
               </div>

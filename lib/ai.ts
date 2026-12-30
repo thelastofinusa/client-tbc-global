@@ -1,6 +1,6 @@
-import { OpenAI } from "openai";
 import Anthropic from "@anthropic-ai/sdk";
-import { GoogleGenAI, FunctionCallingConfigMode } from "@google/genai";
+import { FunctionCallingConfigMode, GoogleGenAI } from "@google/genai";
+import { OpenAI } from "openai";
 
 /* ------------------------------------------------------------------ */
 /* Shared types                                                       */

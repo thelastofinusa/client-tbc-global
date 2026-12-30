@@ -14,7 +14,10 @@ export type DashboardSection =
   | "sponsors"
   | "partners"
   | "reports"
-  | "settings";
+  | "settings"
+  | "notifications"
+  | "visitors"
+  | "audit-log";
 
 const EVERYONE: Role[] = ["super_admin", "admin", "usher", "media", "attendee"];
 
@@ -32,6 +35,9 @@ export const SECTION_ACCESS: Record<DashboardSection, Role[]> = {
   partners: ["super_admin", "admin"],
   reports: ["super_admin", "admin"],
   settings: EVERYONE, // everyone edits their profile; org settings are super admin only in actions.ts
+  notifications: EVERYONE, // everyone can view their notifications
+  visitors: ["super_admin", "admin", "usher"], // ushers can manage visitors
+  "audit-log": ["super_admin"], // super admin only
 };
 
 export function canAccess(role: Role, section: DashboardSection): boolean {
@@ -51,4 +57,7 @@ export const SECTION_LABELS: Record<DashboardSection, string> = {
   partners: "Partners",
   reports: "Reports",
   settings: "Settings",
+  notifications: "Notifications",
+  visitors: "Visitors",
+  "audit-log": "Audit Log",
 };

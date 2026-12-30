@@ -5,17 +5,21 @@ import {
   desc,
   eq,
   gte,
+  ilike,
   inArray,
   isNotNull,
   lt,
   max,
+  or,
   sql,
 } from "drizzle-orm";
+import { connection } from "next/server";
 import { db } from "~/db";
 import {
   appSettings,
   attendanceRecords,
   attendanceSessions,
+  auditLog,
   members,
   notifications,
   supporterPayments,
@@ -476,6 +480,9 @@ export const getNewSubmissionCounts = () => countByType("pledged");
 export const getTotalSubmissionCounts = () => countByType("confirmed");
 
 export async function getImpactCounts() {
+  // Live counts: compute per request instead of freezing them at build time.
+  await connection();
+
   const [[row], supportersCount] = await Promise.all([
     db
       .select({ n: count() })
@@ -510,4 +517,76 @@ export async function getUnreadNotificationCount(
       ),
     );
   return row?.n ?? 0;
+}
+
+/* ───────────────────────── Audit Log ───────────────────────── */
+
+export type AuditLogEntry = {
+  id: string;
+  actorId: string | null;
+  actorName: string | null;
+  actorEmail: string | null;
+  action: string;
+  targetType: string | null;
+  targetId: string | null;
+  meta: Record<string, unknown> | null;
+  createdAt: string;
+};
+
+export async function getAuditLog({
+  limit = 20,
+  offset = 0,
+  search,
+}: {
+  limit?: number;
+  offset?: number;
+  search?: string;
+}): Promise<{ logs: AuditLogEntry[]; total: number }> {
+  const term = search?.trim();
+  const where = term
+    ? or(
+        ilike(auditLog.action, `%${term}%`),
+        ilike(auditLog.targetType, `%${term}%`),
+        ilike(auditLog.targetId, `%${term}%`),
+        ilike(userTable.name, `%${term}%`),
+        ilike(userTable.email, `%${term}%`),
+      )
+    : undefined;
+
+  const [rows, [{ count }]] = await Promise.all([
+    db
+      .select({
+        id: auditLog.id,
+        actorId: auditLog.actorId,
+        actorName: userTable.name,
+        actorEmail: userTable.email,
+        action: auditLog.action,
+        targetType: auditLog.targetType,
+        targetId: auditLog.targetId,
+        meta: auditLog.meta,
+        createdAt: auditLog.createdAt,
+      })
+      .from(auditLog)
+      .leftJoin(userTable, eq(auditLog.actorId, userTable.id))
+      .where(where)
+      .orderBy(desc(auditLog.createdAt))
+      .limit(limit)
+      .offset(offset),
+    db
+      .select({ count: sql<string>`count(*)` })
+      .from(auditLog)
+      .leftJoin(userTable, eq(auditLog.actorId, userTable.id))
+      .where(where),
+  ]);
+
+  const logs: AuditLogEntry[] = rows.map((row) => ({
+    ...row,
+    meta: row.meta ?? null,
+    createdAt: row.createdAt.toISOString(),
+  }));
+
+  return {
+    logs,
+    total: Number(count),
+  };
 }

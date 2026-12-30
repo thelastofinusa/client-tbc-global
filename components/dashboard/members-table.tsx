@@ -6,7 +6,7 @@ import * as React from "react";
 import { Frame, FrameFooter, FramePanel } from "~/components/reui/frame";
 import {
   approveMember,
-  removeMember,
+  rejectMember,
   setMemberRole,
   setMemberStatus,
 } from "~/lib/dashboard/actions";
@@ -28,7 +28,7 @@ import { MemberStatusBadge, RoleBadge } from "./badges";
 
 type Filter = "all" | MemberStatus;
 type ActionResult = { ok: true } | { ok: false; error: string };
-type ActionKind = "role" | "status" | "approve" | "decline";
+type ActionKind = "role" | "status" | "approve" | "decline" | "reject";
 
 const filters: { value: Filter; label: string }[] = [
   { value: "all", label: "All" },
@@ -41,9 +41,11 @@ const filters: { value: Filter; label: string }[] = [
 export function MembersTable({
   initialMembers,
   initialFilter = "all",
+  viewerRole,
 }: {
   initialMembers: Member[];
   initialFilter?: Filter;
+  viewerRole?: Role;
 }) {
   const [members, setMembers] = React.useState<Member[]>(initialMembers);
   const [draftRoles, setDraftRoles] = React.useState<Record<string, Role>>(
@@ -60,11 +62,12 @@ export function MembersTable({
   const [, startTransition] = React.useTransition();
   const [filter, setFilter] = React.useState<Filter>(initialFilter);
   const [query, setQuery] = React.useState("");
+  const isSuperAdmin = viewerRole === "super_admin";
 
   const persist = (
     memberId: string,
     kind: ActionKind,
-    action: () => Promise<ActionResult | void>,
+    action: () => Promise<ActionResult | undefined>,
     options?: {
       onSuccess?: () => void;
       onError?: () => void;
@@ -127,6 +130,7 @@ export function MembersTable({
     setDraftRoles((prev) => ({ ...prev, [id]: role }));
 
   const approve = (m: Member) => {
+    if (!isSuperAdmin) return;
     const role = draftRoles[m.id] ?? m.role;
     const prevStatus = m.status;
     const prevRole = m.role;
@@ -144,20 +148,26 @@ export function MembersTable({
     });
   };
 
-  const decline = (m: Member) => {
-    const previous = members;
-    setMembers((prev) => prev.filter((x) => x.id !== m.id));
-    persist(m.id, "decline", () => removeMember(m.email), {
-      onError: () => setMembers(previous),
+  const reject = (m: Member) => {
+    if (!isSuperAdmin) return;
+    const reason = window.prompt("Reason for rejection (optional):");
+    const prevStatus = m.status;
+    const prevRole = m.role;
+    update(m.id, { status: "rejected" });
+    persist(m.id, "reject", () => rejectMember(m.email, reason || undefined), {
+      onError: () => {
+        update(m.id, { status: prevStatus, role: prevRole });
+      },
       onSuccess: () =>
         toast.add({
-          title: "Registration declined",
+          title: "Member rejected",
           description: m.email,
         }),
     });
   };
 
   const saveRole = (m: Member) => {
+    if (!isSuperAdmin) return;
     const nextRole = draftRoles[m.id] ?? m.role;
     if (nextRole === m.role) return;
     const prevRole = m.role;
@@ -179,6 +189,7 @@ export function MembersTable({
   };
 
   const changeStatus = (m: Member, status: MemberStatus) => {
+    if (!isSuperAdmin) return;
     const prevStatus = m.status;
     update(m.id, { status });
     persist(m.id, "status", () => setMemberStatus(m.email, status), {
@@ -340,7 +351,7 @@ export function MembersTable({
                 </FramePanel>
 
                 <FrameFooter className="flex flex-row items-center gap-2 px-5 py-3">
-                  {m.status === "pending" && (
+                  {m.status === "pending" && isSuperAdmin && (
                     <>
                       <Button
                         className="flex-1"
@@ -354,18 +365,18 @@ export function MembersTable({
                       </Button>
                       <Button
                         variant="outline"
-                        aria-label={`Decline ${m.firstName}`}
-                        isLoading={activeKind === "decline"}
-                        loadingTxt="Declining.."
+                        aria-label={`Reject ${m.firstName}`}
+                        isLoading={activeKind === "reject"}
+                        loadingTxt="Rejecting.."
                         disabled={isSaving}
-                        onClick={() => decline(m)}
+                        onClick={() => reject(m)}
                       >
                         <XIcon />
-                        Decline
+                        Reject
                       </Button>
                     </>
                   )}
-                  {m.status === "approved" && (
+                  {m.status === "approved" && isSuperAdmin && (
                     <>
                       {showSaveRole && (
                         <Button
@@ -390,7 +401,7 @@ export function MembersTable({
                       </Button>
                     </>
                   )}
-                  {m.status === "suspended" && (
+                  {m.status === "suspended" && isSuperAdmin && (
                     <Button
                       variant="outline"
                       className="w-full"
@@ -402,7 +413,7 @@ export function MembersTable({
                       Reinstate
                     </Button>
                   )}
-                  {m.status === "rejected" && (
+                  {m.status === "rejected" && isSuperAdmin && (
                     <Button
                       variant="outline"
                       className="w-full"

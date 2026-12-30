@@ -1,6 +1,6 @@
 /** biome-ignore-all lint/performance/noImgElement: ignore */
 /** biome-ignore-all lint/suspicious/noArrayIndexKey: <explanation> */
-import { PortableText, type PortableTextBlock } from "@portabletext/react";
+import { PortableText } from "@portabletext/react";
 import { CheckCircle2Icon, TargetIcon } from "lucide-react";
 import type React from "react";
 import {

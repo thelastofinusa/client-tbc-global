@@ -96,10 +96,7 @@ function TopbarMainRow({
   return (
     <div
       data-slot="topbar-main-row"
-      className={cn(
-        "flex h-14 items-center justify-between gap-4",
-        className,
-      )}
+      className={cn("flex h-14 items-center justify-between gap-4", className)}
       {...props}
     >
       {children}
@@ -168,7 +165,9 @@ function TopbarMobileSheet({
       <SheetContent
         side={side}
         className="bg-sidebar text-sidebar-foreground w-(--sidebar-width) p-0 [&>button]:hidden"
-        style={{ "--sidebar-width": SIDEBAR_WIDTH_MOBILE } as React.CSSProperties}
+        style={
+          { "--sidebar-width": SIDEBAR_WIDTH_MOBILE } as React.CSSProperties
+        }
       >
         <SheetHeader className="sr-only">
           <SheetTitle>Navigation</SheetTitle>
@@ -181,11 +180,11 @@ function TopbarMobileSheet({
 }
 
 const topbarNavLinkVariants = cva(
-  "relative inline-flex h-full shrink-0 items-center gap-2 px-3 text-[13px] font-medium whitespace-nowrap transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-ring [&>svg]:size-3.5 [&>svg]:shrink-0",
+  "focus-visible:ring-ring relative inline-flex h-full shrink-0 items-center gap-2 px-3 text-[13px] font-medium whitespace-nowrap outline-hidden transition-colors focus-visible:ring-2 [&>svg]:size-3.5 [&>svg]:shrink-0",
   {
     variants: {
       active: {
-        true: "text-foreground font-semibold after:bg-primary after:absolute after:inset-x-2 after:bottom-0 after:h-0.5",
+        true: "text-foreground after:bg-primary font-semibold after:absolute after:inset-x-2 after:bottom-0 after:h-0.5",
         false: "text-muted-foreground hover:text-foreground",
       },
     },
@@ -220,10 +219,7 @@ function TopbarNavLink({
   });
 }
 
-function TopbarContent({
-  className,
-  ...props
-}: React.ComponentProps<"main">) {
+function TopbarContent({ className, ...props }: React.ComponentProps<"main">) {
   return (
     <main
       data-slot="topbar-content"

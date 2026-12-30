@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "~/lib/auth/auth";
 
-const AUTH_ROUTES = new Set(["/sign-in", "/sign-up", "/forget-password"]);
+const AUTH_ROUTES = new Set(["/sign-in", "/sign-up", "/forgot-password"]);
 const SIGNED_IN_REDIRECT = "/dashboard";
 
 async function getSession(request: NextRequest) {
@@ -36,5 +36,5 @@ export default async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/sign-in", "/sign-up", "/forget-password"],
+  matcher: ["/dashboard/:path*", "/sign-in", "/sign-up", "/forgot-password"],
 };

@@ -28,6 +28,7 @@ export interface ChurchService {
   time: string;
   location: string;
   expected: number;
+  attendanceEnabled: boolean;
 }
 
 export type SupporterType = "partner" | "sponsor";

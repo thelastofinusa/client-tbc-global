@@ -1,13 +1,15 @@
 "use client";
 
 import { createAuthClient } from "better-auth/client";
+import { emailOTP } from "better-auth/plugins/email-otp";
 import type { Route } from "next";
 import { useCallback, useEffect, useState } from "react";
-import { auth } from "./auth";
+import { baseURL } from "./auth";
 
-// `auth` (the full BetterAuth instance) isn't structurally `BetterAuthClientOptions`,
-// but the client reads `baseURL` etc. from it at runtime, so we cast through `any`.
-export const authClient = createAuthClient(auth as any) as any;
+export const authClient = createAuthClient({
+  baseURL,
+  plugins: [emailOTP({} as any)],
+}) as any;
 
 /** React-friendly session hook built on top of `authClient.getSession()`. */
 export function useSession() {
