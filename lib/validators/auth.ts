@@ -17,6 +17,9 @@ export const signUpSchema = z.object({
     .string()
     .min(8, "Password must be at least 8 characters.")
     .max(100, "Password must be at most 100 characters."),
+  consent: z.boolean().refine((val) => val === true, {
+    message: "You must accept the privacy notice to continue.",
+  }),
 });
 
 export const signInSchema = z.object({

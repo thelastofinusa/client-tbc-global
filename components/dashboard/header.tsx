@@ -5,10 +5,8 @@ import {
   CameraIcon,
   CheckIcon,
   ChevronDownIcon,
-  LifeBuoyIcon,
   Loader2Icon,
   LogOutIcon,
-  MessageSquarePlusIcon,
   MonitorIcon,
   MoonIcon,
   SettingsIcon,
@@ -18,7 +16,9 @@ import {
   XIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import * as React from "react";
+import { IoNotificationsOutline } from "react-icons/io5";
 import {
   Avatar,
   AvatarFallback,
@@ -31,9 +31,6 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "~/components/shadcn/dropdown-menu";
 import { SidebarTrigger } from "~/components/shadcn/sidebar";
@@ -41,6 +38,7 @@ import { toast } from "~/components/shadcn/toast";
 import { Container } from "~/components/shared/container";
 import { useRequireVerified } from "~/hooks/use-require-verified";
 import { authClient, signOut, useSession } from "~/lib/auth/client";
+import { getUnreadNotificationCountAction } from "~/lib/dashboard/actions";
 import { getDiceBearAvatarUrl, getInitials } from "~/lib/utils";
 import { useTheme } from "../providers/theme";
 import { useToggle } from "../providers/toggle";
@@ -56,6 +54,7 @@ const THEME_OPTIONS = [
 
 export const DashboardHeader = () => {
   const { requireVerified } = useRequireVerified();
+  const pathname = usePathname();
   const { data: session, isPending, refetch } = useSession();
   const { theme, setTheme } = useTheme();
   const {
@@ -73,6 +72,7 @@ export const DashboardHeader = () => {
   const [draftAvatarUrl, setDraftAvatarUrl] = React.useState<string | null>(
     null,
   );
+  const [unreadCount, setUnreadCount] = React.useState(0);
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const previewUrlRef = React.useRef<string | null>(null);
@@ -98,6 +98,24 @@ export const DashboardHeader = () => {
       }
     };
   }, []);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refetch when the route changes
+  React.useEffect(() => {
+    if (!user) return;
+    let active = true;
+    const fetchUnreadCount = async () => {
+      try {
+        const count = await getUnreadNotificationCountAction();
+        if (active) setUnreadCount(count);
+      } catch {
+        // Ignore errors
+      }
+    };
+    fetchUnreadCount();
+    return () => {
+      active = false;
+    };
+  }, [user, pathname]);
 
   React.useEffect(() => {
     if (!menuOpen) setConfirmSignOut(false);
@@ -300,10 +318,30 @@ export const DashboardHeader = () => {
 
       <Container size="lg" className="size-full">
         <nav className="flex h-full items-center gap-4">
-          <SidebarTrigger variant="outline" size="icon-xs" className="-ml-1" />
+          <SidebarTrigger variant="outline" size="icon-sm" className="-ml-1" />
           <DashboardBreadcrumbs />
 
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              nativeButton={false}
+              render={<Link href="/dashboard/notifications" />}
+              aria-label={
+                unreadCount > 0
+                  ? `Notifications, ${unreadCount} unread`
+                  : "Notifications"
+              }
+              className="relative"
+            >
+              <IoNotificationsOutline />
+              {unreadCount > 0 && (
+                <span className="bg-destructive text-destructive-foreground border-background absolute -top-1 -right-1 flex min-w-4 items-center justify-center rounded-full border px-1 text-[9px] leading-4 font-bold">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
+            </Button>
             <DropdownMenu
               open={menuOpen}
               onOpenChange={(nextOpen) => (nextOpen ? openMenu() : closeMenu())}
@@ -312,10 +350,10 @@ export const DashboardHeader = () => {
                 render={
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="dark-reverse"
                     size="xs"
                     disabled={isPending}
-                    className="border-border/80 bg-card/60 hover:bg-accent/60 gap-2 rounded-full pr-2.5 pl-1.5 shadow-none"
+                    className="border-border rounded-full pr-2.5 pl-1.5 shadow-none"
                   />
                 }
               >

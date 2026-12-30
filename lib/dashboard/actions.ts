@@ -12,8 +12,13 @@ import {
   supporters,
   user as userTable,
 } from "~/db/schema";
+import { sendEmail } from "../email";
 import { requireAccess, requireAuth, requireSuperAdmin } from "./access";
-import { type AppSettings, getAppSettings } from "./data";
+import {
+  type AppSettings,
+  getAppSettings,
+  getUnreadNotificationCount,
+} from "./data";
 import { PREVIEW_COOKIE } from "./preview";
 import { makeReferenceCode } from "./reference";
 import { ROLES } from "./roles";
@@ -154,6 +159,15 @@ async function updateMember(
       body: "Welcome to the family. You can now check in at services.",
       href: "/dashboard",
     });
+
+    await sendEmail({
+      to: email,
+      template: "member-approval",
+      subject: "You're approved — welcome to the family",
+      html: `<p>Hello,</p><p>Your registration has been approved. You can now check in at services.</p><p><a href="${process.env.BETTER_AUTH_URL ?? "http://localhost:3000"}/dashboard">Go to Dashboard</a></p>`,
+      relatedType: "member",
+      relatedId: target.id,
+    });
   }
 
   revalidatePath("/dashboard", "layout");
@@ -194,7 +208,7 @@ export async function rejectMember(
 }
 
 /** Deletes an account entirely (their check-ins and notes go with them). */
-export async function removeMember(email: string) {
+export async function removeMember(email: string): Promise<ActionResult> {
   const viewer = await requireSuperAdmin();
   const key = email.toLowerCase();
 
@@ -215,6 +229,7 @@ export async function removeMember(email: string) {
     targetId: target?.id,
   });
   revalidatePath("/dashboard", "layout");
+  return { ok: true };
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -306,7 +321,16 @@ export async function confirmSupporter(input: {
     targetId: row.id,
     meta: { amountKobo: input.amountKobo, first: row.status !== "confirmed" },
   });
-  // Send the receipt email here (Resend), then write email_log.
+
+  await sendEmail({
+    to: row.email,
+    template: "supporter-payment",
+    subject: "Thank you for your support",
+    html: `<p>Hello ${row.fullName},</p><p>Thank you for your payment of ₦${(input.amountKobo / 100).toLocaleString()}. Your pledge has been confirmed.</p>`,
+    relatedType: "supporter",
+    relatedId: row.id,
+  });
+
   revalidateSupporters();
   return { success: true };
 }
@@ -419,6 +443,62 @@ export async function addExistingSupporter(input: {
   }
 }
 
+/** Public-facing pledge creation from the website (no authentication required). */
+export async function createSupporterPledge(input: {
+  type: "partner" | "sponsor";
+  fullName: string;
+  email: string;
+  phone?: string;
+  plan?: string;
+  projectId?: string;
+  projectTitle?: string;
+  notes?: string;
+}) {
+  const fullName = input.fullName.trim();
+  const email = input.email.trim().toLowerCase();
+  if (!fullName || !email) throw new Error("Name and email are required.");
+  if (input.type === "sponsor" && !input.projectId) {
+    throw new Error("Choose the project this sponsor supports.");
+  }
+
+  const settings = await getAppSettings();
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const [row] = await db
+        .insert(supporters)
+        .values({
+          type: input.type,
+          projectId: input.projectId ?? null,
+          projectTitle: input.projectTitle ?? null,
+          fullName,
+          email,
+          phone: input.phone?.trim() || null,
+          plan: (input.plan as SupporterPlan) ?? "monthly",
+          referenceCode: makeReferenceCode(
+            settings.referencePrefix,
+            input.type,
+          ),
+          status: "pledged",
+          source: "web",
+          supportingSince: null,
+        })
+        .returning({ id: supporters.id });
+
+      await audit({
+        actorId: null,
+        action: "supporter.pledged",
+        targetType: "supporter",
+        targetId: row?.id,
+      });
+      revalidateSupporters();
+      return { success: true };
+    } catch (err) {
+      if (attempt === 2 || !String(err).includes("reference_code")) throw err;
+    }
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────
  * Settings (super admin only) and notifications
  * ───────────────────────────────────────────────────────────── */
@@ -466,6 +546,12 @@ export async function updateAppSettings(patch: AppSettingsPatch) {
 
   revalidatePath("/dashboard/settings");
   return { success: true };
+}
+
+/** Returns the unread notification count for the signed-in user. */
+export async function getUnreadNotificationCountAction(): Promise<number> {
+  const viewer = await requireAuth();
+  return getUnreadNotificationCount(viewer.id);
 }
 
 /** Marks the given notifications (or all of the viewer's) as read. */

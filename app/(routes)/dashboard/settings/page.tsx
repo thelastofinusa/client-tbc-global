@@ -26,7 +26,6 @@ async function Content() {
 
   if (!viewer) return null;
 
-
   return (
     <React.Fragment>
       <PageHeader

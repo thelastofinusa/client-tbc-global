@@ -3,7 +3,6 @@
 import { sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { db } from "~/db";
-import { user as userTable } from "~/db/schema";
 import { auth } from "~/lib/auth/auth";
 import { getDashboardViewer } from "~/lib/dashboard/access";
 

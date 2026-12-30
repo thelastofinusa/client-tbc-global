@@ -7,22 +7,37 @@ import { db } from "~/db";
 import * as schema from "~/db/schema";
 import { ensureMember, superAdminEmails } from "./ensure-member";
 
-const vercelProdOrigin = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : undefined;
+function normalizeOrigin(value: string | undefined) {
+  const trimmed = value?.trim().replace(/\/+$/, "");
+  if (!trimmed) return undefined;
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
 
+const configuredBaseURL = normalizeOrigin(process.env.BETTER_AUTH_URL);
+const vercelProdOrigin = normalizeOrigin(
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+);
+const vercelOrigin = normalizeOrigin(process.env.VERCEL_URL);
+const vercelBranchOrigin = normalizeOrigin(process.env.VERCEL_BRANCH_URL);
+const devOrigin =
+  process.env.NODE_ENV !== "production" ? "http://localhost:3000" : undefined;
+
+/**
+ * Resolve the auth base URL from BETTER_AUTH_URL. Empty values are ignored so
+ * a copied `.env.example` cannot override the Vercel production fallback.
+ */
 export const baseURL =
-  process.env.BETTER_AUTH_URL ??
+  configuredBaseURL ??
   (process.env.NODE_ENV === "production"
-    ? vercelProdOrigin
-    : "http://localhost:3000");
+    ? (vercelProdOrigin ?? vercelOrigin ?? vercelBranchOrigin)
+    : devOrigin);
 
 const trustedOrigins = [
   baseURL,
   vercelProdOrigin, // always trust the production alias
-  process.env.NODE_ENV !== "production" ? "http://localhost:3000" : undefined,
-  process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`,
-  process.env.VERCEL_BRANCH_URL && `https://${process.env.VERCEL_BRANCH_URL}`,
+  vercelOrigin,
+  vercelBranchOrigin,
+  devOrigin,
 ].filter((value): value is string => Boolean(value));
 
 /** Google OAuth is server-only; only configure it when credentials exist. */

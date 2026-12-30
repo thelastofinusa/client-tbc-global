@@ -15,18 +15,13 @@ import {
 import { Container } from "~/components/shared/container";
 import { Counter } from "~/components/shared/counter";
 import { Eyebrow } from "~/components/shared/eyebrow";
+import { getImpactCounts } from "~/lib/dashboard/data";
 
 interface ImpactData {
   members: number;
   sponsors: number;
   partners: number;
 }
-
-const stats: ImpactData = {
-  members: 420,
-  sponsors: 14,
-  partners: 9,
-};
 
 function ImpactView({ members, sponsors, partners }: ImpactData) {
   return (
@@ -42,7 +37,7 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
             </h2>
           </div>
 
-          <p className="text-muted-foreground max-w-xs text-sm leading-[1.7] md:text-right">
+          <p className="text-muted-foreground max-w-xs text-sm leading-relaxed md:text-right">
             Every figure reflects active members, project backers, and ministry
             partners.
           </p>
@@ -156,7 +151,19 @@ function ImpactView({ members, sponsors, partners }: ImpactData) {
 }
 
 async function ImpactData() {
-  return <ImpactView {...stats} />;
+  try {
+    const counts = await getImpactCounts();
+    return (
+      <ImpactView
+        members={counts.members}
+        sponsors={counts.sponsors}
+        partners={counts.partners}
+      />
+    );
+  } catch (error) {
+    console.error("Failed to load impact counts:", error);
+    return <ImpactView members={0} sponsors={0} partners={0} />;
+  }
 }
 
 export const ImpactHeroComponent = () => (

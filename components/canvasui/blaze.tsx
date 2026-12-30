@@ -78,7 +78,7 @@ type HtmlInCanvasContext = CanvasRenderingContext2D & {
     element: Element,
     x: number,
     y: number,
-  ) => DOMMatrix | void;
+  ) => DOMMatrix | undefined;
 };
 
 type HtmlInCanvasElement = HTMLCanvasElement & {
@@ -753,7 +753,7 @@ function initializeBlaze(
   if (htmlInCanvas) {
     paintable!.onpaint = () => {
       try {
-        sourceCtx!.reset();
+        sourceCtx?.reset();
         drawHtmlInCanvas(source!, sourceCtx!, content!, true);
         contentDirty = true;
         wake();
@@ -769,12 +769,12 @@ function initializeBlaze(
   const sparkGain = floatTargets ? 1 : 0.25;
 
   function compile(type: number, text: string): WebGLShader {
-    const shader = gl!.createShader(type)!;
-    gl!.shaderSource(shader, text);
-    gl!.compileShader(shader);
-    if (!gl!.getShaderParameter(shader, gl!.COMPILE_STATUS)) {
-      const message = gl!.getShaderInfoLog(shader) || "Unknown shader error";
-      gl!.deleteShader(shader);
+    const shader = gl?.createShader(type)!;
+    gl?.shaderSource(shader, text);
+    gl?.compileShader(shader);
+    if (!gl?.getShaderParameter(shader, gl?.COMPILE_STATUS)) {
+      const message = gl?.getShaderInfoLog(shader) || "Unknown shader error";
+      gl?.deleteShader(shader);
       throw new Error(message);
     }
     return shader;
@@ -784,24 +784,24 @@ function initializeBlaze(
   const programs: WebGLProgram[] = [];
 
   function link(vertex: string, fragment: string) {
-    const vertexShader = compile(gl!.VERTEX_SHADER, vertex);
-    const fragmentShader = compile(gl!.FRAGMENT_SHADER, fragment);
+    const vertexShader = compile(gl?.VERTEX_SHADER ?? 0, vertex);
+    const fragmentShader = compile(gl?.FRAGMENT_SHADER ?? 0, fragment);
     shaders.push(vertexShader, fragmentShader);
-    const program = gl!.createProgram()!;
-    gl!.attachShader(program, vertexShader);
-    gl!.attachShader(program, fragmentShader);
-    gl!.linkProgram(program);
-    if (!gl!.getProgramParameter(program, gl!.LINK_STATUS)) {
+    const program = gl?.createProgram()!;
+    gl?.attachShader(program, vertexShader);
+    gl?.attachShader(program, fragmentShader);
+    gl?.linkProgram(program);
+    if (!gl?.getProgramParameter(program, gl?.LINK_STATUS)) {
       const message =
-        gl!.getProgramInfoLog(program) || "Unknown program link error";
-      gl!.deleteProgram(program);
+        gl?.getProgramInfoLog(program) || "Unknown program link error";
+      gl?.deleteProgram(program);
       throw new Error(message);
     }
     const uniforms: Record<string, WebGLUniformLocation> = {};
-    const count = gl!.getProgramParameter(program, gl!.ACTIVE_UNIFORMS);
+    const count = gl?.getProgramParameter(program, gl?.ACTIVE_UNIFORMS);
     for (let i = 0; i < count; i++) {
-      const info = gl!.getActiveUniform(program, i)!;
-      uniforms[info.name] = gl!.getUniformLocation(program, info.name)!;
+      const info = gl?.getActiveUniform(program, i)!;
+      uniforms[info.name] = gl?.getUniformLocation(program, info.name)!;
     }
     programs.push(program);
     return { program, uniforms };
@@ -839,21 +839,21 @@ function initializeBlaze(
   gl.bindVertexArray(null);
 
   function createTexture(): WebGLTexture {
-    const texture = gl!.createTexture()!;
-    gl!.bindTexture(gl!.TEXTURE_2D, texture);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MAG_FILTER, gl!.LINEAR);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_S, gl!.CLAMP_TO_EDGE);
-    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE);
-    gl!.texImage2D(
-      gl!.TEXTURE_2D,
+    const texture = gl?.createTexture()!;
+    gl?.bindTexture(gl?.TEXTURE_2D, texture);
+    gl?.texParameteri(gl?.TEXTURE_2D, gl?.TEXTURE_MIN_FILTER, gl?.LINEAR);
+    gl?.texParameteri(gl?.TEXTURE_2D, gl?.TEXTURE_MAG_FILTER, gl?.LINEAR);
+    gl?.texParameteri(gl?.TEXTURE_2D, gl?.TEXTURE_WRAP_S, gl?.CLAMP_TO_EDGE);
+    gl?.texParameteri(gl?.TEXTURE_2D, gl?.TEXTURE_WRAP_T, gl?.CLAMP_TO_EDGE);
+    gl?.texImage2D(
+      gl?.TEXTURE_2D,
       0,
-      gl!.RGBA,
+      gl?.RGBA,
       1,
       1,
       0,
-      gl!.RGBA,
-      gl!.UNSIGNED_BYTE,
+      gl?.RGBA,
+      gl?.UNSIGNED_BYTE,
       new Uint8Array([0, 0, 0, 0]),
     );
     return texture;
@@ -862,7 +862,7 @@ function initializeBlaze(
   function createTarget(): Target {
     return {
       texture: createTexture(),
-      framebuffer: gl!.createFramebuffer()!,
+      framebuffer: gl?.createFramebuffer()!,
       width: 0,
       height: 0,
     };
@@ -872,41 +872,41 @@ function initializeBlaze(
     if (target.width === width && target.height === height) return;
     target.width = width;
     target.height = height;
-    gl!.bindTexture(gl!.TEXTURE_2D, target.texture);
+    gl?.bindTexture(gl?.TEXTURE_2D, target.texture);
     if (floatTargets) {
-      gl!.texImage2D(
-        gl!.TEXTURE_2D,
+      gl?.texImage2D(
+        gl?.TEXTURE_2D,
         0,
-        gl!.RGBA16F,
+        gl?.RGBA16F,
         width,
         height,
         0,
-        gl!.RGBA,
-        gl!.HALF_FLOAT,
+        gl?.RGBA,
+        gl?.HALF_FLOAT,
         null,
       );
     } else {
-      gl!.texImage2D(
-        gl!.TEXTURE_2D,
+      gl?.texImage2D(
+        gl?.TEXTURE_2D,
         0,
-        gl!.RGBA,
+        gl?.RGBA,
         width,
         height,
         0,
-        gl!.RGBA,
-        gl!.UNSIGNED_BYTE,
+        gl?.RGBA,
+        gl?.UNSIGNED_BYTE,
         null,
       );
     }
-    gl!.bindFramebuffer(gl!.FRAMEBUFFER, target.framebuffer);
-    gl!.framebufferTexture2D(
-      gl!.FRAMEBUFFER,
-      gl!.COLOR_ATTACHMENT0,
-      gl!.TEXTURE_2D,
+    gl?.bindFramebuffer(gl?.FRAMEBUFFER, target.framebuffer);
+    gl?.framebufferTexture2D(
+      gl?.FRAMEBUFFER,
+      gl?.COLOR_ATTACHMENT0,
+      gl?.TEXTURE_2D,
       target.texture,
       0,
     );
-    gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
+    gl?.bindFramebuffer(gl?.FRAMEBUFFER, null);
   }
 
   const glowTarget = createTarget();
@@ -921,16 +921,16 @@ function initializeBlaze(
     const key = config.colors.join(",");
     if (key === rampKey) return;
     rampKey = key;
-    gl!.bindTexture(gl!.TEXTURE_2D, rampTexture);
-    gl!.texImage2D(
-      gl!.TEXTURE_2D,
+    gl?.bindTexture(gl?.TEXTURE_2D, rampTexture);
+    gl?.texImage2D(
+      gl?.TEXTURE_2D,
       0,
-      gl!.RGBA,
+      gl?.RGBA,
       256,
       1,
       0,
-      gl!.RGBA,
-      gl!.UNSIGNED_BYTE,
+      gl?.RGBA,
+      gl?.UNSIGNED_BYTE,
       buildBlazeRamp(config.colors),
     );
   }
@@ -974,16 +974,25 @@ function initializeBlaze(
       output.height = height;
     }
     if (htmlInCanvas) {
-      const sourceWidth = Math.max(1, Math.round(source!.clientWidth * dpr));
-      const sourceHeight = Math.max(1, Math.round(source!.clientHeight * dpr));
-      if (source!.width !== sourceWidth || source!.height !== sourceHeight) {
+      const sourceWidth = Math.max(
+        1,
+        Math.round((source?.clientWidth ?? 0) * dpr),
+      );
+      const sourceHeight = Math.max(
+        1,
+        Math.round((source?.clientHeight ?? 0) * dpr),
+      );
+      if (source?.width !== sourceWidth || source?.height !== sourceHeight) {
         source!.width = sourceWidth;
         source!.height = sourceHeight;
       }
-      paintable!.requestPaint!();
+      paintable?.requestPaint?.();
       contentMaxX = Math.min(
         1,
-        Math.max(0.05, content!.clientWidth / Math.max(output.clientWidth, 1)),
+        Math.max(
+          0.05,
+          (content?.clientWidth ?? 0) / Math.max(output.clientWidth, 1),
+        ),
       );
     }
     sizeTarget(
@@ -1261,13 +1270,13 @@ function initializeBlaze(
   function uploadContent() {
     if (!pageMode() || !contentDirty) return;
     contentDirty = false;
-    gl!.bindTexture(gl!.TEXTURE_2D, contentTexture);
-    gl!.texImage2D(
-      gl!.TEXTURE_2D,
+    gl?.bindTexture(gl?.TEXTURE_2D, contentTexture);
+    gl?.texImage2D(
+      gl?.TEXTURE_2D,
       0,
-      gl!.RGBA,
-      gl!.RGBA,
-      gl!.UNSIGNED_BYTE,
+      gl?.RGBA,
+      gl?.RGBA,
+      gl?.UNSIGNED_BYTE,
       source!,
     );
   }
@@ -1278,115 +1287,115 @@ function initializeBlaze(
     const viewHeight = Math.max(output.clientHeight, 1);
     const zone = zoneCss();
 
-    gl!.bindVertexArray(quadVao);
+    gl?.bindVertexArray(quadVao);
     let u = stirPass.uniforms;
     if (floatTargets && fieldDt > 0) {
       const from = fieldTargets[fieldIndex];
       const to = fieldTargets[1 - fieldIndex];
-      gl!.useProgram(stirPass.program);
-      gl!.activeTexture(gl!.TEXTURE0);
-      gl!.bindTexture(gl!.TEXTURE_2D, from.texture);
-      gl!.uniform1i(u.uField, 0);
-      gl!.uniform2f(u.uGrid, to.width, to.height);
-      gl!.uniform2f(u.uView, viewWidth, viewHeight);
-      gl!.uniform1f(u.uDt, fieldDt);
-      gl!.uniform1f(u.uDrift, riseSpeed() * 0.55);
-      gl!.uniform4f(u.uSegment, splat.fromX, splat.fromY, splat.toX, splat.toY);
-      gl!.uniform4f(
+      gl?.useProgram(stirPass.program);
+      gl?.activeTexture(gl?.TEXTURE0);
+      gl?.bindTexture(gl?.TEXTURE_2D, from.texture);
+      gl?.uniform1i(u.uField, 0);
+      gl?.uniform2f(u.uGrid, to.width, to.height);
+      gl?.uniform2f(u.uView, viewWidth, viewHeight);
+      gl?.uniform1f(u.uDt, fieldDt);
+      gl?.uniform1f(u.uDrift, riseSpeed() * 0.55);
+      gl?.uniform4f(u.uSegment, splat.fromX, splat.fromY, splat.toX, splat.toY);
+      gl?.uniform4f(
         u.uSplat,
         splat.vx,
         splat.vy,
         STIR_RADIUS * scale() ** 0.5,
         splat.amount,
       );
-      gl!.bindFramebuffer(gl!.FRAMEBUFFER, to.framebuffer);
-      gl!.viewport(0, 0, to.width, to.height);
-      gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
+      gl?.bindFramebuffer(gl?.FRAMEBUFFER, to.framebuffer);
+      gl?.viewport(0, 0, to.width, to.height);
+      gl?.drawArrays(gl?.TRIANGLE_STRIP, 0, 4);
       fieldIndex = 1 - fieldIndex;
     }
 
-    gl!.useProgram(glowPass.program);
+    gl?.useProgram(glowPass.program);
     u = glowPass.uniforms;
-    gl!.activeTexture(gl!.TEXTURE0);
-    gl!.bindTexture(gl!.TEXTURE_2D, rampTexture);
-    gl!.uniform1i(u.uRamp, 0);
-    gl!.uniform2f(u.uSize, glowTarget.width, glowTarget.height);
-    gl!.uniform2f(u.uView, viewWidth, viewHeight);
-    gl!.uniform1f(u.uZone, zone);
-    gl!.uniform1f(u.uTime, elapsed);
-    gl!.uniform1f(u.uRise, riseSpeed());
-    gl!.uniform1f(u.uScale, scale());
-    gl!.uniform1f(u.uGlow, clamp(config.glow, 0, 1));
-    gl!.uniform1f(u.uSmoke, clamp(config.smoke, 0, 1));
-    gl!.uniform1f(u.uTurbulence, clamp(config.turbulence, 0, 1));
-    gl!.uniform1f(u.uSeed, seed);
-    gl!.uniform1f(u.uGain, glowGain);
-    gl!.activeTexture(gl!.TEXTURE1);
-    gl!.bindTexture(gl!.TEXTURE_2D, fieldTargets[fieldIndex].texture);
-    gl!.uniform1i(u.uField, 1);
-    gl!.uniform1f(u.uFieldOn, floatTargets ? 1 : 0);
-    gl!.bindFramebuffer(gl!.FRAMEBUFFER, glowTarget.framebuffer);
-    gl!.viewport(0, 0, glowTarget.width, glowTarget.height);
-    gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
+    gl?.activeTexture(gl?.TEXTURE0);
+    gl?.bindTexture(gl?.TEXTURE_2D, rampTexture);
+    gl?.uniform1i(u.uRamp, 0);
+    gl?.uniform2f(u.uSize, glowTarget.width, glowTarget.height);
+    gl?.uniform2f(u.uView, viewWidth, viewHeight);
+    gl?.uniform1f(u.uZone, zone);
+    gl?.uniform1f(u.uTime, elapsed);
+    gl?.uniform1f(u.uRise, riseSpeed());
+    gl?.uniform1f(u.uScale, scale());
+    gl?.uniform1f(u.uGlow, clamp(config.glow, 0, 1));
+    gl?.uniform1f(u.uSmoke, clamp(config.smoke, 0, 1));
+    gl?.uniform1f(u.uTurbulence, clamp(config.turbulence, 0, 1));
+    gl?.uniform1f(u.uSeed, seed);
+    gl?.uniform1f(u.uGain, glowGain);
+    gl?.activeTexture(gl?.TEXTURE1);
+    gl?.bindTexture(gl?.TEXTURE_2D, fieldTargets[fieldIndex].texture);
+    gl?.uniform1i(u.uField, 1);
+    gl?.uniform1f(u.uFieldOn, floatTargets ? 1 : 0);
+    gl?.bindFramebuffer(gl?.FRAMEBUFFER, glowTarget.framebuffer);
+    gl?.viewport(0, 0, glowTarget.width, glowTarget.height);
+    gl?.drawArrays(gl?.TRIANGLE_STRIP, 0, 4);
 
-    gl!.bindFramebuffer(gl!.FRAMEBUFFER, sparkTarget.framebuffer);
-    gl!.viewport(0, 0, sparkTarget.width, sparkTarget.height);
-    gl!.clearColor(0, 0, 0, 0);
-    gl!.clear(gl!.COLOR_BUFFER_BIT);
+    gl?.bindFramebuffer(gl?.FRAMEBUFFER, sparkTarget.framebuffer);
+    gl?.viewport(0, 0, sparkTarget.width, sparkTarget.height);
+    gl?.clearColor(0, 0, 0, 0);
+    gl?.clear(gl?.COLOR_BUFFER_BIT);
     if (instanceCount > 0) {
-      gl!.bindVertexArray(sparkVao);
-      gl!.bindBuffer(gl!.ARRAY_BUFFER, instanceBuffer);
-      gl!.bufferSubData(
-        gl!.ARRAY_BUFFER,
+      gl?.bindVertexArray(sparkVao);
+      gl?.bindBuffer(gl?.ARRAY_BUFFER, instanceBuffer);
+      gl?.bufferSubData(
+        gl?.ARRAY_BUFFER,
         0,
         instances,
         0,
         instanceCount * STRIDE,
       );
-      gl!.useProgram(sparkPass.program);
+      gl?.useProgram(sparkPass.program);
       u = sparkPass.uniforms;
-      gl!.activeTexture(gl!.TEXTURE0);
-      gl!.bindTexture(gl!.TEXTURE_2D, rampTexture);
-      gl!.uniform1i(u.uRamp, 0);
-      gl!.uniform2f(u.uView, viewWidth, viewHeight);
-      gl!.uniform1f(u.uShutter, 0.045);
-      gl!.uniform1f(u.uGain, sparkGain);
-      gl!.enable(gl!.BLEND);
-      gl!.blendFunc(gl!.ONE, gl!.ONE);
-      gl!.drawArraysInstanced(gl!.TRIANGLE_STRIP, 0, 4, instanceCount);
-      gl!.disable(gl!.BLEND);
-      gl!.bindVertexArray(quadVao);
+      gl?.activeTexture(gl?.TEXTURE0);
+      gl?.bindTexture(gl?.TEXTURE_2D, rampTexture);
+      gl?.uniform1i(u.uRamp, 0);
+      gl?.uniform2f(u.uView, viewWidth, viewHeight);
+      gl?.uniform1f(u.uShutter, 0.045);
+      gl?.uniform1f(u.uGain, sparkGain);
+      gl?.enable(gl?.BLEND);
+      gl?.blendFunc(gl?.ONE, gl?.ONE);
+      gl?.drawArraysInstanced(gl?.TRIANGLE_STRIP, 0, 4, instanceCount);
+      gl?.disable(gl?.BLEND);
+      gl?.bindVertexArray(quadVao);
     }
 
-    gl!.useProgram(compositePass.program);
+    gl?.useProgram(compositePass.program);
     u = compositePass.uniforms;
-    gl!.activeTexture(gl!.TEXTURE0);
-    gl!.bindTexture(gl!.TEXTURE_2D, glowTarget.texture);
-    gl!.uniform1i(u.uGlowTex, 0);
-    gl!.activeTexture(gl!.TEXTURE1);
-    gl!.bindTexture(gl!.TEXTURE_2D, sparkTarget.texture);
-    gl!.uniform1i(u.uSparkTex, 1);
-    gl!.activeTexture(gl!.TEXTURE2);
-    gl!.bindTexture(gl!.TEXTURE_2D, contentTexture);
-    gl!.uniform1i(u.uContent, 2);
-    gl!.uniform1i(u.uMode, pageMode() ? 1 : 0);
-    gl!.uniform2f(u.uResolution, output.width, output.height);
-    gl!.uniform1f(u.uDpr, dpr);
-    gl!.uniform1f(u.uZone, zone);
-    gl!.uniform1f(u.uMaxX, contentMaxX);
-    gl!.uniform1f(u.uIntensity, clamp(config.intensity, 0, 1));
-    gl!.uniform1f(u.uLight, light ? 1 : 0);
-    gl!.uniform1f(u.uHaze, clamp(config.haze, 0, 1));
-    gl!.uniform1f(u.uTime, elapsed);
-    gl!.uniform1f(u.uRise, riseSpeed());
-    gl!.uniform1f(u.uScale, scale());
-    gl!.uniform1f(u.uFrame, frameIndex % 1024);
-    gl!.uniform1f(u.uGlowGain, 1 / glowGain);
-    gl!.uniform1f(u.uSparkGain, 1 / sparkGain);
-    gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
-    gl!.viewport(0, 0, output.width, output.height);
-    gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
-    gl!.bindVertexArray(null);
+    gl?.activeTexture(gl?.TEXTURE0);
+    gl?.bindTexture(gl?.TEXTURE_2D, glowTarget.texture);
+    gl?.uniform1i(u.uGlowTex, 0);
+    gl?.activeTexture(gl?.TEXTURE1);
+    gl?.bindTexture(gl?.TEXTURE_2D, sparkTarget.texture);
+    gl?.uniform1i(u.uSparkTex, 1);
+    gl?.activeTexture(gl?.TEXTURE2);
+    gl?.bindTexture(gl?.TEXTURE_2D, contentTexture);
+    gl?.uniform1i(u.uContent, 2);
+    gl?.uniform1i(u.uMode, pageMode() ? 1 : 0);
+    gl?.uniform2f(u.uResolution, output.width, output.height);
+    gl?.uniform1f(u.uDpr, dpr);
+    gl?.uniform1f(u.uZone, zone);
+    gl?.uniform1f(u.uMaxX, contentMaxX);
+    gl?.uniform1f(u.uIntensity, clamp(config.intensity, 0, 1));
+    gl?.uniform1f(u.uLight, light ? 1 : 0);
+    gl?.uniform1f(u.uHaze, clamp(config.haze, 0, 1));
+    gl?.uniform1f(u.uTime, elapsed);
+    gl?.uniform1f(u.uRise, riseSpeed());
+    gl?.uniform1f(u.uScale, scale());
+    gl?.uniform1f(u.uFrame, frameIndex % 1024);
+    gl?.uniform1f(u.uGlowGain, 1 / glowGain);
+    gl?.uniform1f(u.uSparkGain, 1 / sparkGain);
+    gl?.bindFramebuffer(gl?.FRAMEBUFFER, null);
+    gl?.viewport(0, 0, output.width, output.height);
+    gl?.drawArrays(gl?.TRIANGLE_STRIP, 0, 4);
+    gl?.bindVertexArray(null);
   }
 
   let raf = 0;
@@ -1585,17 +1594,17 @@ function initializeBlaze(
         onPointerLeave,
       );
       for (const target of [glowTarget, sparkTarget, ...fieldTargets]) {
-        gl!.deleteTexture(target.texture);
-        gl!.deleteFramebuffer(target.framebuffer);
+        gl?.deleteTexture(target.texture);
+        gl?.deleteFramebuffer(target.framebuffer);
       }
-      gl!.deleteTexture(contentTexture);
-      gl!.deleteTexture(rampTexture);
-      for (const program of programs) gl!.deleteProgram(program);
-      for (const shader of shaders) gl!.deleteShader(shader);
-      gl!.deleteBuffer(quadBuffer);
-      gl!.deleteBuffer(instanceBuffer);
-      gl!.deleteVertexArray(quadVao);
-      gl!.deleteVertexArray(sparkVao);
+      gl?.deleteTexture(contentTexture);
+      gl?.deleteTexture(rampTexture);
+      for (const program of programs) gl?.deleteProgram(program);
+      for (const shader of shaders) gl?.deleteShader(shader);
+      gl?.deleteBuffer(quadBuffer);
+      gl?.deleteBuffer(instanceBuffer);
+      gl?.deleteVertexArray(quadVao);
+      gl?.deleteVertexArray(sparkVao);
       if (htmlInCanvas) paintable!.onpaint = null;
     },
   };

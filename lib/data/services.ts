@@ -11,6 +11,7 @@ function toChurchService(record: ServiceQueryResult): ChurchService {
     time: "",
     location: "",
     expected: 0,
+    attendanceEnabled: record.attendanceEnabled ?? false,
   };
 }
 

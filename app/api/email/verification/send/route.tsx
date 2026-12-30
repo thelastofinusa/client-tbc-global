@@ -1,11 +1,26 @@
 import { render } from "@react-email/render";
 import { type NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 import { VerificationOTP } from "~/components/email/verification-otp";
+import { sendEmail } from "~/lib/email";
+import { rateLimit } from "~/lib/rate-limiter";
 
 export async function POST(req: NextRequest) {
   try {
     const { email, otp, type } = await req.json();
+
+    // Rate limit per email address (5 requests per hour)
+    if (email) {
+      const rl = rateLimit(`email-send:${email.toLowerCase()}`, {
+        limit: 5,
+        windowMs: 60 * 60 * 1000,
+      });
+      if (!rl.allowed) {
+        return NextResponse.json(
+          { error: "Too many verification emails. Try again later." },
+          { status: 429 },
+        );
+      }
+    }
 
     if (!email || !otp || !type) {
       return NextResponse.json(
@@ -14,33 +29,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
-      return NextResponse.json(
-        { error: "Email is not configured." },
-        { status: 500 },
-      );
-    }
-
     const html = await render(
       <VerificationOTP email={email} otp={otp} type={type} />,
     );
 
-    const smtp = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 587,
-      secure: false,
-      auth: {
-        user: process.env.GMAIL_USER,
-        pass: process.env.GMAIL_APP_PASSWORD,
-      },
-    });
-
-    await smtp.sendMail({
-      from: `"Living Flames" <${process.env.GMAIL_USER}>`,
+    const result = await sendEmail({
       to: email,
       subject: `Your verification code – ${type}`,
       html,
+      template: "verification-otp",
+      relatedType: "verification",
     });
+
+    if (!result.success) {
+      return NextResponse.json(
+        { error: result.error ?? "Failed to send email." },
+        { status: 500 },
+      );
+    }
 
     return NextResponse.json({ success: true });
   } catch (err) {

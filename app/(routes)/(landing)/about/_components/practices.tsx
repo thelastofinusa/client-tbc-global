@@ -49,9 +49,9 @@ export const AboutPracticesComponent = () => {
         <Frame spacing="xs" className="mt-8 rounded-2xl shadow-2xl md:mt-10">
           <FramePanel className="relative aspect-[16/9] w-full overflow-hidden rounded-[20px] p-0 md:aspect-[2.35]">
             <Image
-              src="/about-02.jpg"
+              src="/about-02.jpeg"
               alt="A community gathered around a table"
-              className="pointer-events-none absolute inset-0 size-full object-cover object-top"
+              className="pointer-events-none absolute inset-0 size-full object-cover object-[center_40%]"
               fill
             />
           </FramePanel>

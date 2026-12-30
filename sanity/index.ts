@@ -6,6 +6,7 @@ import { partnershipTrackSchema } from "./schemas/partnershipTrack.schema";
 import { projectSchema } from "./schemas/project.schema";
 import { projectCategorySchema } from "./schemas/projectCategory.schema";
 import { serviceSchema } from "./schemas/service.schema";
+import { siteSettingsSchema } from "./schemas/siteSettings.schema";
 import { socialSchema } from "./schemas/social.schema";
 
 export const schema: { types: SchemaTypeDefinition[] } = {
@@ -15,6 +16,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     projectCategorySchema,
     partnershipTrackSchema,
     serviceSchema,
+    siteSettingsSchema,
     expressionType,
     eventSchema,
     socialSchema,

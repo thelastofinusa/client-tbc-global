@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
+import React from "react";
 import {
   Frame,
   FrameDescription,
@@ -284,7 +285,7 @@ export async function SuperAdminOverview({
   const pending = members.filter((m) => m.status === "pending");
 
   return (
-    <div className="flex flex-col gap-6">
+    <React.Fragment>
       <PageHeader
         eyebrow="Super admin"
         title={greeting(viewer)}
@@ -300,110 +301,112 @@ export async function SuperAdminOverview({
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <StatCard
-          label="Members"
-          value={approved.length}
-          hint="Approved and active"
-          icon={UsersIcon}
-        />
-        <StatCard
-          label="Pending approval"
-          value={pending.length}
-          hint="Waiting for your decision"
-          icon={UserCheckIcon}
-          highlight={pending.length > 0}
-        />
-        <StatCard
-          label="Last service"
-          value={snapshot.presentCount}
-          hint={
-            snapshot.lastServiceDate
-              ? delta(snapshot.presentCount, snapshot.previousCount)
-              : "No check-ins yet"
-          }
-          icon={CalendarCheckIcon}
-        />
-        <StatCard
-          label="Sponsors & partners"
-          value={totals.sponsors + totals.partners}
-          hint={`${totals.sponsors} sponsors · ${totals.partners} partners`}
-          icon={HeartHandshakeIcon}
-        />
+      <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+          <StatCard
+            label="Members"
+            value={approved.length}
+            hint="Approved and active"
+            icon={UsersIcon}
+          />
+          <StatCard
+            label="Pending approval"
+            value={pending.length}
+            hint="Waiting for your decision"
+            icon={UserCheckIcon}
+            highlight={pending.length > 0}
+          />
+          <StatCard
+            label="Last service"
+            value={snapshot.presentCount}
+            hint={
+              snapshot.lastServiceDate
+                ? delta(snapshot.presentCount, snapshot.previousCount)
+                : "No check-ins yet"
+            }
+            icon={CalendarCheckIcon}
+          />
+          <StatCard
+            label="Sponsors & partners"
+            value={totals.sponsors + totals.partners}
+            hint={`${totals.sponsors} sponsors · ${totals.partners} partners`}
+            icon={HeartHandshakeIcon}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+          <Frame className="rounded-2xl xl:col-span-2">
+            <FramePanel className="flex flex-col gap-4 rounded-xl p-6">
+              <FrameHeader className="gap-1 p-0">
+                <FrameTitle className="font-serif text-lg font-bold tracking-[-0.02em]">
+                  Attendance
+                </FrameTitle>
+                <FrameDescription className="text-xs">
+                  Check-ins at the last 8 service days
+                </FrameDescription>
+              </FrameHeader>
+              <AttendanceChart data={snapshot.trend} />
+            </FramePanel>
+          </Frame>
+
+          <Frame className="flex flex-col rounded-2xl">
+            <FramePanel className="flex flex-1 flex-col gap-4 rounded-xl p-6">
+              <FrameHeader className="flex-row items-center justify-between gap-2 p-0">
+                <FrameTitle className="font-serif text-lg font-bold tracking-[-0.02em]">
+                  Needs your approval
+                </FrameTitle>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  nativeButton={false}
+                  render={<Link href="/dashboard/members?status=pending" />}
+                >
+                  Review
+                  <ArrowRightIcon className="size-3.5" />
+                </Button>
+              </FrameHeader>
+
+              {pending.length === 0 ? (
+                <p className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
+                  All caught up.
+                </p>
+              ) : (
+                <ul className="divide-border/70 divide-y">
+                  {pending.slice(0, 4).map((m) => (
+                    <li
+                      key={m.id}
+                      className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">
+                          {m.firstName} {m.lastName}
+                        </p>
+                        <p className="text-muted-foreground text-xs">
+                          Joined {format(parseISO(m.joinedAt), "d MMM")}
+                        </p>
+                      </div>
+                      <MemberStatusBadge status={m.status} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </FramePanel>
+          </Frame>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <NextServiceCard
+            service={pickNextService(services)}
+            action={{
+              href: "/dashboard/attendance",
+              label: "Open check-in",
+              icon: QrCodeIcon,
+            }}
+          />
+          <ProjectsCard projects={projects} manage />
+        </div>
       </div>
-
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <Frame className="rounded-2xl xl:col-span-2">
-          <FramePanel className="flex flex-col gap-4 rounded-xl p-6">
-            <FrameHeader className="gap-1 p-0">
-              <FrameTitle className="font-serif text-lg font-bold tracking-[-0.02em]">
-                Attendance
-              </FrameTitle>
-              <FrameDescription className="text-xs">
-                Check-ins at the last 8 service days
-              </FrameDescription>
-            </FrameHeader>
-            <AttendanceChart data={snapshot.trend} />
-          </FramePanel>
-        </Frame>
-
-        <Frame className="flex flex-col rounded-2xl">
-          <FramePanel className="flex flex-1 flex-col gap-4 rounded-xl p-6">
-            <FrameHeader className="flex-row items-center justify-between gap-2 p-0">
-              <FrameTitle className="font-serif text-lg font-bold tracking-[-0.02em]">
-                Needs your approval
-              </FrameTitle>
-              <Button
-                variant="ghost"
-                size="sm"
-                nativeButton={false}
-                render={<Link href="/dashboard/members?status=pending" />}
-              >
-                Review
-                <ArrowRightIcon className="size-3.5" />
-              </Button>
-            </FrameHeader>
-
-            {pending.length === 0 ? (
-              <p className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
-                All caught up.
-              </p>
-            ) : (
-              <ul className="divide-border/70 divide-y">
-                {pending.slice(0, 4).map((m) => (
-                  <li
-                    key={m.id}
-                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">
-                        {m.firstName} {m.lastName}
-                      </p>
-                      <p className="text-muted-foreground text-xs">
-                        Joined {format(parseISO(m.joinedAt), "d MMM")}
-                      </p>
-                    </div>
-                    <MemberStatusBadge status={m.status} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </FramePanel>
-        </Frame>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <NextServiceCard
-          service={pickNextService(services)}
-          action={{
-            href: "/dashboard/attendance",
-            label: "Open check-in",
-            icon: QrCodeIcon,
-          }}
-        />
-        <ProjectsCard projects={projects} manage />
-      </div>
-    </div>
+    </React.Fragment>
   );
 }
 
@@ -424,7 +427,7 @@ export async function AdminOverview({ viewer }: { viewer: DashboardViewer }) {
     .slice(0, 4);
 
   return (
-    <div className="flex flex-col gap-6">
+    <React.Fragment>
       <PageHeader
         eyebrow="Admin"
         title={greeting(viewer)}
@@ -440,110 +443,112 @@ export async function AdminOverview({ viewer }: { viewer: DashboardViewer }) {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <StatCard
-          label="Last service"
-          value={snapshot.presentCount}
-          hint={
-            snapshot.lastServiceDate
-              ? delta(snapshot.presentCount, snapshot.previousCount)
-              : "No check-ins yet"
-          }
-          icon={CalendarCheckIcon}
-        />
-        <StatCard
-          label="Absent members"
-          value={snapshot.absent.length}
-          hint="Didn’t check in at the last service"
-          icon={BellRingIcon}
-          highlight={snapshot.absent.length > 0}
-        />
-        <StatCard
-          label="New sponsors"
-          value={newCounts.sponsors}
-          hint="Waiting for a reply"
-          icon={HeartHandshakeIcon}
-        />
-        <StatCard
-          label="New partners"
-          value={newCounts.partners}
-          hint="Waiting for a reply"
-          icon={UsersIcon}
-        />
+      <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <StatCard
+            label="Last service"
+            value={snapshot.presentCount}
+            hint={
+              snapshot.lastServiceDate
+                ? delta(snapshot.presentCount, snapshot.previousCount)
+                : "No check-ins yet"
+            }
+            icon={CalendarCheckIcon}
+          />
+          <StatCard
+            label="Absent members"
+            value={snapshot.absent.length}
+            hint="Didn’t check in at the last service"
+            icon={BellRingIcon}
+            highlight={snapshot.absent.length > 0}
+          />
+          <StatCard
+            label="New sponsors"
+            value={newCounts.sponsors}
+            hint="Waiting for a reply"
+            icon={HeartHandshakeIcon}
+          />
+          <StatCard
+            label="New partners"
+            value={newCounts.partners}
+            hint="Waiting for a reply"
+            icon={UsersIcon}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+          <Frame className="rounded-2xl xl:col-span-2">
+            <FramePanel className="flex flex-col gap-4 rounded-xl p-6">
+              <FrameHeader className="gap-1 p-0">
+                <FrameTitle className="font-serif text-lg font-bold tracking-[-0.02em]">
+                  Attendance
+                </FrameTitle>
+                <FrameDescription className="text-xs">
+                  Check-ins at the last 8 service days
+                </FrameDescription>
+              </FrameHeader>
+              <AttendanceChart data={snapshot.trend} />
+            </FramePanel>
+          </Frame>
+
+          <Frame className="flex flex-col rounded-2xl">
+            <FramePanel className="flex flex-1 flex-col gap-4 rounded-xl p-6">
+              <FrameHeader className="flex-row items-center justify-between gap-2 p-0">
+                <FrameTitle className="font-serif text-lg font-bold tracking-[-0.02em]">
+                  Latest requests
+                </FrameTitle>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  nativeButton={false}
+                  render={<Link href="/dashboard/sponsors" />}
+                >
+                  View
+                  <ArrowRightIcon className="size-3.5" />
+                </Button>
+              </FrameHeader>
+
+              {recent.length === 0 ? (
+                <p className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
+                  No sponsor or partner requests yet.
+                </p>
+              ) : (
+                <ul className="divide-border/70 divide-y">
+                  {recent.map((r) => (
+                    <li
+                      key={r.id}
+                      className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{r.name}</p>
+                        <p className="text-muted-foreground truncate text-xs">
+                          {r.projectTitle ?? r.plan}
+                        </p>
+                      </div>
+                      <span className="bg-muted text-muted-foreground shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] uppercase">
+                        {r.status}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </FramePanel>
+          </Frame>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <NextServiceCard
+            service={pickNextService(services)}
+            action={{
+              href: "/dashboard/attendance",
+              label: "Open check-in",
+              icon: QrCodeIcon,
+            }}
+          />
+          <UpcomingList services={services} manage />
+        </div>
       </div>
-
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <Frame className="rounded-2xl xl:col-span-2">
-          <FramePanel className="flex flex-col gap-4 rounded-xl p-6">
-            <FrameHeader className="gap-1 p-0">
-              <FrameTitle className="font-serif text-lg font-bold tracking-[-0.02em]">
-                Attendance
-              </FrameTitle>
-              <FrameDescription className="text-xs">
-                Check-ins at the last 8 service days
-              </FrameDescription>
-            </FrameHeader>
-            <AttendanceChart data={snapshot.trend} />
-          </FramePanel>
-        </Frame>
-
-        <Frame className="flex flex-col rounded-2xl">
-          <FramePanel className="flex flex-1 flex-col gap-4 rounded-xl p-6">
-            <FrameHeader className="flex-row items-center justify-between gap-2 p-0">
-              <FrameTitle className="font-serif text-lg font-bold tracking-[-0.02em]">
-                Latest requests
-              </FrameTitle>
-              <Button
-                variant="ghost"
-                size="sm"
-                nativeButton={false}
-                render={<Link href="/dashboard/sponsors" />}
-              >
-                View
-                <ArrowRightIcon className="size-3.5" />
-              </Button>
-            </FrameHeader>
-
-            {recent.length === 0 ? (
-              <p className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
-                No sponsor or partner requests yet.
-              </p>
-            ) : (
-              <ul className="divide-border/70 divide-y">
-                {recent.map((r) => (
-                  <li
-                    key={r.id}
-                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{r.name}</p>
-                      <p className="text-muted-foreground truncate text-xs">
-                        {r.projectTitle ?? r.plan}
-                      </p>
-                    </div>
-                    <span className="bg-muted text-muted-foreground shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] uppercase">
-                      {r.status}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </FramePanel>
-        </Frame>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <NextServiceCard
-          service={pickNextService(services)}
-          action={{
-            href: "/dashboard/attendance",
-            label: "Open check-in",
-            icon: QrCodeIcon,
-          }}
-        />
-        <UpcomingList services={services} manage />
-      </div>
-    </div>
+    </React.Fragment>
   );
 }
 
@@ -556,63 +561,65 @@ export async function UsherOverview({ viewer }: { viewer: DashboardViewer }) {
   const next = pickNextService(services);
 
   return (
-    <div className="flex flex-col gap-6">
+    <React.Fragment>
       <PageHeader
         eyebrow="Usher"
         title={greeting(viewer)}
         description="Open check-in at the entrance and show the code to everyone arriving."
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <NextServiceCard
-          service={next}
-          action={{
-            href: "/dashboard/attendance",
-            label: "Show check-in code",
-            icon: QrCodeIcon,
-          }}
-        />
+      <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <NextServiceCard
+            service={next}
+            action={{
+              href: "/dashboard/attendance",
+              label: "Show check-in code",
+              icon: QrCodeIcon,
+            }}
+          />
 
-        <div className="grid grid-cols-2 gap-3">
-          <StatCard
-            label="Present last service"
-            value={snapshot.presentCount}
-            hint="Checked in by QR"
-            icon={CalendarCheckIcon}
-          />
-          <StatCard
-            label="Expected next"
-            value={next?.expected ?? 0}
-            hint={next?.name ?? "No service scheduled"}
-            icon={UsersIcon}
-          />
-          <Frame className="col-span-2 rounded-2xl">
-            <FramePanel className="flex flex-col gap-3 rounded-xl p-6">
-              <FrameHeader className="gap-1 p-0">
-                <FrameTitle className="font-serif text-lg font-bold tracking-[-0.02em]">
-                  Checking yourself in?
-                </FrameTitle>
-                <FrameDescription className="text-sm leading-relaxed">
-                  Ushers scan in like everyone else. Ask another usher to show
-                  the code, then scan it from your dashboard.
-                </FrameDescription>
-              </FrameHeader>
-            </FramePanel>
-            <FrameFooter className="flex-row items-center justify-end px-6 py-3">
-              <Button
-                variant="outline"
-                size="sm"
-                nativeButton={false}
-                render={<Link href="/dashboard/scan" />}
-              >
-                <ScanLineIcon className="size-3.5" />
-                Scan to check in
-              </Button>
-            </FrameFooter>
-          </Frame>
+          <div className="grid grid-cols-2 gap-3">
+            <StatCard
+              label="Present last service"
+              value={snapshot.presentCount}
+              hint="Checked in by QR"
+              icon={CalendarCheckIcon}
+            />
+            <StatCard
+              label="Expected next"
+              value={next?.expected ?? 0}
+              hint={next?.name ?? "No service scheduled"}
+              icon={UsersIcon}
+            />
+            <Frame className="col-span-2 rounded-2xl">
+              <FramePanel className="flex flex-col gap-3 rounded-xl p-6">
+                <FrameHeader className="gap-1 p-0">
+                  <FrameTitle className="font-serif text-lg font-bold tracking-[-0.02em]">
+                    Checking yourself in?
+                  </FrameTitle>
+                  <FrameDescription className="text-sm leading-relaxed">
+                    Ushers scan in like everyone else. Ask another usher to show
+                    the code, then scan it from your dashboard.
+                  </FrameDescription>
+                </FrameHeader>
+              </FramePanel>
+              <FrameFooter className="flex-row items-center justify-end px-6 py-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  nativeButton={false}
+                  render={<Link href="/dashboard/scan" />}
+                >
+                  <ScanLineIcon className="size-3.5" />
+                  Scan to check in
+                </Button>
+              </FrameFooter>
+            </Frame>
+          </div>
         </div>
       </div>
-    </div>
+    </React.Fragment>
   );
 }
 
@@ -632,7 +639,7 @@ export async function MediaOverview({ viewer }: { viewer: DashboardViewer }) {
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <React.Fragment>
       <PageHeader
         eyebrow="Media team"
         title={greeting(viewer)}
@@ -648,64 +655,66 @@ export async function MediaOverview({ viewer }: { viewer: DashboardViewer }) {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <StatCard
-          label="Last service"
-          value={snapshot.presentCount}
-          hint="People who attended"
-          icon={CalendarCheckIcon}
-        />
-        <StatCard
-          label={firstProject?.title ?? "Projects"}
-          value={
-            firstProject ? `${firstProject.progress?.percentage ?? 0}%` : "—"
-          }
-          hint={
-            firstProject ? "Of the project done" : `${projects.length} active`
-          }
-          icon={UserCheckIcon}
-        />
-        <StatCard
-          label="Sponsors"
-          value={Math.max(sponsors, totals.sponsors)}
-          hint="Across all projects"
-          icon={HeartHandshakeIcon}
-        />
-        <StatCard
-          label="Next gathering"
-          value={next?.time ?? "—"}
-          hint={next?.day ?? "Nothing scheduled"}
-          icon={CalendarIcon}
-        />
-      </div>
+      <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <StatCard
+            label="Last service"
+            value={snapshot.presentCount}
+            hint="People who attended"
+            icon={CalendarCheckIcon}
+          />
+          <StatCard
+            label={firstProject?.title ?? "Projects"}
+            value={
+              firstProject ? `${firstProject.progress?.percentage ?? 0}%` : "—"
+            }
+            hint={
+              firstProject ? "Of the project done" : `${projects.length} active`
+            }
+            icon={UserCheckIcon}
+          />
+          <StatCard
+            label="Sponsors"
+            value={Math.max(sponsors, totals.sponsors)}
+            hint="Across all projects"
+            icon={HeartHandshakeIcon}
+          />
+          <StatCard
+            label="Next gathering"
+            value={next?.time ?? "—"}
+            hint={next?.day ?? "Nothing scheduled"}
+            icon={CalendarIcon}
+          />
+        </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <UpcomingList services={services} manage />
-        <Frame className="flex flex-col rounded-2xl">
-          <FramePanel className="flex flex-1 flex-col gap-3 rounded-xl p-6">
-            <FrameHeader className="gap-1 p-0">
-              <FrameTitle className="font-serif text-lg font-bold tracking-[-0.02em]">
-                Check in
-              </FrameTitle>
-              <FrameDescription className="text-sm leading-relaxed">
-                Scan the QR code at church to record your own attendance.
-              </FrameDescription>
-            </FrameHeader>
-          </FramePanel>
-          <FrameFooter className="flex-row items-center justify-end px-6 py-3">
-            <Button
-              variant="outline"
-              size="sm"
-              nativeButton={false}
-              render={<Link href="/dashboard/scan" />}
-            >
-              <ScanLineIcon className="size-3.5" />
-              Scan to check in
-            </Button>
-          </FrameFooter>
-        </Frame>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <UpcomingList services={services} manage />
+          <Frame className="flex flex-col rounded-2xl">
+            <FramePanel className="flex flex-1 flex-col gap-3 rounded-xl p-6">
+              <FrameHeader className="gap-1 p-0">
+                <FrameTitle className="font-serif text-lg font-bold tracking-[-0.02em]">
+                  Check in
+                </FrameTitle>
+                <FrameDescription className="text-sm leading-relaxed">
+                  Scan the QR code at church to record your own attendance.
+                </FrameDescription>
+              </FrameHeader>
+            </FramePanel>
+            <FrameFooter className="flex-row items-center justify-end px-6 py-3">
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={<Link href="/dashboard/scan" />}
+              >
+                <ScanLineIcon className="size-3.5" />
+                Scan to check in
+              </Button>
+            </FrameFooter>
+          </Frame>
+        </div>
       </div>
-    </div>
+    </React.Fragment>
   );
 }
 
@@ -722,47 +731,49 @@ export async function AttendeeOverview({
   ]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <React.Fragment>
       <PageHeader
         eyebrow="Member"
         title={greeting(viewer)}
         description="The Burning Church Global is a house of worship rooted in Kudenda, Kaduna. We’re glad you’re here."
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <NextServiceCard
-          service={pickNextService(services)}
-          action={{
-            href: "/dashboard/scan",
-            label: "Scan to check in",
-            icon: ScanLineIcon,
-          }}
-        />
+      <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <NextServiceCard
+            service={pickNextService(services)}
+            action={{
+              href: "/dashboard/scan",
+              label: "Scan to check in",
+              icon: ScanLineIcon,
+            }}
+          />
 
-        <div className="grid grid-cols-2 gap-3">
-          <StatCard
-            label="Attendance"
-            value={`${mine.attendanceRate}%`}
-            hint="Last 8 weeks"
-            icon={PercentIcon}
-          />
-          <StatCard
-            label="Last attended"
-            value={
-              mine.lastAttended
-                ? format(parseISO(mine.lastAttended), "d MMM")
-                : "—"
-            }
-            hint="From church records"
-            icon={HistoryIcon}
-          />
-          <div className="col-span-2">
-            <ProjectsCard projects={projects} />
+          <div className="grid grid-cols-2 gap-3">
+            <StatCard
+              label="Attendance"
+              value={`${mine.attendanceRate}%`}
+              hint="Last 8 weeks"
+              icon={PercentIcon}
+            />
+            <StatCard
+              label="Last attended"
+              value={
+                mine.lastAttended
+                  ? format(parseISO(mine.lastAttended), "d MMM")
+                  : "—"
+              }
+              hint="From church records"
+              icon={HistoryIcon}
+            />
+            <div className="col-span-2">
+              <ProjectsCard projects={projects} />
+            </div>
           </div>
         </div>
-      </div>
 
-      <UpcomingList services={services} />
-    </div>
+        <UpcomingList services={services} />
+      </div>
+    </React.Fragment>
   );
 }

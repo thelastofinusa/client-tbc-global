@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { ArrowUpRightIcon, CheckIcon, HeartHandshakeIcon } from "lucide-react";
+import { CheckIcon, HeartHandshakeIcon } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import {
@@ -44,6 +44,7 @@ import { Textarea } from "~/components/shadcn/textarea";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 import { siteConfig } from "~/config/site.config";
+import { createSupporterPledge } from "~/lib/dashboard/actions";
 import { getInitials, sleep } from "~/lib/utils";
 import type { PartnershipTrack } from "~/sanity/queries/partnershipTrack.query";
 import type { ProjectOption } from "~/sanity/queries/project.query";
@@ -160,11 +161,26 @@ export const Partners: React.FC<{
     startTransition(async () => {
       try {
         await sleep(1200);
-        // Replace with your server action call once wired up:
-        // const result = await submitRequest(...);
+        await createSupporterPledge({
+          type: requestType,
+          fullName,
+          email,
+          phone,
+          plan: frequency,
+          projectId: requestType === "sponsor" ? projectSlug : undefined,
+          projectTitle:
+            requestType === "sponsor"
+              ? projects.find((p) => p.slug === projectSlug)?.title
+              : undefined,
+          notes,
+        });
         setSubmitted(true);
-      } catch {
-        setError("Something went wrong. Please try again.");
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong. Please try again.",
+        );
       }
     });
   };

@@ -30,7 +30,7 @@ const frameVariants = cva(
     variants: {
       variant: {
         default:
-          "border border-[var(--frame-border-color)] bg-clip-padding bg-card",
+          "bg-card border border-[var(--frame-border-color)] bg-clip-padding",
         inverse:
           "bg-background border border-[var(--frame-border-color)] bg-clip-padding [--frame-panel-bg:color-mix(in_oklch,var(--color-muted)_40%,transparent)]",
         ghost: "",
