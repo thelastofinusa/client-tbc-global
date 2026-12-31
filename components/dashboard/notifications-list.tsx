@@ -68,7 +68,7 @@ export function NotificationsList({ notifications }: NotificationsListProps) {
 
   if (notifications.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl py-6">
+      <div className="mx-auto max-w-2xl">
         <Frame className="rounded-2xl">
           <FramePanel className="rounded-xl p-8 text-center">
             <BellIcon className="text-muted-foreground mx-auto mb-3 size-12 shrink-0" />
@@ -82,7 +82,7 @@ export function NotificationsList({ notifications }: NotificationsListProps) {
   }
 
   return (
-    <div className="mx-auto max-w-2xl py-6">
+    <div className="mx-auto max-w-2xl">
       {unreadCount > 0 && (
         <div className="mb-4 flex items-center justify-between gap-3">
           <span className="text-muted-foreground font-mono text-xs uppercase">

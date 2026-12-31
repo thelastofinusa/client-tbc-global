@@ -37,7 +37,7 @@ async function Content() {
         description={navItem?.description as string}
       />
 
-      <div className="mx-auto max-w-7xl py-6">
+      <div className="mx-auto max-w-7xl">
         <div className="mb-8 grid gap-6 md:grid-cols-4">
           <StatCard
             label="Total Partners"

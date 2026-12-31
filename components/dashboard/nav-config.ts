@@ -8,6 +8,7 @@ import { IoNotificationsOutline } from "react-icons/io5";
 import { LuBadgeCheck, LuScanQrCode } from "react-icons/lu";
 import {
   MdHistory,
+  MdOutlineChurch,
   MdOutlineFactCheck,
   MdOutlineNaturePeople,
 } from "react-icons/md";
@@ -106,19 +107,19 @@ export const dashboardNav: DashboardNavGroup[] = [
         alternates: { canonical: "/dashboard/attendance" },
       },
       {
-        label: "Services",
+        label: "Church Services",
         section: "services",
         href: "/dashboard/services",
-        icon: HiCalendarDays,
+        icon: MdOutlineChurch,
         description:
           "Schedule and manage weekly services and ministry gatherings.",
         alternates: { canonical: "/dashboard/services" },
       },
       {
-        label: "Events",
+        label: "Events & Gathering",
         section: "events",
         href: "/dashboard/events",
-        icon: PiQrCode,
+        icon: HiCalendarDays,
         description:
           "Create, update, and delete special events. Manage registrations and check-in.",
         alternates: { canonical: "/dashboard/events" },
@@ -191,7 +192,7 @@ export const dashboardAuxiliaryNav: DashboardNavItemType[] = [
     section: "visitors",
     href: "/dashboard/visitors",
     icon: MdOutlineNaturePeople,
-    hidden: true,
+    hidden: process.env.NODE_ENV === "production",
     description: "Manage first-timers and guests, convert visitors to members.",
     alternates: { canonical: "/dashboard/visitors" },
   },
@@ -200,7 +201,7 @@ export const dashboardAuxiliaryNav: DashboardNavItemType[] = [
     section: "reports",
     href: "/dashboard/reports",
     icon: VscReport,
-    hidden: true,
+    hidden: process.env.NODE_ENV === "production",
     description: "View attendance, giving, and membership reports.",
     alternates: { canonical: "/dashboard/reports" },
   },
