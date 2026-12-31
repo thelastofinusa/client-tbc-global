@@ -43,6 +43,9 @@ export interface ChurchService {
   location: string;
   expected: number;
   attendanceEnabled: boolean;
+  weekday?: string;
+  startTime?: string;
+  endTime?: string;
 }
 
 export type SupporterType = "partner" | "sponsor";
@@ -76,6 +79,46 @@ export interface Supporter {
 export type Submission = Supporter;
 /** @deprecated use SupporterStatus */
 export type SubmissionStatus = SupporterStatus;
+
+export interface Event {
+  id: string;
+  title: string;
+  slug: string;
+  summary: string;
+  expression: string | null;
+  startsAt: string; // ISO timestamp
+  endsAt: string; // ISO timestamp
+  venue: string;
+  location: { name?: string; mapProvider?: string; mapUrl?: string } | null;
+  registrationEnabled: boolean;
+  registrationClosesAt: string | null;
+  capacity: number | null;
+  about: string[] | null;
+  bannerImage: { url?: string; alt?: string } | null;
+  featured: boolean;
+  isCancelled: boolean;
+  createdAt: string;
+  updatedAt: string;
+  registeredCount?: number;
+  capacityReached?: boolean;
+}
+
+export interface Service {
+  id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  weekday: string;
+  startTime: string; // HH:mm
+  endTime: string; // HH:mm
+  location: { name?: string; mapProvider?: string; mapUrl?: string } | null;
+  featured: boolean;
+  attendanceEnabled: boolean;
+  isActive: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
 
 /** What an usher may see: names only, no contact details. */
 export interface SessionRosterEntry {

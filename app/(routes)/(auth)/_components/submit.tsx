@@ -335,16 +335,6 @@ export const AuthForm: React.FC<{
         });
         if (res?.error) throw res.error;
 
-        try {
-          await fetch("/api/email/verification/success", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email }),
-          });
-        } catch (err) {
-          console.error("Failed to send verification success email:", err);
-        }
-
         track("email_verified");
         toast.add({
           type: "success",
@@ -440,7 +430,24 @@ export const AuthForm: React.FC<{
         email,
         password: signInData.password,
       });
-      if (res?.error) throw res.error;
+      if (res?.error) {
+        const errCode = res.error.code;
+        if (errCode === "EMAIL_NOT_VERIFIED") {
+          const otpRes = await authClient.emailOtp.sendVerificationOtp({
+            email,
+            type: "email-verification",
+          });
+          if (otpRes?.error) throw otpRes.error;
+          toast.add({
+            type: "info",
+            title: "Verify your email",
+            description: `We sent a new verification code to ${email}.`,
+          });
+          location.assign(buildVerifyHref(email, next));
+          return;
+        }
+        throw res.error;
+      }
 
       writeLastAuthMethod("email");
       setLastMethod("email");

@@ -5,7 +5,8 @@ Concise guide for Claude Code working in this repo.
 ## Stack
 
 - **Next.js 16** App Router, Turbopack, React 19, React Compiler. Package manager: **bun**.
-- **Auth**: Neon Auth (`@neon/auth`) at `app/api/auth/[...path]/route.ts`; server helpers `lib/auth/server.ts` (`getUser`, `requireUser`, `requireAdmin`). Not Better Auth.
+- **Auth**: Better Auth (`better-auth`) at `app/api/auth/[...path]/route.ts`; server helpers `lib/auth/auth.ts` (`auth` instance), `lib/dashboard/access.ts` (`getDashboardViewer`, `requireAuth`, `requireSuperAdmin`, `requireAccess`), and client helpers `lib/auth/client.ts` (`authClient`, `useSession`, `signOut`). Role and status data live in the `members` table.
+- **Auth Env Vars**: `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `BETTER_AUTH_SECRET`, `REQUIRE_EMAIL_VERIFICATION`, `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, `SUPER_ADMIN_EMAILS`, `ATTENDANCE_QR_SECRET`, `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASSWORD`/`EMAIL_FROM` (falls back to `GMAIL_USER`/`GMAIL_APP_PASSWORD`).
 - **CMS**: Sanity v7 + `next-sanity`. Schemas `sanity/schemas/`, GROQ queries `sanity/queries/`, client `sanity/lib/client.ts`, fetch wrapper `sanity/lib/fetch.ts`.
 - **DB**: Neon Serverless Postgres + Drizzle. `db/index.ts` imports `"server-only"` (server-only data access).
 - **Lint/format**: Biome (`bun lint`, `bun format`). Type-check via `next build` (no separate typecheck script).
@@ -39,10 +40,10 @@ Concise guide for Claude Code working in this repo.
 
 ## Gotchas
 
-- README describes stale Better Auth/RBAC — actual auth is Neon Auth with `role` (`admin`/`user`).
+- README describes stale RBAC — actual auth is Better Auth with church roles and status stored in the `members` table.
 - `bun db:seed` references missing `scripts/seed.ts` (only `scripts/generate-splash.ts` exists).
 - No `db:studio` or `clean:dev` script.
 - `.env.local` has real credentials — never commit.
-- `drizzle.config.ts` limits migrations to `public` schema; `neon_auth."user"` is declared in `db/schema.ts` only for references — never create/alter it.
+- `drizzle.config.ts` limits migrations to the `public` schema.
 - Service worker `public/sw.js` bypasses `/studio/` and `/api/`, disabled on localhost.
-- Middleware `proxy.ts`: Neon Auth, redirects signed-in users from auth routes to `/dashboard`.
+- Middleware `proxy.ts`: Better Auth (`auth.api.getSession()`), redirects signed-in users from auth routes to `/dashboard` and protects `/dashboard/:path*`.

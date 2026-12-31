@@ -1,4 +1,4 @@
-/** biome-ignore-all lint/suspicious/noArrayIndexKey: <explanation> */
+/** biome-ignore-all lint/suspicious/noArrayIndexKey: Skeleton placeholders have fixed static order */
 "use client";
 
 import { cn } from "cn";
@@ -10,20 +10,39 @@ import {
   Frame,
   FrameDescription,
   FrameFooter,
-  FrameHeader,
   FramePanel,
   FrameTitle,
 } from "~/components/reui/frame";
 import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
-import type { EventQueryResult } from "~/sanity/queries/event.query";
 import {
   getEventDate,
   getEventTime,
   getRegistrationState,
   type RegistrationState,
 } from "../event";
+
+interface NeonEvent {
+  id: string;
+  title: string;
+  slug: string;
+  summary: string;
+  startsAt: string;
+  endsAt: string;
+  venue: string;
+  location: { name?: string; mapProvider?: string; mapUrl?: string } | null;
+  registrationEnabled: boolean;
+  registrationClosesAt: string | null;
+  capacity: number | null;
+  about: string[] | null;
+  featured: boolean;
+  isCancelled: boolean;
+  createdAt: string;
+  updatedAt: string;
+  registeredCount: number;
+  capacityReached: boolean;
+}
 
 const REGISTRATION_LABELS: Record<RegistrationState, string> = {
   open: "Registration open",
@@ -32,9 +51,15 @@ const REGISTRATION_LABELS: Record<RegistrationState, string> = {
   none: "Free entry",
 };
 
-const EventCard: React.FC<{ event: EventQueryResult }> = ({ event }) => {
-  const date = getEventDate(event);
-  const registration = getRegistrationState(event);
+const EventCard: React.FC<{ event: NeonEvent }> = ({ event }) => {
+  const date = getEventDate(event as { startsAt?: string; endsAt?: string });
+  const registration = getRegistrationState(
+    event as {
+      registrationEnabled?: boolean;
+      registrationClosesAt?: string | undefined;
+      capacity?: number | undefined;
+    },
+  );
   const chipLabel = event.isCancelled
     ? "Cancelled"
     : REGISTRATION_LABELS[registration];
@@ -64,14 +89,6 @@ const EventCard: React.FC<{ event: EventQueryResult }> = ({ event }) => {
         {/* Details */}
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-5">
           <div>
-            {event.expression?.title && (
-              <FrameHeader className="p-0">
-                <span className="text-muted-foreground font-mono text-[10px] font-semibold tracking-[0.16em] uppercase">
-                  {event.expression.title}
-                </span>
-              </FrameHeader>
-            )}
-
             <FrameTitle className="group-hover:text-primary mt-2 font-serif text-2xl leading-[1.1] font-extrabold tracking-[-0.03em] transition-colors sm:text-[1.65rem]">
               {event.title}
             </FrameTitle>
@@ -95,7 +112,7 @@ const EventCard: React.FC<{ event: EventQueryResult }> = ({ event }) => {
                   className="text-primary shrink-0"
                   aria-hidden="true"
                 />
-                {getEventTime(event)}
+                {getEventTime(event as { startsAt?: string; endsAt?: string })}
               </span>
               {event.venue && (
                 <span className="inline-flex items-center gap-1.5">
@@ -188,7 +205,7 @@ function EventsSectionSkeleton() {
 }
 
 export const EventsSection: React.FC = () => {
-  const [events, setEvents] = React.useState<EventQueryResult[]>([]);
+  const [events, setEvents] = React.useState<NeonEvent[]>([]);
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
@@ -197,7 +214,7 @@ export const EventsSection: React.FC = () => {
     fetch("/api/events", { cache: "no-store" })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<{ events?: EventQueryResult[] }>;
+        return res.json() as Promise<{ events?: NeonEvent[] }>;
       })
       .then((data) => {
         if (!active) return;
@@ -242,7 +259,7 @@ export const EventsSection: React.FC = () => {
           ) : (
             <ul className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-2">
               {events.map((event) => (
-                <EventCard key={event._id} event={event} />
+                <EventCard key={event.id} event={event} />
               ))}
             </ul>
           )}

@@ -24,6 +24,7 @@ import {
   AccordionTrigger,
 } from "~/components/shadcn/accordion";
 import { Button } from "~/components/shadcn/button";
+import { Checkbox } from "~/components/shadcn/checkbox";
 import {
   Field,
   FieldError,
@@ -75,6 +76,7 @@ export const Partners: React.FC<{
   const [frequency, setFrequency] = React.useState("Monthly");
   const [notes, setNotes] = React.useState("");
   const [company, setCompany] = React.useState("");
+  const [consent, setConsent] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [submitted, setSubmitted] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
@@ -159,6 +161,10 @@ export const Partners: React.FC<{
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
+    if (!consent) {
+      setError("Please accept the Privacy Notice to continue.");
+      return;
+    }
     setSubmitting(true);
     try {
       const result = await createSupporterPledge({
@@ -173,6 +179,8 @@ export const Partners: React.FC<{
             ? projects.find((p) => p.slug === projectSlug)?.title
             : undefined,
         notes,
+        company,
+        consent,
       });
       setReferenceCode(result?.referenceCode ?? "");
       track("pledge_submitted", {
@@ -612,6 +620,30 @@ export const Partners: React.FC<{
                         value={company}
                         onChange={(e) => setCompany(e.target.value)}
                       />
+                    </div>
+
+                    <div className="flex items-start gap-2.5 pt-1">
+                      <Checkbox
+                        id="partner-consent"
+                        checked={consent}
+                        onCheckedChange={(value) => setConsent(Boolean(value))}
+                        disabled={submitting}
+                        className="mt-0.5"
+                      />
+                      <label
+                        htmlFor="partner-consent"
+                        className="text-muted-foreground cursor-pointer text-xs leading-relaxed"
+                      >
+                        I accept the{" "}
+                        <Link
+                          href="/privacy"
+                          className="text-foreground hover:text-primary font-medium underline underline-offset-4 transition-colors"
+                          target="_blank"
+                        >
+                          Privacy Notice
+                        </Link>{" "}
+                        and consent to its terms.
+                      </label>
                     </div>
 
                     {error && <FieldError>{error}</FieldError>}

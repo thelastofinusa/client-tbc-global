@@ -1,26 +1,26 @@
 "use client";
 
 import { createAuthClient } from "better-auth/client";
-import { emailOTP } from "better-auth/plugins/email-otp";
+import { emailOTPClient } from "better-auth/client/plugins";
 import type { Route } from "next";
 import { useCallback, useEffect, useState } from "react";
-import { baseURL } from "./auth";
 
 export const authClient = createAuthClient({
-  baseURL,
-  plugins: [emailOTP({} as any)],
-}) as any;
+  plugins: [emailOTPClient()],
+});
+
+type SessionData = Awaited<ReturnType<typeof authClient.getSession>>["data"];
 
 /** React-friendly session hook built on top of `authClient.getSession()`. */
 export function useSession() {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<SessionData>(null);
   const [isPending, setIsPending] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
     authClient
       .getSession()
-      .then((res: any) => {
+      .then((res) => {
         if (!cancelled) {
           setData(res?.data ?? null);
           setIsPending(false);
@@ -38,7 +38,7 @@ export function useSession() {
     setIsPending(true);
     return authClient
       .getSession()
-      .then((res: any) => {
+      .then((res) => {
         setData(res?.data ?? null);
         setIsPending(false);
       })

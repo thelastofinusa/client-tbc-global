@@ -7,6 +7,13 @@ import { Frame, FrameFooter, FramePanel } from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
 import { Eyebrow } from "~/components/shared/eyebrow";
 
+type ErrorDetails = {
+  message?: unknown;
+  digest?: unknown;
+  code?: unknown;
+  status?: unknown;
+};
+
 export default function ErrorPage({
   error,
   retry,
@@ -18,13 +25,24 @@ export default function ErrorPage({
     console.error("Unexpected application error:", error);
   }, [error]);
 
-  const digest =
-    error &&
-    typeof error === "object" &&
-    "digest" in error &&
-    typeof error.digest === "string"
-      ? error.digest
-      : null;
+  const isDev = process.env.NODE_ENV === "development";
+  const errorObj =
+    error && typeof error === "object" ? (error as ErrorDetails) : null;
+
+  const digest = typeof errorObj?.digest === "string" ? errorObj.digest : null;
+
+  const code =
+    typeof errorObj?.status === "number"
+      ? String(errorObj.status)
+      : typeof errorObj?.code === "string" || typeof errorObj?.code === "number"
+        ? String(errorObj.code)
+        : null;
+
+  const devMessage =
+    isDev && typeof errorObj?.message === "string" ? errorObj.message : null;
+
+  const displayCode = code ?? (isDev ? "ERR" : "500");
+  const eyebrowLabel = code ? `Error ${code}` : "Error 500";
 
   return (
     <main
@@ -35,9 +53,9 @@ export default function ErrorPage({
       <div className="w-full max-w-2xl">
         <Frame stacked className="rounded-2xl">
           <FramePanel className="rounded-[20px] p-6 sm:p-10">
-            <Eyebrow label="Error 500" className="text-primary" />
+            <Eyebrow label={eyebrowLabel} className="text-primary" />
             <p className="text-muted-foreground/20 mt-2 text-7xl font-extrabold tracking-[-0.06em] select-none sm:text-8xl">
-              500
+              {displayCode}
             </p>
             <h1 className="-mt-3 font-serif text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
               Something went wrong on our side.
@@ -46,6 +64,13 @@ export default function ErrorPage({
               An unexpected error interrupted this page. You can try again, and
               if the problem continues, head back home while we look into it.
             </p>
+
+            {devMessage && (
+              <pre className="bg-muted/60 text-foreground mt-4 overflow-x-auto rounded-lg border p-3 font-mono text-xs">
+                {devMessage}
+              </pre>
+            )}
+
             {digest && (
               <p className="text-muted-foreground mt-3 font-mono text-[11px]">
                 Reference: {digest}

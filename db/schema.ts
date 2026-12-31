@@ -342,8 +342,58 @@ export const reminders = pgTable(
 
 // ───────────────────────── Events ─────────────────────────
 
-// Registrations for Sanity events. Guests can register without an account (memberId null). Store email lower-cased.
-// Capacity is checked inside a transaction (sum of party_size where status = registered) and overflow is waitlisted.
+// Events are authored in Neon (not Sanity). The dashboard lets admins create,
+// update and delete events; the public site lists and registers for them.
+// Capacity is checked inside a transaction (sum of party_size where status =
+// registered) and overflow is waitlisted. When capacity reaches 0 or the event
+// date passes, registration closes.
+export const events = pgTable(
+  "events",
+  {
+    id: id(),
+    title: text("title").notNull(),
+    slug: text("slug").notNull().unique(),
+    summary: text("summary").notNull(),
+    expression: text("expression"),
+    startsAt: tstz("starts_at").notNull(),
+    endsAt: tstz("ends_at").notNull(),
+    venue: text("venue").notNull().default("Kudenda, Kaduna"),
+    location: jsonb("location").$type<{
+      name?: string;
+      mapProvider?: string;
+      mapUrl?: string;
+    }>(),
+    registrationEnabled: boolean("registration_enabled")
+      .notNull()
+      .default(false),
+    registrationClosesAt: tstz("registration_closes_at"),
+    capacity: integer("capacity"),
+    about: jsonb("about").$type<string[]>(),
+    bannerImage: jsonb("banner_image").$type<{
+      url?: string;
+      alt?: string;
+    }>(),
+    featured: boolean("featured").notNull().default(false),
+    isCancelled: boolean("is_cancelled").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("events_slug_idx").on(t.slug),
+    index("events_starts_at_idx").on(t.startsAt),
+    index("events_is_cancelled_idx").on(t.isCancelled),
+    check("events_ends_after_starts_ck", sql`${t.endsAt} >= ${t.startsAt}`),
+    check(
+      "events_capacity_ck",
+      sql`${t.capacity} IS NULL OR ${t.capacity} >= 1`,
+    ),
+  ],
+);
+
+// Registrations for Neon events. Guests can register without an account
+// (memberId null). Store email lower-cased.
+// Capacity is checked inside a transaction (sum of party_size where status =
+// registered) and overflow is waitlisted.
 export const eventRegistrations = pgTable(
   "event_registrations",
   {
@@ -367,6 +417,13 @@ export const eventRegistrations = pgTable(
     reminderSentAt: tstz("reminder_sent_at"),
     cancelledAt: tstz("cancelled_at"),
     consentAt: tstz("consent_at").notNull().defaultNow(),
+    // QR check-in (separate from attendance_records): marks a registrant as
+    // present at the event. Not the same as service attendance.
+    checkedInAt: tstz("checked_in_at"),
+    checkInMethod: text("check_in_method"), // "scan" | "manual"
+    checkedInBy: text("checked_in_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
     createdAt: createdAt(),
   },
   (t) => [
@@ -374,6 +431,42 @@ export const eventRegistrations = pgTable(
     index("event_registrations_event_idx").on(t.eventId, t.status),
     index("event_registrations_member_idx").on(t.memberId),
     check("event_registrations_party_size_ck", sql`${t.partySize} >= 1`),
+  ],
+);
+
+// ───────────────────────── Services (Neon) ─────────────────────────
+
+// Services are recurring weekly gatherings authored in Neon (not Sanity). The
+// dashboard lets admins create, update and delete services. Public pages list
+// active services. Attendance sessions reference services by Sanity _id for
+// historical records, but new services live here.
+export const services = pgTable(
+  "services",
+  {
+    id: id(),
+    title: text("title").notNull(),
+    slug: text("slug").notNull().unique(),
+    description: text("description"),
+    weekday: text("weekday").notNull(),
+    startTime: text("start_time").notNull(),
+    endTime: text("end_time").notNull(),
+    location: jsonb("location").$type<{
+      name?: string;
+      mapProvider?: string;
+      mapUrl?: string;
+    }>(),
+    featured: boolean("featured").notNull().default(false),
+    attendanceEnabled: boolean("attendance_enabled").notNull().default(true),
+    isActive: boolean("is_active").notNull().default(true),
+    order: integer("order").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("services_slug_idx").on(t.slug),
+    index("services_weekday_idx").on(t.weekday),
+    index("services_is_active_idx").on(t.isActive),
+    check("services_order_ck", sql`${t.order} >= 1`),
   ],
 );
 
@@ -582,4 +675,11 @@ export const aiProviders = pgTable("ai_providers", {
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
+});
+
+// Database-backed rate limiting across serverless instances.
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull().default(0),
+  resetAt: tstz("reset_at").notNull(),
 });

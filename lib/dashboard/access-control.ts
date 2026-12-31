@@ -10,6 +10,7 @@ export type DashboardSection =
   | "roles"
   | "attendance"
   | "services"
+  | "events"
   | "projects"
   | "sponsors"
   | "partners"
@@ -30,6 +31,7 @@ export const SECTION_ACCESS: Record<DashboardSection, Role[]> = {
   roles: ["super_admin"],
   attendance: ["super_admin", "admin", "usher"],
   services: ["super_admin", "admin", "media"],
+  events: ["super_admin", "admin"],
   projects: ["super_admin"],
   sponsors: ["super_admin", "admin"],
   partners: ["super_admin", "admin"],
@@ -52,6 +54,7 @@ export const SECTION_LABELS: Record<DashboardSection, string> = {
   roles: "Roles & access",
   attendance: "Attendance",
   services: "Services & Events",
+  events: "Events",
   projects: "Projects",
   sponsors: "Sponsors",
   partners: "Partners",

@@ -105,13 +105,22 @@ export const dashboardNav: DashboardNavGroup[] = [
         alternates: { canonical: "/dashboard/attendance" },
       },
       {
-        label: "Services & Events",
+        label: "Services",
         section: "services",
         href: "/dashboard/services",
         icon: HiCalendarDays,
         description:
-          "Schedule and manage weekly services, special gatherings, and ministry events.",
+          "Schedule and manage weekly services and ministry gatherings.",
         alternates: { canonical: "/dashboard/services" },
+      },
+      {
+        label: "Events",
+        section: "events",
+        href: "/dashboard/events",
+        icon: PiQrCode,
+        description:
+          "Create, update, and delete special events. Manage registrations and check-in.",
+        alternates: { canonical: "/dashboard/events" },
       },
     ],
   },

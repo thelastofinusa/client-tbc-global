@@ -74,3 +74,82 @@ export function lagosDate(now = new Date()): string {
     day: "2-digit",
   }).format(now);
 }
+
+function parseMinutes(hhmm: string): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(hhmm.trim());
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
+function formatMinutes12h(totalMinutes: number): string {
+  const normalized = ((totalMinutes % 1440) + 1440) % 1440;
+  const hours24 = Math.floor(normalized / 60);
+  const mins = normalized % 60;
+  const period = hours24 >= 12 ? "PM" : "AM";
+  const hours12 = hours24 % 12 || 12;
+  return `${hours12}:${String(mins).padStart(2, "0")} ${period}`;
+}
+
+export function isWithinCheckInWindow(input: {
+  weekday?: string;
+  startTime?: string;
+  endTime?: string;
+  opensBeforeMinutes: number;
+  closesAfterMinutes: number | null;
+  now?: Date;
+}): { allowed: true } | { allowed: false; reason: string } {
+  const now = input.now ?? new Date();
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Lagos",
+    weekday: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(now);
+
+  const currentWeekday = parts.find((p) => p.type === "weekday")?.value ?? "";
+  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? "0");
+  const minute = Number(parts.find((p) => p.type === "minute")?.value ?? "0");
+  const currentMinute = hour * 60 + minute;
+
+  if (
+    input.weekday &&
+    currentWeekday &&
+    currentWeekday.toLowerCase() !== input.weekday.trim().toLowerCase()
+  ) {
+    return {
+      allowed: false,
+      reason: `Check-in is only available on ${input.weekday}.`,
+    };
+  }
+
+  if (!input.startTime || !input.endTime) {
+    return { allowed: true };
+  }
+
+  const startMinute = parseMinutes(input.startTime);
+  const endMinute = parseMinutes(input.endTime);
+  if (startMinute === null || endMinute === null) {
+    return { allowed: true };
+  }
+
+  const opensAtMinute = startMinute - input.opensBeforeMinutes;
+  if (currentMinute < opensAtMinute) {
+    return {
+      allowed: false,
+      reason: `Check-in opens at ${formatMinutes12h(opensAtMinute)} (${input.opensBeforeMinutes} minutes before the service).`,
+    };
+  }
+
+  if (input.closesAfterMinutes !== null) {
+    const closesAtMinute = endMinute + input.closesAfterMinutes;
+    if (currentMinute > closesAtMinute) {
+      return {
+        allowed: false,
+        reason: `Check-in closed at ${formatMinutes12h(closesAtMinute)}.`,
+      };
+    }
+  }
+
+  return { allowed: true };
+}

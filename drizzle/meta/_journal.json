@@ -50,6 +50,20 @@
       "when": 1798559016149,
       "tag": "0006_pink_carmella_unuscione",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798720095625,
+      "tag": "0007_smooth_nemesis",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798730237898,
+      "tag": "0008_magenta_pretty_boy",
+      "breakpoints": true
     }
   ]
 }

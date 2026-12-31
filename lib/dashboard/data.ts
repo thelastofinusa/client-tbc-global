@@ -20,9 +20,12 @@ import {
   attendanceRecords,
   attendanceSessions,
   auditLog,
+  eventRegistrations,
+  events,
   memberNotes,
   members,
   notifications,
+  services,
   supporterPayments,
   supporters,
   user as userTable,
@@ -30,10 +33,12 @@ import {
 } from "~/db/schema";
 import { ROLES } from "./roles";
 import type {
+  Event,
   Member,
   MemberNote,
   MemberStatus,
   Role,
+  Service,
   SessionRosterEntry,
   Supporter,
   SupporterType,
@@ -624,5 +629,220 @@ export async function getAuditLog({
   return {
     logs,
     total: Number(count),
+  };
+}
+
+/* ───────────────────────── Events (Neon) ───────────────────────── */
+
+export async function getEvents(): Promise<Event[]> {
+  const rows = await db.select().from(events).orderBy(events.startsAt);
+
+  const registrations = await db
+    .select({
+      eventId: eventRegistrations.eventId,
+      n: count(),
+    })
+    .from(eventRegistrations)
+    .where(eq(eventRegistrations.status, "registered"))
+    .groupBy(eventRegistrations.eventId);
+
+  const countByEvent = new Map(
+    registrations.map((r) => [r.eventId, Number(r.n)]),
+  );
+
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    summary: row.summary,
+    expression: row.expression ?? null,
+    startsAt: row.startsAt.toISOString(),
+    endsAt: row.endsAt.toISOString(),
+    venue: row.venue,
+    location: row.location ?? null,
+    registrationEnabled: row.registrationEnabled,
+    registrationClosesAt: row.registrationClosesAt
+      ? row.registrationClosesAt.toISOString()
+      : null,
+    capacity: row.capacity,
+    about: row.about ?? null,
+    bannerImage: row.bannerImage ?? null,
+    featured: row.featured,
+    isCancelled: row.isCancelled,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    registeredCount: countByEvent.get(row.id) ?? 0,
+    capacityReached:
+      row.capacity !== null
+        ? (countByEvent.get(row.id) ?? 0) >= row.capacity
+        : false,
+  }));
+}
+
+export async function getEventById(id: string): Promise<Event | null> {
+  const [row] = await db
+    .select()
+    .from(events)
+    .where(eq(events.id, id))
+    .limit(1);
+  if (!row) return null;
+
+  const [regCount] = await db
+    .select({ n: count() })
+    .from(eventRegistrations)
+    .where(
+      and(
+        eq(eventRegistrations.eventId, row.id),
+        eq(eventRegistrations.status, "registered"),
+      ),
+    );
+
+  return {
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    summary: row.summary,
+    expression: row.expression ?? null,
+    startsAt: row.startsAt.toISOString(),
+    endsAt: row.endsAt.toISOString(),
+    venue: row.venue,
+    location: row.location ?? null,
+    registrationEnabled: row.registrationEnabled,
+    registrationClosesAt: row.registrationClosesAt
+      ? row.registrationClosesAt.toISOString()
+      : null,
+    capacity: row.capacity,
+    about: row.about ?? null,
+    bannerImage: row.bannerImage ?? null,
+    featured: row.featured,
+    isCancelled: row.isCancelled,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    registeredCount: Number(regCount?.n ?? 0),
+    capacityReached:
+      row.capacity !== null ? Number(regCount?.n ?? 0) >= row.capacity : false,
+  };
+}
+
+export async function getEventBySlug(slug: string): Promise<Event | null> {
+  const [row] = await db
+    .select()
+    .from(events)
+    .where(eq(events.slug, slug))
+    .limit(1);
+  if (!row) return null;
+
+  const [regCount] = await db
+    .select({ n: count() })
+    .from(eventRegistrations)
+    .where(
+      and(
+        eq(eventRegistrations.eventId, row.id),
+        eq(eventRegistrations.status, "registered"),
+      ),
+    );
+
+  return {
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    summary: row.summary,
+    expression: row.expression ?? null,
+    startsAt: row.startsAt.toISOString(),
+    endsAt: row.endsAt.toISOString(),
+    venue: row.venue,
+    location: row.location ?? null,
+    registrationEnabled: row.registrationEnabled,
+    registrationClosesAt: row.registrationClosesAt
+      ? row.registrationClosesAt.toISOString()
+      : null,
+    capacity: row.capacity,
+    about: row.about ?? null,
+    bannerImage: row.bannerImage ?? null,
+    featured: row.featured,
+    isCancelled: row.isCancelled,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    registeredCount: Number(regCount?.n ?? 0),
+    capacityReached:
+      row.capacity !== null ? Number(regCount?.n ?? 0) >= row.capacity : false,
+  };
+}
+
+/* ───────────────────────── Services (Neon) ───────────────────────── */
+
+export async function getServices(): Promise<Service[]> {
+  const rows = await db
+    .select()
+    .from(services)
+    .orderBy(services.order, services.title);
+
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    description: row.description,
+    weekday: row.weekday,
+    startTime: row.startTime,
+    endTime: row.endTime,
+    location: row.location ?? null,
+    featured: row.featured,
+    attendanceEnabled: row.attendanceEnabled,
+    isActive: row.isActive,
+    order: row.order,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  }));
+}
+
+export async function getServiceBySlug(slug: string): Promise<Service | null> {
+  const [row] = await db
+    .select()
+    .from(services)
+    .where(eq(services.slug, slug))
+    .limit(1);
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    description: row.description,
+    weekday: row.weekday,
+    startTime: row.startTime,
+    endTime: row.endTime,
+    location: row.location ?? null,
+    featured: row.featured,
+    attendanceEnabled: row.attendanceEnabled,
+    isActive: row.isActive,
+    order: row.order,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+export async function getServiceById(id: string): Promise<Service | null> {
+  const [row] = await db
+    .select()
+    .from(services)
+    .where(eq(services.id, id))
+    .limit(1);
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    description: row.description,
+    weekday: row.weekday,
+    startTime: row.startTime,
+    endTime: row.endTime,
+    location: row.location ?? null,
+    featured: row.featured,
+    attendanceEnabled: row.attendanceEnabled,
+    isActive: row.isActive,
+    order: row.order,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
   };
 }
