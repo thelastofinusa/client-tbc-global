@@ -32,7 +32,11 @@ export default function AuthLayout(props: { children: React.ReactNode }) {
       </header>
 
       {/* Main Centered Stage */}
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 py-12 sm:px-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 py-12 outline-none sm:px-8"
+      >
         <div className="relative w-full max-w-105">
           {/* Corner crosshairs */}
           <span

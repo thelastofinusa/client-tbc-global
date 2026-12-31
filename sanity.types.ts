@@ -15,6 +15,18 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type Social = {
+  _id: string;
+  _type: "social";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  platform?: string;
+  url?: string;
+  isActive?: boolean;
+  description?: string;
+};
+
 export type ExpressionReference = {
   _ref: string;
   _type: "reference";
@@ -43,6 +55,7 @@ export type Event = {
   endsAt?: string;
   venue?: string;
   location?: {
+    name?: string;
     mapProvider?:
       | "none"
       | "google-maps"
@@ -87,6 +100,19 @@ export type Slug = {
   _type: "slug";
   current?: string;
   source?: string;
+};
+
+export type SiteSettings = {
+  _id: string;
+  _type: "siteSettings";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slogan?: string;
+  description?: string;
+  mapDirectionUrl?: string;
+  mapEmbedUrl?: string;
 };
 
 export type Service = {
@@ -425,12 +451,14 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | Social
   | ExpressionReference
   | SanityImageAssetReference
   | Event
   | SanityImageCrop
   | SanityImageHotspot
   | Slug
+  | SiteSettings
   | Service
   | Expression
   | PartnershipTrack

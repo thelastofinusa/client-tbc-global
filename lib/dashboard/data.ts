@@ -20,6 +20,7 @@ import {
   attendanceRecords,
   attendanceSessions,
   auditLog,
+  memberNotes,
   members,
   notifications,
   supporterPayments,
@@ -30,6 +31,7 @@ import {
 import { ROLES } from "./roles";
 import type {
   Member,
+  MemberNote,
   MemberStatus,
   Role,
   SessionRosterEntry,
@@ -216,6 +218,40 @@ export async function getMembers(): Promise<Member[]> {
       lastAttended: isoDay(lastSeen.get(member.userId) ?? null),
     };
   });
+}
+
+/** Private staff notes grouped by member. Only call behind requireAccess("members"). */
+export async function getMemberNotesByMember(): Promise<
+  Record<string, MemberNote[]>
+> {
+  const rows = await db
+    .select({
+      note: memberNotes,
+      authorName: userTable.name,
+      authorEmail: userTable.email,
+    })
+    .from(memberNotes)
+    .leftJoin(userTable, eq(memberNotes.authorId, userTable.id))
+    .orderBy(desc(memberNotes.createdAt));
+
+  const grouped: Record<string, MemberNote[]> = {};
+  for (const { note, authorName, authorEmail } of rows) {
+    const entry: MemberNote = {
+      id: note.id,
+      memberId: note.memberId,
+      authorId: note.authorId,
+      authorName: authorName ?? "Former staff member",
+      authorEmail,
+      kind: note.kind === "follow_up" ? "follow_up" : "general",
+      sessionId: note.sessionId,
+      body: note.body,
+      createdAt: note.createdAt.toISOString(),
+    };
+    const list = grouped[note.memberId] ?? [];
+    list.push(entry);
+    grouped[note.memberId] = list;
+  }
+  return grouped;
 }
 
 export async function getPendingCount(): Promise<number> {

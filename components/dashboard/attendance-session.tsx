@@ -3,6 +3,7 @@
 import { format, parseISO } from "date-fns";
 import {
   BellRingIcon,
+  CheckIcon,
   CircleDotIcon,
   CopyIcon,
   ExternalLinkIcon,
@@ -28,6 +29,10 @@ import {
   CODE_ROTATE_SECONDS,
 } from "~/lib/dashboard/checkin";
 import type { AttendanceSnapshot } from "~/lib/dashboard/data";
+import {
+  sendAttendanceReminder,
+  sendAttendanceReminders,
+} from "~/lib/dashboard/reminders";
 import type { ChurchService, Member } from "~/lib/dashboard/types";
 import { cn } from "~/lib/utils";
 import { Button } from "../shadcn/button";
@@ -66,8 +71,16 @@ export function AttendanceSession({
     url: string;
   } | null>(null);
   const [secondsLeft, setSecondsLeft] = React.useState(ROTATE_SECONDS);
+  const [reminderStates, setReminderStates] = React.useState<
+    Record<
+      string,
+      { status: "sending" | "sent" | "already" | "error"; error?: string }
+    >
+  >({});
+  const [sendingAll, setSendingAll] = React.useState(false);
 
   const service = services.find((s) => s.id === serviceId);
+  const latestSessionId = snapshot.lastSessionId;
 
   const issue = React.useCallback(async () => {
     if (!service) return;
@@ -122,14 +135,146 @@ export function AttendanceSession({
 
   const { absent, presentCount, lastServiceDate } = snapshot;
 
-  // No email provider yet, so reminders open the admin's own mail app.
-  const reminderBody = (name: string) =>
-    `Hello ${name}, we missed you at church. We hope you are well. Join us at the next gathering.`;
+  const reminderKey = (memberId: string) =>
+    `${latestSessionId ?? "none"}:${memberId}`;
 
-  const remindLink = (m: Member) =>
-    `mailto:${m.email}?subject=${encodeURIComponent("We missed you")}&body=${encodeURIComponent(reminderBody(m.firstName))}`;
+  const setReminderState = (
+    memberId: string,
+    state: { status: "sending" | "sent" | "already" | "error"; error?: string },
+  ) =>
+    setReminderStates((prev) => ({
+      ...prev,
+      [reminderKey(memberId)]: state,
+    }));
 
-  const remindAllLink = `mailto:?bcc=${absent.map((m) => m.email).join(",")}&subject=${encodeURIComponent("We missed you")}&body=${encodeURIComponent(reminderBody("friend"))}`;
+  const remindMember = async (m: Member) => {
+    if (!latestSessionId) {
+      toast.add({
+        type: "error",
+        title: "No session to remind from",
+        description: "Open a check-in session first.",
+      });
+      return;
+    }
+    setReminderState(m.id, { status: "sending" });
+    try {
+      const result = await sendAttendanceReminder(latestSessionId, m.id);
+      if (!result.ok) {
+        setReminderState(m.id, { status: "error", error: result.error });
+        toast.add({
+          type: "error",
+          title: `Couldn’t remind ${m.firstName}`,
+          description: result.error,
+        });
+        return;
+      }
+      if (result.alreadySent) {
+        setReminderState(m.id, { status: "already" });
+        toast.add({
+          type: "info",
+          title: "Already reminded",
+          description: `${m.firstName} already received a reminder for this session.`,
+        });
+        return;
+      }
+      setReminderState(m.id, { status: "sent" });
+      toast.add({
+        type: "success",
+        title: "Reminder sent",
+        description: `Emailed ${m.firstName} ${m.lastName}.`,
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Please try again shortly.";
+      setReminderState(m.id, { status: "error", error: message });
+      toast.add({
+        type: "error",
+        title: `Couldn’t remind ${m.firstName}`,
+        description: message,
+      });
+    }
+  };
+
+  const remindAll = async () => {
+    if (!latestSessionId || absent.length === 0 || sendingAll) return;
+    setSendingAll(true);
+    setReminderStates((prev) => {
+      const next = { ...prev };
+      for (const m of absent) {
+        const key = `${latestSessionId}:${m.id}`;
+        if (next[key]?.status !== "sent" && next[key]?.status !== "already") {
+          next[key] = { status: "sending" };
+        }
+      }
+      return next;
+    });
+    try {
+      const response = await sendAttendanceReminders(
+        latestSessionId,
+        absent.map((m) => m.id),
+      );
+      const sent = response.results.filter(
+        (result) => result.ok && !result.alreadySent,
+      ).length;
+      const already = response.results.filter(
+        (result) => result.ok && result.alreadySent,
+      ).length;
+      const failed = response.results.filter((result) => !result.ok).length;
+      setReminderStates((prev) => {
+        const next = { ...prev };
+        for (const result of response.results) {
+          const key = `${latestSessionId}:${result.memberId}`;
+          if (result.ok) {
+            next[key] = {
+              status: result.alreadySent ? "already" : "sent",
+            };
+          } else {
+            next[key] = { status: "error", error: result.error };
+          }
+        }
+        return next;
+      });
+      if (failed > 0) {
+        toast.add({
+          type: "error",
+          title: "Some reminders failed",
+          description: `${sent} sent, ${already} already reminded, ${failed} failed. Check each row for details.`,
+        });
+      } else if (sent > 0) {
+        toast.add({
+          type: "success",
+          title: "Reminders sent",
+          description: `${sent} sent${already ? ` · ${already} already reminded` : ""}.`,
+        });
+      } else if (already > 0) {
+        toast.add({
+          type: "info",
+          title: "Already reminded",
+          description: `${already} ${already === 1 ? "member was" : "members were"} already reminded for this session.`,
+        });
+      }
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Please try again shortly.";
+      setReminderStates((prev) => {
+        const next = { ...prev };
+        for (const m of absent) {
+          const key = `${latestSessionId}:${m.id}`;
+          if (next[key]?.status === "sending") {
+            next[key] = { status: "error", error: message };
+          }
+        }
+        return next;
+      });
+      toast.add({
+        type: "error",
+        title: "Couldn’t send reminders",
+        description: message,
+      });
+    } finally {
+      setSendingAll(false);
+    }
+  };
 
   const copyLink = async () => {
     if (!session) return;
@@ -374,11 +519,14 @@ export function AttendanceSession({
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={absent.length === 0}
-                  nativeButton={false}
-                  render={<a href={remindAllLink} />}
+                  disabled={
+                    absent.length === 0 || !latestSessionId || sendingAll
+                  }
+                  isLoading={sendingAll}
+                  loadingTxt="Sending.."
+                  onClick={() => void remindAll()}
                 >
-                  <BellRingIcon />
+                  <BellRingIcon aria-hidden="true" />
                   Remind all
                 </Button>
               </FrameHeader>
@@ -389,31 +537,64 @@ export function AttendanceSession({
                 </p>
               ) : (
                 <ul className="divide-border/70 divide-y">
-                  {absent.map((m) => (
-                    <li
-                      key={m.id}
-                      className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">
-                          {m.firstName} {m.lastName}
-                        </p>
-                        <p className="text-muted-foreground truncate text-xs">
-                          {m.lastAttended
-                            ? `Last seen ${format(parseISO(m.lastAttended), "d MMM")}`
-                            : "Hasn’t attended yet"}
-                        </p>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        nativeButton={false}
-                        render={<a href={remindLink(m)} />}
+                  {absent.map((m) => {
+                    const reminder = reminderStates[reminderKey(m.id)];
+                    const isSending = reminder?.status === "sending";
+                    const isDone =
+                      reminder?.status === "sent" ||
+                      reminder?.status === "already";
+                    return (
+                      <li
+                        key={m.id}
+                        className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                       >
-                        Send reminder
-                      </Button>
-                    </li>
-                  ))}
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium">
+                            {m.firstName} {m.lastName}
+                          </p>
+                          <p className="text-muted-foreground truncate text-xs">
+                            {m.lastAttended
+                              ? `Last seen ${format(parseISO(m.lastAttended), "d MMM")}`
+                              : "Hasn’t attended yet"}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 flex-col items-end gap-1">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={
+                              !latestSessionId ||
+                              sendingAll ||
+                              isSending ||
+                              isDone
+                            }
+                            isLoading={isSending}
+                            loadingTxt="Sending.."
+                            onClick={() => void remindMember(m)}
+                          >
+                            {isDone ? (
+                              <CheckIcon aria-hidden="true" />
+                            ) : (
+                              <BellRingIcon aria-hidden="true" />
+                            )}
+                            {reminder?.status === "sent"
+                              ? "Reminder sent"
+                              : reminder?.status === "already"
+                                ? "Already reminded"
+                                : "Send reminder"}
+                          </Button>
+                          {reminder?.status === "error" && reminder.error && (
+                            <span
+                              role="alert"
+                              className="text-destructive max-w-44 text-right text-[11px] leading-tight"
+                            >
+                              {reminder.error}
+                            </span>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </FramePanel>

@@ -71,14 +71,6 @@ export const dashboardNav: DashboardNavGroup[] = [
           "Review your personal attendance history across services, fellowships, and special gatherings.",
         alternates: { canonical: "/dashboard/my-attendance" },
       },
-      {
-        label: "Notifications",
-        section: "notifications",
-        href: "/dashboard/notifications",
-        icon: IoNotificationsOutline,
-        description: "View your notifications and mark them as read.",
-        alternates: { canonical: "/dashboard/notifications" },
-      },
     ],
   },
   {
@@ -111,15 +103,6 @@ export const dashboardNav: DashboardNavGroup[] = [
         description:
           "Track congregation attendance, generate check-in codes, and monitor service turnouts.",
         alternates: { canonical: "/dashboard/attendance" },
-      },
-      {
-        label: "Visitors",
-        section: "visitors",
-        href: "/dashboard/visitors",
-        icon: MdOutlineNaturePeople,
-        description:
-          "Manage first-timers and guests, convert visitors to members.",
-        alternates: { canonical: "/dashboard/visitors" },
       },
       {
         label: "Services & Events",
@@ -176,31 +159,59 @@ export const dashboardNav: DashboardNavGroup[] = [
           "Configure church dashboard preferences, account settings, and workspace options.",
         alternates: { canonical: "/dashboard/settings" },
       },
-      {
-        label: "Reports",
-        section: "reports",
-        href: "/dashboard/reports",
-        icon: VscReport,
-        description: "View attendance, giving, and membership reports.",
-        alternates: { canonical: "/dashboard/reports" },
-      },
-      {
-        label: "Audit Log",
-        section: "audit-log",
-        href: "/dashboard/audit-log",
-        icon: MdOutlineFactCheck,
-        description:
-          "Review a chronological record of actions taken across the dashboard.",
-        alternates: { canonical: "/dashboard/audit-log" },
-      },
     ],
   },
 ];
 
+/**
+ * Pages that live outside the sidebar (header bell and account dropdown).
+ * Kept here so page metadata, breadcrumbs and loading shells stay in sync.
+ */
+export const dashboardAuxiliaryNav: DashboardNavItemType[] = [
+  {
+    label: "Notifications",
+    section: "notifications",
+    href: "/dashboard/notifications",
+    icon: IoNotificationsOutline,
+    description: "View your notifications and mark them as read.",
+    alternates: { canonical: "/dashboard/notifications" },
+  },
+  {
+    label: "Visitors",
+    section: "visitors",
+    href: "/dashboard/visitors",
+    icon: MdOutlineNaturePeople,
+    description: "Manage first-timers and guests, convert visitors to members.",
+    alternates: { canonical: "/dashboard/visitors" },
+  },
+  {
+    label: "Reports",
+    section: "reports",
+    href: "/dashboard/reports",
+    icon: VscReport,
+    description: "View attendance, giving, and membership reports.",
+    alternates: { canonical: "/dashboard/reports" },
+  },
+  {
+    label: "Audit Log",
+    section: "audit-log",
+    href: "/dashboard/audit-log",
+    icon: MdOutlineFactCheck,
+    description:
+      "Review a chronological record of actions taken across the dashboard.",
+    alternates: { canonical: "/dashboard/audit-log" },
+  },
+];
+
+/** Links surfaced in the dashboard account dropdown, gated by role. */
+export const dashboardHeaderLinks: DashboardNavItemType[] =
+  dashboardAuxiliaryNav.filter((item) => item.section !== "notifications");
+
 export const dashboardNavData = (href: Route) =>
-  dashboardNav
-    .flatMap((group) => group.items)
-    .find((item) => item.href === href);
+  [
+    ...dashboardNav.flatMap((group) => group.items),
+    ...dashboardAuxiliaryNav,
+  ].find((item) => item.href === href);
 
 export function navForRole(role: Role): DashboardNavGroup[] {
   return dashboardNav

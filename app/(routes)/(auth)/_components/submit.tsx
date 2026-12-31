@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { track } from "@vercel/analytics";
 import { cn } from "cn";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -21,7 +22,12 @@ import {
 } from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
 import { Checkbox } from "~/components/shadcn/checkbox";
-import { Field, FieldError, FieldGroup } from "~/components/shadcn/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "~/components/shadcn/field";
 import {
   InputGroup,
   InputGroupAddon,
@@ -339,6 +345,7 @@ export const AuthForm: React.FC<{
           console.error("Failed to send verification success email:", err);
         }
 
+        track("email_verified");
         toast.add({
           type: "success",
           title: "Email verified",
@@ -373,6 +380,7 @@ export const AuthForm: React.FC<{
 
         writeLastAuthMethod("email");
         setLastMethod("email");
+        track("signin_completed", { method: "password_reset" });
 
         toast.add({
           type: "success",
@@ -404,6 +412,7 @@ export const AuthForm: React.FC<{
 
         writeLastAuthMethod("email");
         setLastMethod("email");
+        track("signup_completed", { method: "email" });
 
         const otpRes = await authClient.emailOtp.sendVerificationOtp({
           email,
@@ -435,6 +444,7 @@ export const AuthForm: React.FC<{
 
       writeLastAuthMethod("email");
       setLastMethod("email");
+      track("signin_completed", { method: "email" });
 
       toast.add({
         type: "success",
@@ -512,7 +522,7 @@ export const AuthForm: React.FC<{
                 disabled={formLoading}
                 isLoading={pending === "google"}
                 loadingTxt="Redirecting.."
-                icon={<FcGoogle className="size-4.5" />}
+                icon={<FcGoogle className="size-4.5" aria-hidden="true" />}
                 label="Continue with Google"
                 showLastUsed={lastMethod === "google" && pending !== "google"}
                 badgeClassName="bg-primary text-primary-foreground"
@@ -536,8 +546,14 @@ export const AuthForm: React.FC<{
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel
+                        htmlFor={`auth-first-name-${type}`}
+                        className="sr-only"
+                      >
+                        First name
+                      </FieldLabel>
                       <InputGroup className="bg-background">
-                        <InputGroupAddon>
+                        <InputGroupAddon aria-hidden="true">
                           <HiOutlineUser />
                         </InputGroupAddon>
                         <InputGroupInput
@@ -562,8 +578,14 @@ export const AuthForm: React.FC<{
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel
+                        htmlFor={`auth-last-name-${type}`}
+                        className="sr-only"
+                      >
+                        Last name
+                      </FieldLabel>
                       <InputGroup className="bg-background">
-                        <InputGroupAddon>
+                        <InputGroupAddon aria-hidden="true">
                           <HiOutlineUserGroup />
                         </InputGroupAddon>
                         <InputGroupInput
@@ -591,8 +613,14 @@ export const AuthForm: React.FC<{
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel
+                      htmlFor={`auth-email-${type}`}
+                      className="sr-only"
+                    >
+                      Email address
+                    </FieldLabel>
                     <InputGroup className="bg-background">
-                      <InputGroupAddon>
+                      <InputGroupAddon aria-hidden="true">
                         <MdOutlineAlternateEmail />
                       </InputGroupAddon>
                       <InputGroupInput
@@ -621,8 +649,14 @@ export const AuthForm: React.FC<{
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel
+                      htmlFor={`auth-otp-${type}`}
+                      className="sr-only"
+                    >
+                      Verification code
+                    </FieldLabel>
                     <InputGroup className="bg-background">
-                      <InputGroupAddon>
+                      <InputGroupAddon aria-hidden="true">
                         <MdPin />
                       </InputGroupAddon>
                       <InputGroupInput
@@ -651,8 +685,14 @@ export const AuthForm: React.FC<{
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid} className="gap-1.5">
+                    <FieldLabel
+                      htmlFor={`auth-password-${type}`}
+                      className="sr-only"
+                    >
+                      Password
+                    </FieldLabel>
                     <InputGroup className="bg-background">
-                      <InputGroupAddon>
+                      <InputGroupAddon aria-hidden="true">
                         <AiOutlineLock />
                       </InputGroupAddon>
                       <InputGroupInput
@@ -681,7 +721,11 @@ export const AuthForm: React.FC<{
                           }
                           onClick={() => setShowPassword((prev) => !prev)}
                         >
-                          {showPassword ? <ImEye /> : <ImEyeBlocked />}
+                          {showPassword ? (
+                            <ImEye aria-hidden="true" />
+                          ) : (
+                            <ImEyeBlocked aria-hidden="true" />
+                          )}
                         </InputGroupButton>
                       </InputGroupAddon>
                     </InputGroup>

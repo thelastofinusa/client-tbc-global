@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@vercel/analytics";
 import { cn } from "cn";
 import { CheckIcon, HeartHandshakeIcon } from "lucide-react";
 import Link from "next/link";
@@ -173,6 +174,11 @@ export const Partners: React.FC<{
               ? projects.find((p) => p.slug === projectSlug)?.title
               : undefined,
           notes,
+        });
+        track("pledge_submitted", {
+          type: requestType,
+          plan: frequency,
+          hasProject: Boolean(projectSlug),
         });
         setSubmitted(true);
       } catch (err) {

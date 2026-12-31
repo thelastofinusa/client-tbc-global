@@ -20,6 +20,20 @@ export interface Member {
   lastAttended: string | null; // ISO date
 }
 
+export type MemberNoteKind = "general" | "follow_up";
+
+export interface MemberNote {
+  id: string;
+  memberId: string;
+  authorId: string | null;
+  authorName: string;
+  authorEmail: string | null;
+  kind: MemberNoteKind;
+  sessionId: string | null;
+  body: string;
+  createdAt: string;
+}
+
 export interface ChurchService {
   id: string;
   name: string;

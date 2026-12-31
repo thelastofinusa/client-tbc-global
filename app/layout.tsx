@@ -4,6 +4,7 @@ import "./globals.css";
 import { assetPath } from "keltra";
 import { ThemeProvider } from "~/components/providers/theme";
 import { PwaSplash } from "~/components/pwa/pwa-splash";
+import { SkipLink } from "~/components/shared/skip-link";
 import { siteConfig } from "~/config/site.config";
 import { fontVariables } from "~/lib/fonts";
 
@@ -114,8 +115,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   width: "device-width",
-  colorScheme: "only light", // "light dark",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#a42024" }],
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#9d503f" },
+    { media: "(prefers-color-scheme: dark)", color: "#d06846" },
+  ],
 };
 
 export default function RootLayout(props: Readonly<LayoutProps<"/">>) {
@@ -127,6 +131,7 @@ export default function RootLayout(props: Readonly<LayoutProps<"/">>) {
       className={fontVariables("h-full antialiased bg-background")}
     >
       <body className="flex min-h-full flex-col">
+        <SkipLink />
         <ThemeProvider>
           <PwaSplash
             name={siteConfig.slogan}

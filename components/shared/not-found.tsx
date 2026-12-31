@@ -15,7 +15,12 @@ export const NotFoundComp: React.FC<{
 }> = ({ fullHeight = true, ...props }) => {
   return (
     <main
-      className={cn("flex flex-col justify-between", fullHeight && "min-h-dvh")}
+      id="main-content"
+      tabIndex={-1}
+      className={cn(
+        "flex flex-col justify-between outline-none",
+        fullHeight && "min-h-dvh",
+      )}
     >
       <section className="my-auto py-16 md:py-24">
         <Container>
@@ -48,7 +53,7 @@ export const NotFoundComp: React.FC<{
                 render={<Link href="/services" />}
               >
                 <span>Service &amp; Visit Times</span>
-                <ArrowUpRightIcon />
+                <ArrowUpRightIcon aria-hidden="true" />
               </Button>
             </div>
           </div>
