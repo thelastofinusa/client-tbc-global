@@ -115,8 +115,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   width: "device-width",
-  colorScheme: "only light", // "light dark",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#a42024" }],
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#9d503f" },
+    { media: "(prefers-color-scheme: dark)", color: "#d06846" },
+  ],
 };
 
 export default function RootLayout(props: Readonly<LayoutProps<"/">>) {

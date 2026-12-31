@@ -5,6 +5,7 @@ import {
   CameraIcon,
   CheckIcon,
   ChevronDownIcon,
+  ChevronRightIcon,
   Loader2Icon,
   LogOutIcon,
   MonitorIcon,
@@ -48,7 +49,7 @@ import { dashboardHeaderLinks, isDashboardActive } from "./nav-config";
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
 
-const THEME_OPTIONS = [
+const THEME_CYCLE = [
   { value: "light", label: "Light", icon: SunIcon },
   { value: "dark", label: "Dark", icon: MoonIcon },
   { value: "system", label: "System", icon: MonitorIcon },
@@ -92,6 +93,16 @@ export const DashboardHeader = ({ role }: { role: Role }) => {
     user?.name?.trim() || user?.email?.split("@")[0] || "Member";
   const initials = getInitials(displayName);
   const activeTheme = theme ?? "system";
+  const activeThemeIndex = Math.max(
+    0,
+    THEME_CYCLE.findIndex((t) => t.value === activeTheme),
+  );
+  const currentTheme = THEME_CYCLE[activeThemeIndex] ?? THEME_CYCLE[2];
+  const ThemeIcon = currentTheme.icon;
+
+  const accessibleLinks = dashboardHeaderLinks.filter((item) =>
+    canAccess(role, item.section),
+  );
 
   React.useEffect(() => {
     return () => {
@@ -122,6 +133,11 @@ export const DashboardHeader = ({ role }: { role: Role }) => {
   React.useEffect(() => {
     if (!menuOpen) setConfirmSignOut(false);
   }, [menuOpen]);
+
+  function handleCycleTheme() {
+    const next = THEME_CYCLE[(activeThemeIndex + 1) % THEME_CYCLE.length];
+    setTheme(next.value);
+  }
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -344,6 +360,7 @@ export const DashboardHeader = ({ role }: { role: Role }) => {
                 </span>
               )}
             </Button>
+
             <DropdownMenu
               open={menuOpen}
               onOpenChange={(nextOpen) => (nextOpen ? openMenu() : closeMenu())}
@@ -355,7 +372,7 @@ export const DashboardHeader = ({ role }: { role: Role }) => {
                     variant="dark-reverse"
                     size="xs"
                     disabled={isPending}
-                    className="border-border rounded-full pr-2.5 pl-1.5 shadow-none"
+                    className="border-border rounded-full pr-2 pl-1 shadow-none"
                   />
                 }
               >
@@ -372,7 +389,7 @@ export const DashboardHeader = ({ role }: { role: Role }) => {
                   </AvatarFallback>
                 </Avatar>
                 <ChevronDownIcon
-                  className={`text-muted-foreground size-3.5 transition-transform duration-150 ${
+                  className={`text-muted-foreground size-3 transition-transform duration-150 ${
                     menuOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -381,19 +398,19 @@ export const DashboardHeader = ({ role }: { role: Role }) => {
               <DropdownMenuContent
                 align="end"
                 sideOffset={8}
-                className="w-72 overflow-hidden rounded-xl p-0 shadow-xl"
+                className="border-border/80 bg-popover w-64 rounded-lg p-1 shadow-2xl"
               >
-                {/* Clean centered identity header */}
-                <div className="bg-muted/35 flex flex-col items-center px-4 pt-5 pb-4 text-center">
+                {/* Compact single-row profile summary */}
+                <div className="flex items-center gap-2.5 px-2 py-2">
                   <button
                     type="button"
                     onClick={handlePickFile}
                     disabled={isPending || uploading}
                     aria-label="Change profile picture"
-                    className="group relative size-14 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed"
+                    className="group relative size-9 shrink-0 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed"
                   >
                     <Avatar
-                      className={`border-background size-14 border-2 shadow-sm ${
+                      className={`size-9 ${
                         draftAvatarUrl ? "ring-primary ring-2" : ""
                       }`}
                     >
@@ -404,212 +421,194 @@ export const DashboardHeader = ({ role }: { role: Role }) => {
                         referrerPolicy="no-referrer"
                         className="object-cover"
                       />
-                      <AvatarFallback className="bg-primary/15 text-primary font-serif text-base font-bold">
+                      <AvatarFallback className="bg-primary/15 text-primary text-xs font-bold">
                         {initials}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="bg-background text-foreground border-border absolute right-0 bottom-0 flex size-5 items-center justify-center rounded-full border shadow-xs transition-transform group-hover:scale-105">
+                    <span className="bg-background/90 text-foreground absolute inset-0 flex items-center justify-center rounded-full opacity-0 transition-opacity group-hover:opacity-100">
                       {uploading ? (
-                        <Loader2Icon className="size-2.5 animate-spin" />
+                        <Loader2Icon className="size-3 animate-spin" />
                       ) : (
-                        <CameraIcon className="size-2.5" />
+                        <CameraIcon className="size-3" />
                       )}
                     </span>
                   </button>
 
-                  <div className="mt-2.5 flex max-w-full items-center gap-1.5">
-                    <p className="truncate font-serif text-sm font-bold tracking-tight">
-                      {displayName}
-                    </p>
-                    {user?.emailVerified && (
-                      <ShieldCheckIcon
-                        className="text-primary size-3.5 shrink-0"
-                        aria-label="Verified"
-                      />
+                  <div className="min-w-0 flex-1 leading-tight">
+                    <div className="flex items-center gap-1">
+                      <p className="truncate text-[13px] font-semibold">
+                        {displayName}
+                      </p>
+                      {user?.emailVerified && (
+                        <ShieldCheckIcon
+                          className="text-primary size-3 shrink-0"
+                          aria-label="Verified"
+                        />
+                      )}
+                    </div>
+                    {user?.email && (
+                      <p className="text-muted-foreground mt-0.5 truncate text-[11px]">
+                        {user.email}
+                      </p>
                     )}
                   </div>
-                  {user?.email && (
-                    <p className="text-muted-foreground max-w-full truncate text-[11px]">
-                      {user.email}
-                    </p>
-                  )}
+                </div>
 
-                  {/* Compact avatar actions */}
-                  <div className="mt-3 flex items-center justify-center gap-1.5">
+                {/* Inline draft preview save bar (only appears when shuffling) */}
+                {draftAvatarUrl && (
+                  <div className="bg-muted/60 mx-1 mb-1 flex items-center gap-1 rounded-lg p-1">
+                    <Button
+                      type="button"
+                      size="xs"
+                      disabled={uploading || isPending}
+                      isLoading={uploading}
+                      loadingTxt="Saving.."
+                      onClick={handleSaveDraftAvatar}
+                      className="h-7 flex-1 text-[11px]"
+                    >
+                      <CheckIcon className="size-3" />
+                      Save avatar
+                    </Button>
                     <button
                       type="button"
-                      disabled={uploading || isPending}
-                      onClick={handleGeneratePreview}
-                      className="bg-background text-foreground hover:bg-accent border-border/80 inline-flex h-6.5 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-50"
+                      disabled={uploading}
+                      onClick={handleCancelDraft}
+                      aria-label="Cancel avatar preview"
+                      className="text-muted-foreground hover:text-foreground inline-flex size-7 items-center justify-center rounded-md transition-colors disabled:opacity-50"
                     >
-                      <SparklesIcon className="text-primary size-3" />
-                      {draftAvatarUrl ? "Shuffle" : "Generate"}
+                      <XIcon className="size-3" />
                     </button>
-
-                    {draftAvatarUrl && (
-                      <>
-                        <Button
-                          type="button"
-                          size="xs"
-                          disabled={uploading || isPending}
-                          isLoading={uploading}
-                          loadingTxt="Saving.."
-                          onClick={handleSaveDraftAvatar}
-                          className="h-6.5 rounded-full px-2.5 text-[11px]"
-                        >
-                          <CheckIcon className="size-3" />
-                          Save
-                        </Button>
-                        <button
-                          type="button"
-                          disabled={uploading}
-                          onClick={handleCancelDraft}
-                          aria-label="Cancel avatar preview"
-                          className="text-muted-foreground hover:text-foreground hover:bg-background inline-flex size-6.5 items-center justify-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-50"
-                        >
-                          <XIcon className="size-3" />
-                        </button>
-                      </>
-                    )}
                   </div>
-                </div>
+                )}
 
-                <DropdownMenuSeparator className="m-0" />
+                <DropdownMenuSeparator className="my-1" />
 
-                {/* Inline segmented theme switcher */}
-                <div className="flex items-center justify-between gap-3 px-3 py-2.5">
-                  <span className="text-muted-foreground text-xs font-medium">
-                    Theme
-                  </span>
-                  <div className="bg-muted/70 inline-flex items-center rounded-lg p-0.5">
-                    {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
-                      const isActive = activeTheme === value;
-                      return (
-                        <button
-                          key={value}
-                          type="button"
-                          onClick={() => setTheme(value)}
-                          aria-label={`Switch to ${label} theme`}
-                          className={`inline-flex size-6.5 items-center justify-center rounded-md transition-colors ${
-                            isActive
-                              ? "bg-background text-foreground shadow-xs"
-                              : "text-muted-foreground hover:text-foreground"
-                          }`}
-                        >
-                          <Icon className="size-3.5" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <DropdownMenuSeparator className="m-0" />
-
-                {/* Links */}
-                <DropdownMenuGroup className="p-1.5">
+                {/* Quick avatar & theme actions */}
+                <DropdownMenuGroup>
                   <DropdownMenuItem
-                    render={<Link href="/dashboard/settings" />}
-                    className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium"
+                    closeOnClick={false}
+                    disabled={uploading || isPending}
+                    onClick={handleGeneratePreview}
+                    className="h-8 justify-between rounded-md px-2 text-xs font-medium"
                   >
-                    <SettingsIcon
-                      className="text-muted-foreground size-4"
-                      aria-hidden="true"
-                    />
-                    <span>Settings</span>
+                    <span className="flex items-center gap-2">
+                      <SparklesIcon className="text-primary size-3.5" />
+                      {draftAvatarUrl ? "Shuffle avatar" : "New avatar"}
+                    </span>
+                    <span className="text-muted-foreground font-mono text-[10px]">
+                      3D
+                    </span>
                   </DropdownMenuItem>
 
-                  {dashboardHeaderLinks
-                    .filter((item) => canAccess(role, item.section))
-                    .map(({ label, href, icon: Icon }) => {
-                      const active = isDashboardActive(href, pathname);
-                      return (
-                        <DropdownMenuItem
-                          key={href}
-                          render={<Link href={href} />}
-                          aria-current={active ? "page" : undefined}
-                          className={`gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium ${
-                            active ? "bg-muted text-foreground" : ""
-                          }`}
-                        >
-                          <Icon
-                            className="text-muted-foreground size-4"
-                            aria-hidden="true"
-                          />
-                          <span>{label}</span>
-                        </DropdownMenuItem>
-                      );
-                    })}
-
-                  {/* <DropdownMenuSub>
-                    <DropdownMenuSubTrigger className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium">
-                      <LifeBuoyIcon className="text-muted-foreground size-4" />
-                      <span>Help</span>
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent className="w-44 rounded-xl p-1">
-                      <DropdownMenuItem
-                        render={<Link href="/contact" />}
-                        className="gap-2.5 rounded-lg px-2.5 py-2 text-xs"
-                      >
-                        <LifeBuoyIcon className="text-muted-foreground size-3.5" />
-                        <span>Get help</span>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        render={<Link href="/contact?topic=feedback" />}
-                        className="gap-2.5 rounded-lg px-2.5 py-2 text-xs"
-                      >
-                        <MessageSquarePlusIcon className="text-muted-foreground size-3.5" />
-                        <span>Send feedback</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuSubContent>
-                  </DropdownMenuSub> */}
+                  <DropdownMenuItem
+                    closeOnClick={false}
+                    onClick={handleCycleTheme}
+                    className="h-8 justify-between rounded-md px-2 text-xs font-medium"
+                  >
+                    <span className="flex items-center gap-2">
+                      <ThemeIcon className="text-muted-foreground size-3.5" />
+                      Theme
+                    </span>
+                    <span className="bg-muted text-muted-foreground rounded px-1.5 py-0.5 font-mono text-[10px]">
+                      {currentTheme.label}
+                    </span>
+                  </DropdownMenuItem>
                 </DropdownMenuGroup>
 
-                <DropdownMenuSeparator className="m-0" />
+                {/* Role links */}
+                {accessibleLinks.length > 0 && (
+                  <>
+                    <DropdownMenuSeparator className="my-1" />
+                    <DropdownMenuGroup>
+                      {accessibleLinks.map(({ label, href, icon: Icon }) => {
+                        const active = isDashboardActive(href, pathname);
+                        return (
+                          <DropdownMenuItem
+                            key={href}
+                            render={<Link href={href} />}
+                            aria-current={active ? "page" : undefined}
+                            className={`h-8 justify-between rounded-md px-2 text-xs font-medium ${
+                              active ? "bg-muted text-foreground" : ""
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 truncate">
+                              <Icon
+                                className="text-muted-foreground size-3.5 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">{label}</span>
+                            </span>
+                            {active && (
+                              <span className="bg-primary size-1.5 shrink-0 rounded-full" />
+                            )}
+                          </DropdownMenuItem>
+                        );
+                      })}
+                    </DropdownMenuGroup>
+                  </>
+                )}
 
-                {/* Logout */}
-                <div className="p-1.5">
-                  {confirmSignOut ? (
-                    <div className="bg-destructive/5 flex items-center justify-between gap-2 rounded-lg px-2.5 py-2">
-                      <span className="text-destructive text-xs font-medium">
-                        Log out?
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="xs"
-                          disabled={signingOut}
-                          onClick={() => setConfirmSignOut(false)}
-                          className="h-6.5 px-2 text-xs"
-                        >
-                          No
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="xs"
-                          isLoading={signingOut}
-                          loadingTxt="..."
-                          onClick={handleSignOut}
-                          className="h-6.5 px-2.5 text-xs"
-                        >
-                          Yes
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <DropdownMenuItem
-                      variant="destructive"
-                      disabled={signingOut || uploading}
-                      closeOnClick={false}
-                      onClick={() => setConfirmSignOut(true)}
-                      className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium"
+                <DropdownMenuSeparator className="my-1" />
+
+                {/* Settings */}
+                <DropdownMenuItem
+                  render={<Link href="/dashboard/settings" />}
+                  className="h-8 justify-between rounded-md px-2 text-xs font-medium"
+                >
+                  <span className="flex items-center gap-2">
+                    <SettingsIcon
+                      className="text-muted-foreground size-3.5"
+                      aria-hidden="true"
+                    />
+                    Settings
+                  </span>
+                  <ChevronRightIcon className="text-muted-foreground size-3.5" />
+                </DropdownMenuItem>
+
+                <DropdownMenuSeparator className="my-1" />
+
+                {/* Sign out */}
+                {confirmSignOut ? (
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      disabled={signingOut}
+                      onClick={() => setConfirmSignOut(false)}
+                      className="h-8 flex-1 text-xs"
                     >
-                      <LogOutIcon className="size-4" />
-                      <span>Log out</span>
-                    </DropdownMenuItem>
-                  )}
-                </div>
+                      Cancel
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="xs"
+                      isLoading={signingOut}
+                      loadingTxt="..."
+                      onClick={handleSignOut}
+                      className="h-8 flex-1 text-xs"
+                    >
+                      Log out
+                    </Button>
+                  </div>
+                ) : (
+                  <DropdownMenuItem
+                    variant="destructive"
+                    disabled={signingOut || uploading}
+                    closeOnClick={false}
+                    onClick={() => setConfirmSignOut(true)}
+                    className="h-8 justify-between rounded-md px-2 text-xs font-medium"
+                  >
+                    <span className="flex items-center gap-2">
+                      <LogOutIcon className="size-3.5" />
+                      Log out
+                    </span>
+                    <span className="text-muted-foreground font-mono text-[10px]">
+                      {role.replace("_", " ")}
+                    </span>
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
