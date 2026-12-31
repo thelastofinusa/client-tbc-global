@@ -1,4 +1,4 @@
-/** biome-ignore-all lint/suspicious/noArrayIndexKey: <explanation> */
+/** biome-ignore-all lint/suspicious/noArrayIndexKey: Skeleton placeholders have fixed static order */
 "use client";
 
 import { cn } from "cn";
@@ -15,7 +15,23 @@ import {
 import { Skeleton } from "~/components/shadcn/skeleton";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
-import type { ServiceQueryResult } from "~/sanity/queries/service.query";
+
+interface NeonService {
+  id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  weekday: string;
+  startTime: string;
+  endTime: string;
+  location: { name?: string; mapProvider?: string; mapUrl?: string } | null;
+  featured: boolean;
+  attendanceEnabled: boolean;
+  isActive: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
 
 const WEEKDAY_LABELS: Record<string, string> = {
   monday: "Monday",
@@ -39,7 +55,7 @@ function formatTime12h(time?: string): string | undefined {
   return `${hour12}:${String(minute).padStart(2, "0")} ${period}`;
 }
 
-function getScheduleMeta(service: ServiceQueryResult) {
+function getScheduleMeta(service: NeonService) {
   const weekday = service.weekday
     ? (WEEKDAY_LABELS[service.weekday] ?? service.weekday)
     : undefined;
@@ -102,7 +118,7 @@ function ServiceScheduleSkeleton() {
 }
 
 export const ServiceSchedule = () => {
-  const [services, setServices] = React.useState<ServiceQueryResult[]>([]);
+  const [services, setServices] = React.useState<NeonService[]>([]);
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
@@ -111,7 +127,7 @@ export const ServiceSchedule = () => {
     fetch("/api/services", { cache: "no-store" })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<{ services?: ServiceQueryResult[] }>;
+        return res.json() as Promise<{ services?: NeonService[] }>;
       })
       .then((data) => {
         if (!active) return;
@@ -156,7 +172,7 @@ export const ServiceSchedule = () => {
 
               return (
                 <Frame
-                  key={service._id}
+                  key={service.id}
                   stacked
                   className="group flex h-full rounded-2xl transition-transform duration-200 hover:-translate-y-0.5"
                 >
@@ -195,7 +211,7 @@ export const ServiceSchedule = () => {
                               : "text-muted-foreground",
                           )}
                         >
-                          {service.expression?.title ?? "Weekly"}
+                          Weekly
                         </span>
                       </FrameHeader>
 

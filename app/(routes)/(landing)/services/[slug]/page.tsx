@@ -1,5 +1,3 @@
-/** biome-ignore-all lint/suspicious/noArrayIndexKey: <explanation> */
-
 import {
   CalendarDaysIcon,
   ClockIcon,
@@ -10,7 +8,6 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import React from "react";
-import { GoFlame } from "react-icons/go";
 import { RiMapPinRangeLine } from "react-icons/ri";
 import {
   QuickHero,
@@ -27,8 +24,7 @@ import {
 import { Button } from "~/components/shadcn/button";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
-import { urlFor } from "~/sanity/lib/image";
-import { queryEventBySlug } from "~/sanity/queries/event.query";
+import { getEventBySlug } from "~/lib/dashboard/data";
 import { getEventDate, getEventTime, getRegistrationState } from "../event";
 
 const DEFAULT_LOCATION = "Kudenda, Kaduna";
@@ -39,7 +35,7 @@ export async function generateMetadata(
   props: PageProps<"/services/[slug]">,
 ): Promise<Metadata> {
   const { slug } = await props.params;
-  const event = await queryEventBySlug(slug);
+  const event = await getEventBySlug(slug);
   if (!event) return { title: "Event Not Found" };
 
   return {
@@ -55,34 +51,33 @@ async function ServiceDetailsContent({
   params: PageProps<"/services/[slug]">["params"];
 }) {
   const { slug } = await params;
-  const event = await queryEventBySlug(slug);
+  const event = await getEventBySlug(slug);
   if (!event) notFound();
 
-  const { label: dateLabel } = getEventDate(event);
-  const timeLabel = getEventTime(event);
+  const { label: dateLabel } = getEventDate(
+    event as { startsAt?: string; endsAt?: string },
+  );
+  const timeLabel = getEventTime(
+    event as { startsAt?: string; endsAt?: string },
+  );
   const locationName = event.venue || DEFAULT_LOCATION;
   const registerHref = event.slug
     ? (`/services/${event.slug}/register` as Route)
     : undefined;
 
-  const bannerUrl = event.bannerImage
-    ? urlFor(event.bannerImage)
-        .width(1600)
-        .height(800)
-        .auto("format")
-        .quality(85)
-        .url()
-    : null;
-  const bannerAlt = event.bannerImage?.alt || event.title || "Project banner";
-  const registrationState = getRegistrationState(event);
+  const registrationState = getRegistrationState(
+    event as {
+      registrationEnabled?: boolean;
+      registrationClosesAt?: string | undefined;
+      capacity?: number | undefined;
+    },
+  );
   const canRegister =
     Boolean(registerHref) && registrationState === "open" && !event.isCancelled;
 
   const eyebrowLabel = event.isCancelled
     ? `Cancelled · ${dateLabel}`
-    : event.expression?.title
-      ? `${event.expression.title} · ${dateLabel}`
-      : `Special Event · ${dateLabel}`;
+    : `Special Event · ${dateLabel}`;
 
   const mapHref =
     event.location?.mapProvider && event.location.mapProvider !== "none"
@@ -102,7 +97,7 @@ async function ServiceDetailsContent({
       <QuickHero
         eyebrow={eyebrowLabel}
         title={event.title}
-        description={event.summary ?? ""}
+        description={event.summary}
         metaCard={{
           variant: "shadow",
           items: [
@@ -126,23 +121,7 @@ async function ServiceDetailsContent({
                 }
               : undefined,
         }}
-        footer={
-          bannerUrl
-            ? {
-                src: bannerUrl,
-                alt: bannerAlt,
-                badge: (
-                  <>
-                    <GoFlame size={13} className="text-primary" />
-                    {event.registrationEnabled
-                      ? "Registration Ongoing"
-                      : "Gathering"}
-                  </>
-                ),
-                title: bannerAlt,
-              }
-            : undefined
-        }
+        footer={undefined}
       />
 
       <section className="bg-secondary py-12 md:py-16">
@@ -161,7 +140,7 @@ async function ServiceDetailsContent({
 
               <FrameDescription className="text-foreground/85 mt-5 space-y-4 text-sm leading-relaxed sm:text-base">
                 {event.about && event.about.length > 0 ? (
-                  event.about.map((item, idx) => <p key={idx}>{item}</p>)
+                  event.about.map((item) => <p key={item}>{item}</p>)
                 ) : (
                   <p>{event.summary}</p>
                 )}
@@ -212,6 +191,24 @@ async function ServiceDetailsContent({
                   </div>
                 </div>
 
+                <div className="mb-4">
+                  <p className="text-muted-foreground font-mono text-[10px] tracking-[0.14em] uppercase">
+                    Capacity
+                  </p>
+                  <div className="mt-1 flex items-baseline justify-between gap-4">
+                    <span className="text-foreground font-serif text-2xl font-extrabold tabular-nums">
+                      {event.capacity === null
+                        ? "Unlimited"
+                        : `${event.registeredCount} / ${event.capacity}`}
+                    </span>
+                    {event.capacity !== null && event.capacityReached && (
+                      <span className="rounded border border-amber-200/30 bg-amber-50/50 px-2 py-0.5 text-xs font-bold text-amber-700">
+                        Fully booked
+                      </span>
+                    )}
+                  </div>
+                </div>
+
                 {canRegister && registerHref ? (
                   <Button
                     size="lg"
@@ -220,7 +217,7 @@ async function ServiceDetailsContent({
                     className="w-full"
                   >
                     <TicketIcon className="size-4" aria-hidden="true" />
-                    <span>Claim Spot — {event.title}</span>
+                    <span>Claim Spot</span>
                   </Button>
                 ) : (
                   registrationState !== "none" && (

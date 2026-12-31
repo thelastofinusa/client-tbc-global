@@ -2,8 +2,10 @@ import { and, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "~/db";
 import { eventRegistrations } from "~/db/schema";
+import { getEventBySlug } from "~/lib/dashboard/data";
+import { rateLimitDb } from "~/lib/rate-limiter";
+import { verifyTurnstileToken } from "~/lib/turnstile";
 import { eventRegistrationSchema } from "~/lib/validators/event-registration";
-import { queryEventBySlug } from "~/sanity/queries/event.query";
 
 function generateTicketCode() {
   return `TBCG-${Date.now().toString(36).toUpperCase()}-${Math.random()
@@ -32,10 +34,30 @@ export async function POST(
       );
     }
 
-    const { fullName, email, phone, partySize, answers } = validation.data;
+    const { fullName, email, phone, partySize, answers, turnstileToken } =
+      validation.data;
     const normalizedEmail = email.toLowerCase();
 
-    const event = await queryEventBySlug(slug);
+    const turnstile = await verifyTurnstileToken(turnstileToken);
+    if (!turnstile.success) {
+      return NextResponse.json(
+        { error: turnstile.error ?? "Security check failed." },
+        { status: 400 },
+      );
+    }
+
+    const rl = await rateLimitDb(`event-register:${slug}:${normalizedEmail}`, {
+      limit: 5,
+      windowMs: 60 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many registration attempts. Try again later." },
+        { status: 429 },
+      );
+    }
+
+    const event = await getEventBySlug(slug);
     if (!event) {
       return NextResponse.json({ error: "Event not found" }, { status: 404 });
     }
@@ -64,13 +86,21 @@ export async function POST(
       }
     }
 
+    const now = new Date();
+    if (new Date(event.endsAt) <= now) {
+      return NextResponse.json(
+        { error: "Registration has closed for this event." },
+        { status: 400 },
+      );
+    }
+
     const result = await db.transaction(async (tx) => {
       const [existing] = await tx
         .select({ id: eventRegistrations.id })
         .from(eventRegistrations)
         .where(
           and(
-            eq(eventRegistrations.eventId, event._id),
+            eq(eventRegistrations.eventId, event.id),
             eq(eventRegistrations.email, normalizedEmail),
           ),
         );
@@ -88,7 +118,7 @@ export async function POST(
         .from(eventRegistrations)
         .where(
           and(
-            eq(eventRegistrations.eventId, event._id),
+            eq(eventRegistrations.eventId, event.id),
             eq(eventRegistrations.status, "registered"),
           ),
         );
@@ -103,9 +133,9 @@ export async function POST(
       const [registration] = await tx
         .insert(eventRegistrations)
         .values({
-          eventId: event._id,
-          eventTitle: event.title?.trim() || "Event",
-          eventStartsAt: event.startsAt ? new Date(event.startsAt) : null,
+          eventId: event.id,
+          eventTitle: event.title,
+          eventStartsAt: new Date(event.startsAt),
           fullName,
           email: normalizedEmail,
           phone: phone?.trim() || null,
@@ -113,6 +143,7 @@ export async function POST(
           status,
           ticketCode: generateTicketCode(),
           answers: answers ?? {},
+          consentAt: new Date(),
         })
         .returning();
 

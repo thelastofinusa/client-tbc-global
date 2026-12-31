@@ -21,6 +21,10 @@ export const eventRegistrationSchema = z.object({
     .min(1, "At least 1 person is required.")
     .max(10, "Party size must be at most 10."),
   answers: z.record(z.string(), z.string()).optional(),
+  consent: z.literal(true, {
+    error: "Please accept the Privacy Notice to continue.",
+  }),
+  turnstileToken: z.string().optional(),
 });
 
 export type EventRegistrationInput = z.infer<typeof eventRegistrationSchema>;

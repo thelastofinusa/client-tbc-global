@@ -8,6 +8,7 @@ import { IoNotificationsOutline } from "react-icons/io5";
 import { LuBadgeCheck, LuScanQrCode } from "react-icons/lu";
 import {
   MdHistory,
+  MdOutlineChurch,
   MdOutlineFactCheck,
   MdOutlineNaturePeople,
 } from "react-icons/md";
@@ -29,6 +30,7 @@ export type DashboardNavItemType = {
   href: Route;
   icon: ComponentType<{ className?: string }>;
   roleLabels?: Partial<Record<string, string>>;
+  hidden?: boolean;
   description: string;
   alternates: {
     canonical: string;
@@ -105,13 +107,22 @@ export const dashboardNav: DashboardNavGroup[] = [
         alternates: { canonical: "/dashboard/attendance" },
       },
       {
-        label: "Services & Events",
+        label: "Church Services",
         section: "services",
         href: "/dashboard/services",
+        icon: MdOutlineChurch,
+        description:
+          "Schedule and manage weekly services and ministry gatherings.",
+        alternates: { canonical: "/dashboard/services" },
+      },
+      {
+        label: "Events & Gathering",
+        section: "events",
+        href: "/dashboard/events",
         icon: HiCalendarDays,
         description:
-          "Schedule and manage weekly services, special gatherings, and ministry events.",
-        alternates: { canonical: "/dashboard/services" },
+          "Create, update, and delete special events. Manage registrations and check-in.",
+        alternates: { canonical: "/dashboard/events" },
       },
     ],
   },
@@ -181,6 +192,7 @@ export const dashboardAuxiliaryNav: DashboardNavItemType[] = [
     section: "visitors",
     href: "/dashboard/visitors",
     icon: MdOutlineNaturePeople,
+    hidden: process.env.NODE_ENV === "production",
     description: "Manage first-timers and guests, convert visitors to members.",
     alternates: { canonical: "/dashboard/visitors" },
   },
@@ -189,6 +201,7 @@ export const dashboardAuxiliaryNav: DashboardNavItemType[] = [
     section: "reports",
     href: "/dashboard/reports",
     icon: VscReport,
+    hidden: process.env.NODE_ENV === "production",
     description: "View attendance, giving, and membership reports.",
     alternates: { canonical: "/dashboard/reports" },
   },
@@ -205,7 +218,9 @@ export const dashboardAuxiliaryNav: DashboardNavItemType[] = [
 
 /** Links surfaced in the dashboard account dropdown, gated by role. */
 export const dashboardHeaderLinks: DashboardNavItemType[] =
-  dashboardAuxiliaryNav.filter((item) => item.section !== "notifications");
+  dashboardAuxiliaryNav.filter(
+    (item) => item.section !== "notifications" && !item.hidden,
+  );
 
 export const dashboardNavData = (href: Route) =>
   [
@@ -217,7 +232,9 @@ export function navForRole(role: Role): DashboardNavGroup[] {
   return dashboardNav
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => canAccess(role, item.section)),
+      items: group.items.filter(
+        (item) => !item.hidden && canAccess(role, item.section),
+      ),
     }))
     .filter((group) => group.items.length > 0);
 }

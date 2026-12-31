@@ -22,6 +22,7 @@ import type { CheckInResult, IssueCodeResult } from "./checkin";
 import {
   issueCode,
   isValidCode,
+  isWithinCheckInWindow,
   lagosDate,
   newTokenSalt,
 } from "./checkin-server";
@@ -88,7 +89,7 @@ export async function issueCheckInCode(
 
   const service = await getServiceById(serviceId);
   if (!service) {
-    return { ok: false, message: "That service no longer exists in Sanity." };
+    return { ok: false, message: "That service no longer exists." };
   }
 
   if (!service.attendanceEnabled) {
@@ -100,6 +101,17 @@ export async function issueCheckInCode(
 
   await closeExpiredSessions();
   const settings = await getAppSettings();
+  const windowCheck = isWithinCheckInWindow({
+    weekday: service.weekday,
+    startTime: service.startTime,
+    endTime: service.endTime,
+    opensBeforeMinutes: settings.windowOpensBeforeMinutes,
+    closesAfterMinutes: settings.windowClosesAfterMinutes,
+  });
+  if (!windowCheck.allowed) {
+    return { ok: false, message: windowCheck.reason };
+  }
+
   const session = await openSession({
     sourceType: "service",
     sourceId: service.id,
@@ -197,6 +209,30 @@ export async function submitCheckIn(input: {
     };
   }
 
+  const service =
+    session.sourceType === "service"
+      ? await getServiceById(session.sourceId)
+      : null;
+
+  if (session.sourceType === "service" && service) {
+    if (!service.attendanceEnabled) {
+      return {
+        status: "error",
+        message: "Attendance tracking is not enabled for this service.",
+      };
+    }
+    const windowCheck = isWithinCheckInWindow({
+      weekday: service.weekday,
+      startTime: service.startTime,
+      endTime: service.endTime,
+      opensBeforeMinutes: settings.windowOpensBeforeMinutes,
+      closesAfterMinutes: settings.windowClosesAfterMinutes,
+    });
+    if (!windowCheck.allowed) {
+      return { status: "error", message: windowCheck.reason };
+    }
+  }
+
   const inserted = await db
     .insert(attendanceRecords)
     .values({
@@ -207,11 +243,6 @@ export async function submitCheckIn(input: {
     })
     .onConflictDoNothing()
     .returning({ id: attendanceRecords.id });
-
-  const service =
-    session.sourceType === "service"
-      ? await getServiceById(session.sourceId)
-      : null;
 
   revalidatePath("/dashboard", "layout");
 

@@ -15,6 +15,7 @@ import {
   FrameTitle,
 } from "~/components/reui/frame";
 import { Button } from "~/components/shadcn/button";
+import { Checkbox } from "~/components/shadcn/checkbox";
 import {
   Field,
   FieldError,
@@ -37,6 +38,7 @@ import { Textarea } from "~/components/shadcn/textarea";
 import { toast } from "~/components/shadcn/toast";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
+import { TurnstileWidget } from "~/components/shared/turnstile";
 import { eventRegistrationSchema } from "~/lib/validators/event-registration";
 
 type EventFormValues = z.infer<typeof eventRegistrationSchema>;
@@ -67,6 +69,9 @@ export default function EventRegisterClient() {
 
   const [result, setResult] = React.useState<RegistrationResult | null>(null);
   const [notes, setNotes] = React.useState("");
+  const [turnstileToken, setTurnstileToken] = React.useState<string | null>(
+    null,
+  );
 
   const form = useForm<EventFormValues>({
     resolver: zodResolver(eventRegistrationSchema),
@@ -76,6 +81,7 @@ export default function EventRegisterClient() {
       phone: "",
       partySize: 1,
       answers: {},
+      consent: false as unknown as true,
     },
   });
 
@@ -90,6 +96,7 @@ export default function EventRegisterClient() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             ...values,
+            turnstileToken: turnstileToken ?? undefined,
             answers: notes.trim()
               ? { ...values.answers, notes: notes.trim() }
               : values.answers,
@@ -325,6 +332,47 @@ export default function EventRegisterClient() {
                     Optional. Shared with the event team.
                   </p>
                 </Field>
+                <Controller
+                  control={form.control}
+                  name="consent"
+                  render={({ field, fieldState }) => (
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex items-start gap-2.5">
+                        <Checkbox
+                          id="registration-consent"
+                          checked={Boolean(field.value)}
+                          onCheckedChange={(val) =>
+                            field.onChange(Boolean(val))
+                          }
+                          disabled={isSubmitting}
+                          className="mt-0.5"
+                        />
+                        <label
+                          htmlFor="registration-consent"
+                          className="text-muted-foreground cursor-pointer text-xs leading-relaxed"
+                        >
+                          I accept the{" "}
+                          <Link
+                            href="/privacy"
+                            className="text-foreground hover:text-primary font-medium underline underline-offset-4 transition-colors"
+                            target="_blank"
+                          >
+                            Privacy Notice
+                          </Link>{" "}
+                          and consent to its terms.
+                        </label>
+                      </div>
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </div>
+                  )}
+                />
+
+                <TurnstileWidget
+                  onVerify={setTurnstileToken}
+                  onExpire={() => setTurnstileToken(null)}
+                />
               </FieldGroup>
 
               <Button

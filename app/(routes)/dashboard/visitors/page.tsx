@@ -36,7 +36,7 @@ async function Content() {
         title={navItem?.label as string}
         description={navItem?.description as string}
       />
-      <div className="mx-auto max-w-7xl py-6">
+      <div className="mx-auto max-w-7xl">
         <VisitorsManager visitors={visitors} sessions={sessions} />
       </div>
     </React.Fragment>

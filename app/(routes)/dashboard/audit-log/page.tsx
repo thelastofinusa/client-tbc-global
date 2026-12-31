@@ -75,7 +75,7 @@ async function Content(props: { searchParams: SearchParams }) {
         description={navItem?.description as string}
       />
 
-      <div className="mx-auto max-w-7xl py-6">
+      <div className="mx-auto max-w-7xl">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <form
             action="/dashboard/audit-log"

@@ -37,7 +37,7 @@ async function Content() {
         description={navItem?.description as string}
       />
 
-      <div className="mx-auto max-w-7xl py-6">
+      <div className="mx-auto max-w-7xl">
         <div className="mb-8 grid gap-6 md:grid-cols-4">
           <StatCard
             label="Total Sponsors"
@@ -67,7 +67,7 @@ async function Content() {
         </div>
 
         {supporters.length === 0 ? (
-          <div className="py-12 text-center">
+          <div className="text-center">
             <p className="text-muted-foreground">
               No sponsors found. Sponsors can sign up on the website.
             </p>

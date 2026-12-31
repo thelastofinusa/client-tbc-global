@@ -1,19 +1,27 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { db } from "~/db";
 import {
   appSettings,
+  eventRegistrations,
+  events,
   memberNotes,
   members,
   notifications,
+  services,
   supporterPayments,
   supporters,
   user as userTable,
 } from "~/db/schema";
+import { rateLimitDb } from "~/lib/rate-limiter";
+import { verifyTurnstileToken } from "~/lib/turnstile";
+import { type EventInput, eventSchema } from "~/lib/validators/event";
 import { memberNoteSchema } from "~/lib/validators/member-note";
+import { type ServiceInput, serviceSchema } from "~/lib/validators/service";
+import { supporterPledgeSchema } from "~/lib/validators/supporter";
 import { sendEmail } from "../email";
 import { requireAccess, requireAuth, requireSuperAdmin } from "./access";
 import {
@@ -24,7 +32,7 @@ import {
 import { PREVIEW_COOKIE } from "./preview";
 import { makeReferenceCode } from "./reference";
 import { ROLES } from "./roles";
-import { audit, notifyUsers } from "./side-effects";
+import { audit, notifyRoles, notifyUsers } from "./side-effects";
 import type {
   MemberNote,
   MemberStatus,
@@ -425,6 +433,411 @@ export async function confirmSupporter(input: {
   return { success: true };
 }
 
+/* ─────────────────────────────────────────────────────────────
+ * Events (Neon). Super admin only.
+ * ───────────────────────────────────────────────────────────── */
+
+function revalidateEvents() {
+  revalidatePath("/dashboard/events");
+  revalidatePath("/");
+}
+
+function slugify(title: string): string {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 96);
+}
+
+/** Create a new event. Super admin only. */
+export async function createEvent(input: EventInput) {
+  const viewer = await requireSuperAdmin();
+
+  const parsed = eventSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message || "Invalid event data.");
+  }
+  const data = parsed.data;
+
+  if (new Date(data.endsAt) < new Date(data.startsAt)) {
+    throw new Error("End time must be after or equal to the start time.");
+  }
+
+  const baseSlug = data.slug?.trim() || slugify(data.title);
+  let slug = baseSlug;
+  for (let suffix = 2; suffix <= 20; suffix++) {
+    const [existing] = await db
+      .select({ id: events.id })
+      .from(events)
+      .where(eq(events.slug, slug))
+      .limit(1);
+    if (!existing) break;
+    slug = `${baseSlug.slice(0, 90)}-${suffix}`;
+  }
+
+  const [row] = await db
+    .insert(events)
+    .values({
+      title: data.title,
+      slug,
+      summary: data.summary,
+      expression: data.expression || null,
+      startsAt: new Date(data.startsAt),
+      endsAt: new Date(data.endsAt),
+      venue: data.venue,
+      location: data.location ?? null,
+      registrationEnabled: data.registrationEnabled ?? false,
+      registrationClosesAt: data.registrationClosesAt
+        ? new Date(data.registrationClosesAt)
+        : null,
+      capacity: data.capacity ?? null,
+      about: data.about ?? null,
+      bannerImage: data.bannerImage ?? null,
+      featured: data.featured ?? false,
+      isCancelled: data.isCancelled ?? false,
+    })
+    .returning();
+
+  await audit({
+    actorId: viewer.id,
+    action: "event.created",
+    targetType: "event",
+    targetId: row.id,
+    meta: { title: row.title, slug: row.slug },
+  });
+  revalidateEvents();
+  return { success: true, id: row.id };
+}
+
+/** Update an existing event. Super admin only. */
+export async function updateEvent(id: string, input: Partial<EventInput>) {
+  const viewer = await requireSuperAdmin();
+
+  const parsed = eventSchema.partial().safeParse(input);
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message || "Invalid event data.");
+  }
+  const data = parsed.data;
+
+  const [existing] = await db
+    .select()
+    .from(events)
+    .where(eq(events.id, id))
+    .limit(1);
+  if (!existing) {
+    throw new Error("That event no longer exists.");
+  }
+
+  if (data.startsAt && data.endsAt) {
+    if (new Date(data.endsAt) < new Date(data.startsAt)) {
+      throw new Error("End time must be after or equal to the start time.");
+    }
+  } else if (data.startsAt && !data.endsAt) {
+    if (new Date(data.startsAt) > existing.endsAt) {
+      throw new Error("End time must be after or equal to the start time.");
+    }
+  } else if (!data.startsAt && data.endsAt) {
+    if (new Date(data.endsAt) < existing.startsAt) {
+      throw new Error("End time must be after or equal to the start time.");
+    }
+  }
+
+  if (data.slug && data.slug !== existing.slug) {
+    const [collision] = await db
+      .select({ id: events.id })
+      .from(events)
+      .where(eq(events.slug, data.slug))
+      .limit(1);
+    if (collision) {
+      throw new Error("An event with this slug already exists.");
+    }
+  }
+
+  await db
+    .update(events)
+    .set({
+      ...(data.title !== undefined && { title: data.title }),
+      ...(data.slug !== undefined && { slug: data.slug }),
+      ...(data.summary !== undefined && { summary: data.summary }),
+      ...(data.expression !== undefined && {
+        expression: data.expression || null,
+      }),
+      ...(data.startsAt !== undefined && { startsAt: new Date(data.startsAt) }),
+      ...(data.endsAt !== undefined && { endsAt: new Date(data.endsAt) }),
+      ...(data.venue !== undefined && { venue: data.venue }),
+      ...(data.location !== undefined && { location: data.location }),
+      ...(data.registrationEnabled !== undefined && {
+        registrationEnabled: data.registrationEnabled,
+      }),
+      ...(data.registrationClosesAt !== undefined && {
+        registrationClosesAt: data.registrationClosesAt
+          ? new Date(data.registrationClosesAt)
+          : null,
+      }),
+      ...(data.capacity !== undefined && { capacity: data.capacity }),
+      ...(data.about !== undefined && { about: data.about }),
+      ...(data.bannerImage !== undefined && { bannerImage: data.bannerImage }),
+      ...(data.featured !== undefined && { featured: data.featured }),
+      ...(data.isCancelled !== undefined && { isCancelled: data.isCancelled }),
+    })
+    .where(eq(events.id, id));
+
+  await audit({
+    actorId: viewer.id,
+    action: "event.updated",
+    targetType: "event",
+    targetId: id,
+    meta: { keys: Object.keys(data) },
+  });
+  revalidateEvents();
+  return { success: true };
+}
+
+/** Delete an event. Super admin only. Blocks if registrations exist. */
+export async function deleteEvent(id: string) {
+  const viewer = await requireSuperAdmin();
+
+  const [existing] = await db
+    .select({ id: events.id, title: events.title })
+    .from(events)
+    .where(eq(events.id, id))
+    .limit(1);
+  if (!existing) {
+    throw new Error("That event no longer exists.");
+  }
+
+  const [regCount] = await db
+    .select({ n: count() })
+    .from(eventRegistrations)
+    .where(eq(eventRegistrations.eventId, id));
+  if (Number(regCount?.n ?? 0) > 0) {
+    throw new Error(
+      "Cannot delete an event that has registrations. Cancel or move registrations first.",
+    );
+  }
+
+  await db.delete(events).where(eq(events.id, id));
+
+  await audit({
+    actorId: viewer.id,
+    action: "event.deleted",
+    targetType: "event",
+    targetId: id,
+    meta: { title: existing.title },
+  });
+  revalidateEvents();
+  return { success: true };
+}
+
+/* ─────────────────────────────────────────────────────────────
+ * Services (Neon). Super admin only.
+ * ───────────────────────────────────────────────────────────── */
+
+function revalidateServices() {
+  revalidatePath("/dashboard/services");
+  revalidatePath("/"); // public counters
+}
+
+function slugifyService(title: string): string {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 96);
+}
+
+/** Create a new service. Super admin only. */
+export async function createService(input: ServiceInput) {
+  const viewer = await requireSuperAdmin();
+
+  const parsed = serviceSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message || "Invalid service data.");
+  }
+  const data = parsed.data;
+
+  if (data.endTime <= data.startTime) {
+    throw new Error("End time must be after the start time.");
+  }
+
+  const slug = data.slug || slugifyService(data.title);
+
+  const [existing] = await db
+    .select({ id: services.id })
+    .from(services)
+    .where(eq(services.slug, slug))
+    .limit(1);
+  if (existing) {
+    throw new Error("A service with this slug already exists.");
+  }
+
+  const [row] = await db
+    .insert(services)
+    .values({
+      title: data.title,
+      slug,
+      description: data.description ?? null,
+      weekday: data.weekday,
+      startTime: data.startTime,
+      endTime: data.endTime,
+      location: data.location ?? null,
+      featured: data.featured ?? false,
+      attendanceEnabled: data.attendanceEnabled ?? true,
+      isActive: data.isActive ?? true,
+      order: data.order ?? 1,
+    })
+    .returning();
+
+  await audit({
+    actorId: viewer.id,
+    action: "service.created",
+    targetType: "service",
+    targetId: row.id,
+    meta: { title: row.title, slug: row.slug },
+  });
+  revalidateServices();
+  return { success: true, id: row.id };
+}
+
+/** Update an existing service. Super admin only. */
+export async function updateService(id: string, input: Partial<ServiceInput>) {
+  const viewer = await requireSuperAdmin();
+
+  const parsed = serviceSchema.partial().safeParse(input);
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message || "Invalid service data.");
+  }
+  const data = parsed.data;
+
+  const [existing] = await db
+    .select()
+    .from(services)
+    .where(eq(services.id, id))
+    .limit(1);
+  if (!existing) {
+    throw new Error("That service no longer exists.");
+  }
+
+  if (data.startTime && data.endTime && data.endTime <= data.startTime) {
+    throw new Error("End time must be after the start time.");
+  }
+
+  if (data.slug && data.slug !== existing.slug) {
+    const [collision] = await db
+      .select({ id: services.id })
+      .from(services)
+      .where(eq(services.slug, data.slug))
+      .limit(1);
+    if (collision) {
+      throw new Error("A service with this slug already exists.");
+    }
+  }
+
+  await db
+    .update(services)
+    .set({
+      ...(data.title !== undefined && { title: data.title }),
+      ...(data.slug !== undefined && { slug: data.slug }),
+      ...(data.description !== undefined && { description: data.description }),
+      ...(data.weekday !== undefined && { weekday: data.weekday }),
+      ...(data.startTime !== undefined && { startTime: data.startTime }),
+      ...(data.endTime !== undefined && { endTime: data.endTime }),
+      ...(data.location !== undefined && { location: data.location }),
+      ...(data.featured !== undefined && { featured: data.featured }),
+      ...(data.attendanceEnabled !== undefined && {
+        attendanceEnabled: data.attendanceEnabled,
+      }),
+      ...(data.isActive !== undefined && { isActive: data.isActive }),
+      ...(data.order !== undefined && { order: data.order }),
+    })
+    .where(eq(services.id, id));
+
+  await audit({
+    actorId: viewer.id,
+    action: "service.updated",
+    targetType: "service",
+    targetId: id,
+    meta: { keys: Object.keys(data) },
+  });
+  revalidateServices();
+  return { success: true };
+}
+
+/** Delete a service. Super admin only. */
+export async function deleteService(id: string) {
+  const viewer = await requireSuperAdmin();
+
+  const [existing] = await db
+    .select({ id: services.id, title: services.title })
+    .from(services)
+    .where(eq(services.id, id))
+    .limit(1);
+  if (!existing) {
+    throw new Error("That service no longer exists.");
+  }
+
+  await db.delete(services).where(eq(services.id, id));
+
+  await audit({
+    actorId: viewer.id,
+    action: "service.deleted",
+    targetType: "service",
+    targetId: id,
+    meta: { title: existing.title },
+  });
+  revalidateServices();
+  return { success: true };
+}
+
+/** Mark an event registration as present via QR scan (separate from attendance). */
+export async function markEventRegistrationCheckedIn(input: {
+  ticketCode: string;
+  eventId: string;
+  method?: "scan" | "manual";
+}) {
+  const viewer = await requireAccess("events");
+
+  const [registration] = await db
+    .select()
+    .from(eventRegistrations)
+    .where(eq(eventRegistrations.ticketCode, input.ticketCode))
+    .limit(1);
+  if (!registration) {
+    throw new Error("Invalid ticket code.");
+  }
+  if (registration.eventId !== input.eventId) {
+    throw new Error("Ticket code does not belong to this event.");
+  }
+  if (registration.checkedInAt) {
+    throw new Error("Already checked in.");
+  }
+
+  await db
+    .update(eventRegistrations)
+    .set({
+      checkedInAt: new Date(),
+      checkInMethod: input.method ?? "scan",
+      checkedInBy: viewer.id,
+    })
+    .where(eq(eventRegistrations.id, registration.id));
+
+  await audit({
+    actorId: viewer.id,
+    action: "event.registration_checked_in",
+    targetType: "event_registration",
+    targetId: registration.id,
+    meta: { ticketCode: input.ticketCode, eventId: input.eventId },
+  });
+  revalidateEvents();
+  return { success: true };
+}
+
+/* ─────────────────────────────────────────────────────────────
+ * Settings (super admin only) and notifications
+ * ───────────────────────────────────────────────────────────── */
 export async function setSupporterStatus(
   id: string,
   status: "pledged" | "declined" | "cancelled",
@@ -543,12 +956,42 @@ export async function createSupporterPledge(input: {
   projectId?: string;
   projectTitle?: string;
   notes?: string;
+  company?: string;
+  consent?: boolean;
+  turnstileToken?: string;
 }) {
-  const fullName = input.fullName.trim();
-  const email = input.email.trim().toLowerCase();
-  if (!fullName || !email) throw new Error("Name and email are required.");
-  if (input.type === "sponsor" && !input.projectId) {
+  // Honeypot: bots fill hidden company field.
+  if (input.company && input.company.trim().length > 0) {
+    throw new Error("Submission rejected.");
+  }
+
+  const turnstile = await verifyTurnstileToken(input.turnstileToken);
+  if (!turnstile.success) {
+    throw new Error(turnstile.error ?? "Security check failed.");
+  }
+
+  const parsed = supporterPledgeSchema.safeParse({
+    ...input,
+    consent: input.consent ?? false,
+  });
+  if (!parsed.success) {
+    throw new Error(
+      parsed.error.issues[0]?.message ?? "Please check the form fields.",
+    );
+  }
+
+  const fullName = parsed.data.fullName;
+  const email = parsed.data.email.toLowerCase();
+  if (parsed.data.type === "sponsor" && !parsed.data.projectId) {
     throw new Error("Choose the project this sponsor supports.");
+  }
+
+  const rl = await rateLimitDb(`pledge:${email}`, {
+    limit: 5,
+    windowMs: 60 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    throw new Error("Too many pledge requests. Please try again later.");
   }
 
   const settings = await getAppSettings();
@@ -558,31 +1001,111 @@ export async function createSupporterPledge(input: {
       const [row] = await db
         .insert(supporters)
         .values({
-          type: input.type,
-          projectId: input.projectId ?? null,
-          projectTitle: input.projectTitle ?? null,
+          type: parsed.data.type,
+          projectId: parsed.data.projectId ?? null,
+          projectTitle: parsed.data.projectTitle ?? null,
           fullName,
           email,
-          phone: input.phone?.trim() || null,
-          plan: (input.plan as SupporterPlan) ?? "monthly",
+          phone: parsed.data.phone?.trim() || null,
+          plan: (parsed.data.plan as SupporterPlan) ?? "monthly",
           referenceCode: makeReferenceCode(
             settings.referencePrefix,
-            input.type,
+            parsed.data.type,
           ),
           status: "pledged",
           source: "web",
           supportingSince: null,
+          consentAt: new Date(),
         })
-        .returning({ id: supporters.id });
+        .returning({
+          id: supporters.id,
+          referenceCode: supporters.referenceCode,
+        });
+
+      if (!row) throw new Error("Could not create the pledge.");
 
       await audit({
         actorId: null,
         action: "supporter.pledged",
         targetType: "supporter",
-        targetId: row?.id,
+        targetId: row.id,
       });
+
+      // --- Notify admins (in-app + email) -----------------------------------
+
+      await notifyRoles(["super_admin", "admin"], {
+        type: "pledge",
+        title: "New pledge received",
+        body: `${fullName} (${
+          input.type
+        }) pledged ${input.projectTitle ? `for "${input.projectTitle}"` : ""}. Reference: ${row.referenceCode}`,
+        href:
+          input.type === "partner"
+            ? "/dashboard/partners"
+            : "/dashboard/sponsors",
+      });
+
+      const notifyEmails = (settings.notifyEmails ?? []).filter(Boolean);
+      const pledgeTypeLabel =
+        input.type === "sponsor" ? "Sponsorship" : "Partnership";
+      for (const notifyEmail of notifyEmails) {
+        try {
+          await sendEmail({
+            to: notifyEmail,
+            template: "new-pledge",
+            subject: `New ${pledgeTypeLabel} pledge — ${row.referenceCode}`,
+            html: `
+              <p>A new <strong>${pledgeTypeLabel.toLowerCase()}</strong> pledge has been received.</p>
+              <p><strong>Name:</strong> ${fullName}</p>
+              <p><strong>Email:</strong> ${email}</p>
+              <p><strong>Phone:</strong> ${input.phone || "—"}</p>
+              <p><strong>Type:</strong> ${input.type}</p>
+              <p><strong>Project:</strong> ${input.projectTitle || "—"}</p>
+              <p><strong>Plan:</strong> ${(input.plan as SupporterPlan) ?? "monthly"}</p>
+              <p><strong>Reference code:</strong> ${row.referenceCode}</p>
+              <p><strong>Notes:</strong> ${input.notes || "—"}</p>
+            `,
+            relatedType: "supporter",
+            relatedId: row.id,
+          });
+        } catch {
+          // Email failure must not block the pledge creation.
+        }
+      }
+
+      // --- Follow-up email to the supporter (bank details + instructions) ---
+
+      try {
+        await sendEmail({
+          to: email,
+          template: "pledge-followup",
+          subject: `Thank you for your ${pledgeTypeLabel.toLowerCase()} pledge — next steps`,
+          html: `
+            <p>Hello ${fullName},</p>
+            <p>Thank you for your ${pledgeTypeLabel.toLowerCase()} pledge.</p>
+            <p>Your reference code is <strong>${row.referenceCode}</strong> — please use this as the <strong>remark</strong> when you make your payment.</p>
+            <p><strong>Bank details:</strong></p>
+            <ul>
+              <li>Bank: ${settings.bankName || "—"}</li>
+              <li>Account name: ${settings.bankAccountName || "—"}</li>
+              <li>Account number: ${settings.bankAccountNumber || "—"}</li>
+            </ul>
+            <p><strong>What to do next:</strong></p>
+            <ul>
+              <li>Make your payment to the account above using <strong>${row.referenceCode}</strong> as the remark.</li>
+              <li>Send your payment receipt/screenshot to our WhatsApp contact, or call the number linked to your account.</li>
+            </ul>
+            <p>Once we verify your payment, your pledge will be confirmed. If you have any questions, please reach out.</p>
+          `,
+          relatedType: "supporter",
+          relatedId: row.id,
+        });
+      } catch {
+        // Email failure must not block the pledge creation.
+      }
+
       revalidateSupporters();
-      return { success: true };
+      return { success: true, referenceCode: row.referenceCode };
     } catch (err) {
       if (attempt === 2 || !String(err).includes("reference_code")) throw err;
     }

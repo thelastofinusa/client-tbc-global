@@ -28,6 +28,7 @@ import { NotFoundComp } from "~/components/shared/not-found";
 import { urlFor } from "~/sanity/lib/image";
 import type { ProjectQueryResult } from "~/sanity/queries/project.query";
 import { QuickHero, QuickHeroSkeleton } from "../../_components/quick-hero";
+import { SponsorProjectDialog } from "./_components/sponsor-dialog";
 
 const STATUS_LABELS: Record<
   NonNullable<ProjectQueryResult["status"]>,
@@ -218,14 +219,27 @@ function ProjectAside({
           </FramePanel>
 
           <FrameFooter className="flex-row gap-2 p-2">
-            <Button
-              nativeButton={false}
-              render={<Link href={partnerHref} />}
-              className="flex-1"
-            >
-              <span>Support Project</span>
-              <ArrowUpRightIcon size={16} />
-            </Button>
+            {project.slug ? (
+              <SponsorProjectDialog
+                projectSlug={project.slug}
+                projectTitle={project.title ?? "This Project"}
+                trigger={
+                  <Button type="button" className="flex-1">
+                    <span>Sponsor this project</span>
+                    <ArrowUpRightIcon size={16} />
+                  </Button>
+                }
+              />
+            ) : (
+              <Button
+                nativeButton={false}
+                render={<Link href={partnerHref} />}
+                className="flex-1"
+              >
+                <span>Sponsor this project</span>
+                <ArrowUpRightIcon size={16} />
+              </Button>
+            )}
 
             <Button
               variant="outline"

@@ -37,6 +37,7 @@ import {
 import { Separator } from "~/components/shadcn/separator";
 import { toast } from "~/components/shadcn/toast";
 import { Eyebrow } from "~/components/shared/eyebrow";
+import { TurnstileWidget } from "~/components/shared/turnstile";
 import { copyByType, type FooterLinkConfig } from "~/constants/auth";
 import { authClient } from "~/lib/auth/client";
 import { buildHref, getDiceBearAvatarUrl, safeNext } from "~/lib/utils";
@@ -226,6 +227,9 @@ export const AuthForm: React.FC<{
 
   const [pending, setPending] = React.useState<AuthMethod | null>(null);
   const [error, setError] = React.useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = React.useState<string | null>(
+    null,
+  );
   const [lastMethod, setLastMethod] = React.useState<AuthMethod | null>(null);
 
   React.useEffect(() => {
@@ -335,16 +339,6 @@ export const AuthForm: React.FC<{
         });
         if (res?.error) throw res.error;
 
-        try {
-          await fetch("/api/email/verification/success", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email }),
-          });
-        } catch (err) {
-          console.error("Failed to send verification success email:", err);
-        }
-
         track("email_verified");
         toast.add({
           type: "success",
@@ -401,12 +395,17 @@ export const AuthForm: React.FC<{
             .join(" ") || "Member";
 
         const email = signUpData.email.trim();
-        const res = await authClient.signUp.email({
-          name: fullName,
-          email,
-          password: signUpData.password,
-          image: getDiceBearAvatarUrl(),
-        });
+        const res = await authClient.signUp.email(
+          {
+            name: fullName,
+            email,
+            password: signUpData.password,
+            image: getDiceBearAvatarUrl(),
+          },
+          turnstileToken
+            ? { headers: { "x-turnstile-token": turnstileToken } }
+            : undefined,
+        );
 
         if (res?.error) throw res.error;
 
@@ -436,11 +435,33 @@ export const AuthForm: React.FC<{
       const signInData = data as SchemaType["sign-in"];
       const email = signInData.email.trim();
 
-      const res = await authClient.signIn.email({
-        email,
-        password: signInData.password,
-      });
-      if (res?.error) throw res.error;
+      const res = await authClient.signIn.email(
+        {
+          email,
+          password: signInData.password,
+        },
+        turnstileToken
+          ? { headers: { "x-turnstile-token": turnstileToken } }
+          : undefined,
+      );
+      if (res?.error) {
+        const errCode = res.error.code;
+        if (errCode === "EMAIL_NOT_VERIFIED") {
+          const otpRes = await authClient.emailOtp.sendVerificationOtp({
+            email,
+            type: "email-verification",
+          });
+          if (otpRes?.error) throw otpRes.error;
+          toast.add({
+            type: "info",
+            title: "Verify your email",
+            description: `We sent a new verification code to ${email}.`,
+          });
+          location.assign(buildVerifyHref(email, next));
+          return;
+        }
+        throw res.error;
+      }
 
       writeLastAuthMethod("email");
       setLastMethod("email");
@@ -771,6 +792,15 @@ export const AuthForm: React.FC<{
                     )}
                   </div>
                 )}
+              />
+            )}
+
+            {(type === "sign-in" ||
+              type === "sign-up" ||
+              (type === "forgot-password" && !isOtpStep)) && (
+              <TurnstileWidget
+                onVerify={setTurnstileToken}
+                onExpire={() => setTurnstileToken(null)}
               />
             )}
 
