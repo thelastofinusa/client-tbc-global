@@ -4,6 +4,7 @@ import { db } from "~/db";
 import { eventRegistrations } from "~/db/schema";
 import { getEventBySlug } from "~/lib/dashboard/data";
 import { rateLimitDb } from "~/lib/rate-limiter";
+import { verifyTurnstileToken } from "~/lib/turnstile";
 import { eventRegistrationSchema } from "~/lib/validators/event-registration";
 
 function generateTicketCode() {
@@ -33,8 +34,17 @@ export async function POST(
       );
     }
 
-    const { fullName, email, phone, partySize, answers } = validation.data;
+    const { fullName, email, phone, partySize, answers, turnstileToken } =
+      validation.data;
     const normalizedEmail = email.toLowerCase();
+
+    const turnstile = await verifyTurnstileToken(turnstileToken);
+    if (!turnstile.success) {
+      return NextResponse.json(
+        { error: turnstile.error ?? "Security check failed." },
+        { status: 400 },
+      );
+    }
 
     const rl = await rateLimitDb(`event-register:${slug}:${normalizedEmail}`, {
       limit: 5,
@@ -133,6 +143,7 @@ export async function POST(
           status,
           ticketCode: generateTicketCode(),
           answers: answers ?? {},
+          consentAt: new Date(),
         })
         .returning();
 

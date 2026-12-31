@@ -22,6 +22,7 @@ import {
 } from "~/components/shadcn/field";
 import { Input } from "~/components/shadcn/input";
 import { Textarea } from "~/components/shadcn/textarea";
+import { TurnstileWidget } from "~/components/shared/turnstile";
 import { createSupporterPledge } from "~/lib/dashboard/actions";
 
 export function SponsorProjectDialog({
@@ -40,6 +41,9 @@ export function SponsorProjectDialog({
   const [notes, setNotes] = React.useState("");
   const [company, setCompany] = React.useState("");
   const [consent, setConsent] = React.useState(false);
+  const [turnstileToken, setTurnstileToken] = React.useState<string | null>(
+    null,
+  );
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [referenceCode, setReferenceCode] = React.useState("");
@@ -53,6 +57,7 @@ export function SponsorProjectDialog({
     setNotes("");
     setCompany("");
     setConsent(false);
+    setTurnstileToken(null);
     setError(null);
     setReferenceCode("");
     setSubmitted(false);
@@ -86,6 +91,7 @@ export function SponsorProjectDialog({
         notes,
         company,
         consent,
+        turnstileToken: turnstileToken ?? undefined,
       });
       setReferenceCode(result?.referenceCode ?? "");
       track("pledge_submitted", {
@@ -272,6 +278,11 @@ export function SponsorProjectDialog({
                     and consent to its terms.
                   </label>
                 </div>
+
+                <TurnstileWidget
+                  onVerify={setTurnstileToken}
+                  onExpire={() => setTurnstileToken(null)}
+                />
 
                 {error && <FieldError>{error}</FieldError>}
 

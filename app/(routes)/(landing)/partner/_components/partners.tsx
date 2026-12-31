@@ -45,6 +45,7 @@ import { Skeleton } from "~/components/shadcn/skeleton";
 import { Textarea } from "~/components/shadcn/textarea";
 import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
+import { TurnstileWidget } from "~/components/shared/turnstile";
 import { siteConfig } from "~/config/site.config";
 import { createSupporterPledge } from "~/lib/dashboard/actions";
 import { getInitials } from "~/lib/utils";
@@ -77,6 +78,9 @@ export const Partners: React.FC<{
   const [notes, setNotes] = React.useState("");
   const [company, setCompany] = React.useState("");
   const [consent, setConsent] = React.useState(false);
+  const [turnstileToken, setTurnstileToken] = React.useState<string | null>(
+    null,
+  );
   const [error, setError] = React.useState<string | null>(null);
   const [submitted, setSubmitted] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
@@ -181,6 +185,7 @@ export const Partners: React.FC<{
         notes,
         company,
         consent,
+        turnstileToken: turnstileToken ?? undefined,
       });
       setReferenceCode(result?.referenceCode ?? "");
       track("pledge_submitted", {
@@ -645,6 +650,11 @@ export const Partners: React.FC<{
                         and consent to its terms.
                       </label>
                     </div>
+
+                    <TurnstileWidget
+                      onVerify={setTurnstileToken}
+                      onExpire={() => setTurnstileToken(null)}
+                    />
 
                     {error && <FieldError>{error}</FieldError>}
 

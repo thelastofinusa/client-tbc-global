@@ -29,6 +29,7 @@ export type DashboardNavItemType = {
   href: Route;
   icon: ComponentType<{ className?: string }>;
   roleLabels?: Partial<Record<string, string>>;
+  hidden?: boolean;
   description: string;
   alternates: {
     canonical: string;
@@ -190,6 +191,7 @@ export const dashboardAuxiliaryNav: DashboardNavItemType[] = [
     section: "visitors",
     href: "/dashboard/visitors",
     icon: MdOutlineNaturePeople,
+    hidden: true,
     description: "Manage first-timers and guests, convert visitors to members.",
     alternates: { canonical: "/dashboard/visitors" },
   },
@@ -198,6 +200,7 @@ export const dashboardAuxiliaryNav: DashboardNavItemType[] = [
     section: "reports",
     href: "/dashboard/reports",
     icon: VscReport,
+    hidden: true,
     description: "View attendance, giving, and membership reports.",
     alternates: { canonical: "/dashboard/reports" },
   },
@@ -214,7 +217,9 @@ export const dashboardAuxiliaryNav: DashboardNavItemType[] = [
 
 /** Links surfaced in the dashboard account dropdown, gated by role. */
 export const dashboardHeaderLinks: DashboardNavItemType[] =
-  dashboardAuxiliaryNav.filter((item) => item.section !== "notifications");
+  dashboardAuxiliaryNav.filter(
+    (item) => item.section !== "notifications" && !item.hidden,
+  );
 
 export const dashboardNavData = (href: Route) =>
   [
@@ -226,7 +231,9 @@ export function navForRole(role: Role): DashboardNavGroup[] {
   return dashboardNav
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => canAccess(role, item.section)),
+      items: group.items.filter(
+        (item) => !item.hidden && canAccess(role, item.section),
+      ),
     }))
     .filter((group) => group.items.length > 0);
 }

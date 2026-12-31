@@ -183,17 +183,20 @@ export const ServicesHeroComponent = () => {
                 <FramePanel className="overflow-hidden rounded-[20px] p-0">
                   <ol className="divide-border divide-y">
                     {gatherings.map(
-                      ({
-                        id,
-                        badge,
-                        kindLabel,
-                        title,
-                        time,
-                        location,
-                        highlight,
-                      }) => (
+                      (
+                        {
+                          id,
+                          badge,
+                          kindLabel,
+                          title,
+                          time,
+                          location,
+                          highlight,
+                        },
+                        index,
+                      ) => (
                         <li
-                          key={id}
+                          key={`${id}-${title}-${index}`}
                           className={cn(
                             "group relative flex flex-col gap-4 px-5 py-5 transition-colors duration-150 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5",
                             highlight

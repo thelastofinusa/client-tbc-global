@@ -10,6 +10,7 @@ import { db } from "~/db";
 import * as schema from "~/db/schema";
 import { sendEmail } from "~/lib/email";
 import { rateLimitDb } from "~/lib/rate-limiter";
+import { verifyTurnstileToken } from "~/lib/turnstile";
 import { ensureMember, superAdminEmails } from "./ensure-member";
 
 function normalizeOrigin(value: string | undefined) {
@@ -107,8 +108,22 @@ export const auth = betterAuth({
   },
   hooks: {
     // Super admin emails must use Google, so nobody can pre-register one with a password.
-    // Also enforce DB-backed rate limits on email sign-in and sign-up.
+    // Also enforce DB-backed rate limits and Turnstile verification on auth endpoints.
     before: createAuthMiddleware(async (ctx) => {
+      if (
+        ctx.path === "/sign-in/email" ||
+        ctx.path === "/sign-up/email" ||
+        ctx.path === "/forget-password/email-otp"
+      ) {
+        const token = ctx.headers?.get("x-turnstile-token");
+        const check = await verifyTurnstileToken(token);
+        if (!check.success) {
+          throw new APIError("BAD_REQUEST", {
+            message: check.error ?? "Security check failed.",
+          });
+        }
+      }
+
       if (ctx.path === "/sign-in/email") {
         const email = String(ctx.body?.email ?? "")
           .trim()

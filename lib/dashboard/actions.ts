@@ -17,6 +17,7 @@ import {
   user as userTable,
 } from "~/db/schema";
 import { rateLimitDb } from "~/lib/rate-limiter";
+import { verifyTurnstileToken } from "~/lib/turnstile";
 import { type EventInput, eventSchema } from "~/lib/validators/event";
 import { memberNoteSchema } from "~/lib/validators/member-note";
 import { type ServiceInput, serviceSchema } from "~/lib/validators/service";
@@ -957,10 +958,16 @@ export async function createSupporterPledge(input: {
   notes?: string;
   company?: string;
   consent?: boolean;
+  turnstileToken?: string;
 }) {
   // Honeypot: bots fill hidden company field.
   if (input.company && input.company.trim().length > 0) {
     throw new Error("Submission rejected.");
+  }
+
+  const turnstile = await verifyTurnstileToken(input.turnstileToken);
+  if (!turnstile.success) {
+    throw new Error(turnstile.error ?? "Security check failed.");
   }
 
   const parsed = supporterPledgeSchema.safeParse({
