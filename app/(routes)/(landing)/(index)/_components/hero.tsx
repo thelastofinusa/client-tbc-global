@@ -121,7 +121,13 @@ const MottoStrip: React.FC<{ variant: "mobile" | "desktop" }> = ({
   );
 };
 
-export const HomeHeroComponent: React.FC = () => {
+export const HomeHeroComponent: React.FC<{
+  siteSettings?: {
+    title?: string;
+    slogan?: string;
+    description?: string;
+  } | null;
+}> = ({ siteSettings }) => {
   return (
     <section aria-label="Hero" className="relative flex-1 overflow-x-clip">
       {/* Mobile (<sm): editorial broadsheet + floating action plate */}
@@ -129,7 +135,7 @@ export const HomeHeroComponent: React.FC = () => {
         <Container>
           <div className="text-center">
             <Eyebrow
-              label="More than just a church"
+              label={siteSettings?.title ?? "More than just a church"}
               line={false}
               className="inline-flex"
             />
@@ -145,9 +151,8 @@ export const HomeHeroComponent: React.FC = () => {
             </h1>
 
             <p className="text-muted-foreground mx-auto mt-3.5 max-w-sm text-sm leading-relaxed">
-              We are a family committed to knowing Christ and making Him known.
-              Whether you’re new to faith or looking for roots, there’s a seat
-              at the table for you.
+              {siteSettings?.description ??
+                "We are a family committed to knowing Christ and making Him known. Whether you’re new to faith or looking for roots, there’s a seat at the table for you."}
             </p>
           </div>
 
@@ -202,12 +207,12 @@ export const HomeHeroComponent: React.FC = () => {
             {/* Overlapping display headline */}
             <div className="relative z-20 -mb-10 px-2 text-center sm:mb-0 sm:px-4 md:-mb-16 lg:-mb-20">
               <p className="text-primary inline-flex items-center justify-center gap-2 text-[10px] font-semibold tracking-[0.15em] uppercase">
-                <span>More Than Just Church</span>
+                <span>{siteSettings?.title ?? "More Than Just Church"}</span>
                 <span className="text-muted-foreground hidden sm:inline">
                   -
                 </span>
                 <span className="text-muted-foreground hidden sm:inline">
-                  {siteConfig.slogan}
+                  {siteSettings?.slogan ?? siteConfig.slogan}
                 </span>
               </p>
 
@@ -244,9 +249,8 @@ export const HomeHeroComponent: React.FC = () => {
             {/* Floating bottom plate */}
             <Card className="relative z-20 mx-auto mt-3 flex max-w-4xl flex-col items-center justify-between gap-4 px-5 py-4 text-center shadow-2xl sm:-mt-11 sm:flex-row sm:gap-6 sm:px-7 sm:py-5 sm:text-left">
               <p className="max-w-xl text-xs leading-relaxed sm:text-sm">
-                A family committed to knowing Christ and making Him known.
-                Whether you’re new to faith or looking for roots, there’s a seat
-                at the table for you.
+                {siteSettings?.description ??
+                  "A family committed to knowing Christ and making Him known. Whether you’re new to faith or looking for roots, there’s a seat at the table for you."}
               </p>
 
               <div className="flex w-full shrink-0 flex-wrap items-center justify-center gap-2.5 sm:w-auto sm:justify-start">

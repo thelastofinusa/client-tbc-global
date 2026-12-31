@@ -345,48 +345,49 @@ export function MembersTable({
                         </button>
                       )}
                     </div>
-                    <Select
-                      items={ROLE_ITEMS}
-                      value={selectedRole}
-                      onValueChange={(value) => {
-                        if (value) setDraftRole(m.id, value);
-                      }}
-                      disabled={roleLocked || isSaving}
-                    >
-                      <SelectTrigger
-                        id={`role-${m.id}`}
-                        size="sm"
-                        className="w-full"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {ROLE_ITEMS.map((item) => (
-                          <SelectItem key={item.value} value={item.value}>
-                            {item.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
 
-                  {canManageNotes && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="w-full"
-                      onClick={() => setNotesMember(m)}
-                    >
-                      <NotebookPenIcon
-                        className="size-3.5"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        Private notes ({(notesByMember[m.id] ?? []).length})
-                      </span>
-                    </Button>
-                  )}
+                    <div className="flex items-start gap-2">
+                      <Select
+                        items={ROLE_ITEMS}
+                        value={selectedRole}
+                        onValueChange={(value) => {
+                          if (value) setDraftRole(m.id, value);
+                        }}
+                        disabled={roleLocked || isSaving}
+                      >
+                        <SelectTrigger
+                          id={`role-${m.id}`}
+                          size="sm"
+                          className="flex-1"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {ROLE_ITEMS.map((item) => (
+                            <SelectItem key={item.value} value={item.value}>
+                              {item.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {canManageNotes && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-max"
+                          onClick={() => setNotesMember(m)}
+                        >
+                          <NotebookPenIcon
+                            className="size-3.5"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            Private notes ({(notesByMember[m.id] ?? []).length})
+                          </span>
+                        </Button>
+                      )}
+                    </div>
+                  </div>
                 </FramePanel>
 
                 <FrameFooter className="flex flex-row items-center gap-2 px-5 py-3">

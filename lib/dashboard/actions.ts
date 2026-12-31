@@ -24,7 +24,7 @@ import {
 import { PREVIEW_COOKIE } from "./preview";
 import { makeReferenceCode } from "./reference";
 import { ROLES } from "./roles";
-import { audit, notifyUsers } from "./side-effects";
+import { audit, notifyRoles, notifyUsers } from "./side-effects";
 import type {
   MemberNote,
   MemberStatus,
@@ -573,16 +573,95 @@ export async function createSupporterPledge(input: {
           source: "web",
           supportingSince: null,
         })
-        .returning({ id: supporters.id });
+        .returning({
+          id: supporters.id,
+          referenceCode: supporters.referenceCode,
+        });
+
+      if (!row) throw new Error("Could not create the pledge.");
 
       await audit({
         actorId: null,
         action: "supporter.pledged",
         targetType: "supporter",
-        targetId: row?.id,
+        targetId: row.id,
       });
+
+      // --- Notify admins (in-app + email) -----------------------------------
+
+      await notifyRoles(["super_admin", "admin"], {
+        type: "pledge",
+        title: "New pledge received",
+        body: `${fullName} (${
+          input.type
+        }) pledged ${input.projectTitle ? `for "${input.projectTitle}"` : ""}. Reference: ${row.referenceCode}`,
+        href:
+          input.type === "partner"
+            ? "/dashboard/partners"
+            : "/dashboard/sponsors",
+      });
+
+      const notifyEmails = (settings.notifyEmails ?? []).filter(Boolean);
+      const pledgeTypeLabel =
+        input.type === "sponsor" ? "Sponsorship" : "Partnership";
+      for (const notifyEmail of notifyEmails) {
+        try {
+          await sendEmail({
+            to: notifyEmail,
+            template: "new-pledge",
+            subject: `New ${pledgeTypeLabel} pledge — ${row.referenceCode}`,
+            html: `
+              <p>A new <strong>${pledgeTypeLabel.toLowerCase()}</strong> pledge has been received.</p>
+              <p><strong>Name:</strong> ${fullName}</p>
+              <p><strong>Email:</strong> ${email}</p>
+              <p><strong>Phone:</strong> ${input.phone || "—"}</p>
+              <p><strong>Type:</strong> ${input.type}</p>
+              <p><strong>Project:</strong> ${input.projectTitle || "—"}</p>
+              <p><strong>Plan:</strong> ${(input.plan as SupporterPlan) ?? "monthly"}</p>
+              <p><strong>Reference code:</strong> ${row.referenceCode}</p>
+              <p><strong>Notes:</strong> ${input.notes || "—"}</p>
+            `,
+            relatedType: "supporter",
+            relatedId: row.id,
+          });
+        } catch {
+          // Email failure must not block the pledge creation.
+        }
+      }
+
+      // --- Follow-up email to the supporter (bank details + instructions) ---
+
+      try {
+        await sendEmail({
+          to: email,
+          template: "pledge-followup",
+          subject: `Thank you for your ${pledgeTypeLabel.toLowerCase()} pledge — next steps`,
+          html: `
+            <p>Hello ${fullName},</p>
+            <p>Thank you for your ${pledgeTypeLabel.toLowerCase()} pledge.</p>
+            <p>Your reference code is <strong>${row.referenceCode}</strong> — please use this as the <strong>remark</strong> when you make your payment.</p>
+            <p><strong>Bank details:</strong></p>
+            <ul>
+              <li>Bank: ${settings.bankName || "—"}</li>
+              <li>Account name: ${settings.bankAccountName || "—"}</li>
+              <li>Account number: ${settings.bankAccountNumber || "—"}</li>
+            </ul>
+            <p><strong>What to do next:</strong></p>
+            <ul>
+              <li>Make your payment to the account above using <strong>${row.referenceCode}</strong> as the remark.</li>
+              <li>Send your payment receipt/screenshot to our WhatsApp contact, or call the number linked to your account.</li>
+            </ul>
+            <p>Once we verify your payment, your pledge will be confirmed. If you have any questions, please reach out.</p>
+          `,
+          relatedType: "supporter",
+          relatedId: row.id,
+        });
+      } catch {
+        // Email failure must not block the pledge creation.
+      }
+
       revalidateSupporters();
-      return { success: true };
+      return { success: true, referenceCode: row.referenceCode };
     } catch (err) {
       if (attempt === 2 || !String(err).includes("reference_code")) throw err;
     }

@@ -2,7 +2,7 @@
 
 import { track } from "@vercel/analytics";
 import { cn } from "cn";
-import { CheckIcon, HeartHandshakeIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, HeartHandshakeIcon } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import {
@@ -46,7 +46,7 @@ import { Container } from "~/components/shared/container";
 import { Eyebrow } from "~/components/shared/eyebrow";
 import { siteConfig } from "~/config/site.config";
 import { createSupporterPledge } from "~/lib/dashboard/actions";
-import { getInitials, sleep } from "~/lib/utils";
+import { getInitials } from "~/lib/utils";
 import type { PartnershipTrack } from "~/sanity/queries/partnershipTrack.query";
 import type { ProjectOption } from "~/sanity/queries/project.query";
 
@@ -77,7 +77,8 @@ export const Partners: React.FC<{
   const [company, setCompany] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [submitted, setSubmitted] = React.useState(false);
-  const [pending, startTransition] = React.useTransition();
+  const [submitting, setSubmitting] = React.useState(false);
+  const [referenceCode, setReferenceCode] = React.useState("");
 
   const activeTrack = tracks.find((t) => t.id === selectedTrack) ?? tracks[0];
 
@@ -155,40 +156,40 @@ export const Partners: React.FC<{
     };
   }, [projectsPromise]);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
-
-    startTransition(async () => {
-      try {
-        await sleep(1200);
-        await createSupporterPledge({
-          type: requestType,
-          fullName,
-          email,
-          phone,
-          plan: frequency,
-          projectId: requestType === "sponsor" ? projectSlug : undefined,
-          projectTitle:
-            requestType === "sponsor"
-              ? projects.find((p) => p.slug === projectSlug)?.title
-              : undefined,
-          notes,
-        });
-        track("pledge_submitted", {
-          type: requestType,
-          plan: frequency,
-          hasProject: Boolean(projectSlug),
-        });
-        setSubmitted(true);
-      } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Something went wrong. Please try again.",
-        );
-      }
-    });
+    setSubmitting(true);
+    try {
+      const result = await createSupporterPledge({
+        type: requestType,
+        fullName,
+        email,
+        phone,
+        plan: frequency,
+        projectId: requestType === "sponsor" ? projectSlug : undefined,
+        projectTitle:
+          requestType === "sponsor"
+            ? projects.find((p) => p.slug === projectSlug)?.title
+            : undefined,
+        notes,
+      });
+      setReferenceCode(result?.referenceCode ?? "");
+      track("pledge_submitted", {
+        type: requestType,
+        plan: frequency,
+        hasProject: Boolean(projectSlug),
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -384,6 +385,29 @@ export const Partners: React.FC<{
                       <strong className="text-foreground">{email}</strong> with
                       next steps.
                     </FrameDescription>
+                    {referenceCode && (
+                      <div className="border-border bg-background mt-4 flex items-center gap-2 rounded-lg border p-3">
+                        <span className="text-muted-foreground text-[10px] font-medium tracking-[0.12em] uppercase">
+                          Reference code
+                        </span>
+                        <span className="text-foreground font-mono text-xs font-bold">
+                          {referenceCode}
+                        </span>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            navigator.clipboard.writeText(referenceCode);
+                          }}
+                        >
+                          <CopyIcon size={14} aria-hidden="true" />
+                          <span className="ml-1.5 text-[10px] font-medium">
+                            Copy
+                          </span>
+                        </Button>
+                      </div>
+                    )}
                   </div>
                   <Button
                     type="button"
@@ -392,6 +416,7 @@ export const Partners: React.FC<{
                     onClick={() => {
                       setSubmitted(false);
                       setNotes("");
+                      setReferenceCode("");
                     }}
                   >
                     Submit another response
@@ -594,7 +619,7 @@ export const Partners: React.FC<{
                     <Button
                       type="submit"
                       size="lg"
-                      isLoading={pending}
+                      isLoading={submitting}
                       loadingTxt="Submitting.."
                       className="w-full"
                     >
