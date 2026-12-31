@@ -55,6 +55,31 @@ export const Header: React.FC<{ canAccessStudio?: boolean }> = ({
     }
   }, [isOpen]);
 
+  // Keep the mobile menu keyboard friendly: Escape closes it, focus moves
+  // into the sheet when open, and returns to the trigger on close.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: close is recreated per render by useToggle
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    const focusTarget = window.setTimeout(() => {
+      document
+        .querySelector<HTMLElement>("#mobile-menu a, #mobile-menu button")
+        ?.focus();
+    }, 0);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.clearTimeout(focusTarget);
+      previouslyFocused?.focus?.();
+    };
+  }, [isOpen]);
+
   async function handleSignOut() {
     setSigningOut(true);
     try {
@@ -214,6 +239,7 @@ export const Header: React.FC<{ canAccessStudio?: boolean }> = ({
               onClick={toggle}
               aria-label={isOpen ? "Close menu" : "Open menu"}
               aria-expanded={isOpen}
+              aria-controls="mobile-menu"
             >
               <IconSwap>
                 <IconSwapItem key={isOpen ? "close" : "open"}>
@@ -236,6 +262,8 @@ export const Header: React.FC<{ canAccessStudio?: boolean }> = ({
             <motion.button
               type="button"
               aria-label="Close menu backdrop"
+              aria-hidden="true"
+              tabIndex={-1}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -246,6 +274,7 @@ export const Header: React.FC<{ canAccessStudio?: boolean }> = ({
 
             <motion.div
               key="mobile-sheet"
+              id="mobile-menu"
               variants={panelVariants}
               initial="closed"
               animate="open"

@@ -14,8 +14,13 @@
     "db:push": "drizzle-kit push",
     "db:seed": "node --env-file=.env --experimental-strip-types scripts/seed.ts",
     "clean": "rm -rf .next node_modules .keltra tsconfig.tsbuildinfo certificates",
-    "sanity:typegen": "sanity schema extract && sanity typegen generate",
-    "gen:splash": "bun run scripts/generate-splash.ts"
+    "sanity:typegen": "sanity schema extract --force && sanity typegen generate",
+    "sanity:seed": "bun run scripts/seed-sanity-content.ts",
+    "gen:splash": "bun run scripts/generate-splash.ts",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,css,md}": "biome check --write --no-errors-on-unmatched"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
@@ -79,6 +84,8 @@
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
     "drizzle-kit": "^0.31.11",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
     "pg": "^8.23.1",
     "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",

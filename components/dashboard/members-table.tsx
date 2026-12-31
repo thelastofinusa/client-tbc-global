@@ -1,7 +1,8 @@
 "use client";
 
+import { track } from "@vercel/analytics";
 import { format, parseISO } from "date-fns";
-import { CheckIcon, SearchIcon, XIcon } from "lucide-react";
+import { CheckIcon, NotebookPenIcon, SearchIcon, XIcon } from "lucide-react";
 import * as React from "react";
 import { Frame, FrameFooter, FramePanel } from "~/components/reui/frame";
 import {
@@ -11,7 +12,12 @@ import {
   setMemberStatus,
 } from "~/lib/dashboard/actions";
 import { ROLE_ITEMS, ROLE_META } from "~/lib/dashboard/roles";
-import type { Member, MemberStatus, Role } from "~/lib/dashboard/types";
+import type {
+  Member,
+  MemberNote,
+  MemberStatus,
+  Role,
+} from "~/lib/dashboard/types";
 import { Avatar, AvatarFallback, AvatarImage } from "../shadcn/avatar";
 import { Button } from "../shadcn/button";
 import { Input } from "../shadcn/input";
@@ -25,6 +31,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "../shadcn/tabs";
 import { toast } from "../shadcn/toast";
 import { MemberStatusBadge, RoleBadge } from "./badges";
+import { MemberNotesDialog } from "./member-notes-dialog";
 
 type Filter = "all" | MemberStatus;
 type ActionResult = { ok: true } | { ok: false; error: string };
@@ -42,12 +49,17 @@ export function MembersTable({
   initialMembers,
   initialFilter = "all",
   viewerRole,
+  initialNotes = {},
 }: {
   initialMembers: Member[];
   initialFilter?: Filter;
   viewerRole?: Role;
+  initialNotes?: Record<string, MemberNote[]>;
 }) {
   const [members, setMembers] = React.useState<Member[]>(initialMembers);
+  const [notesByMember, setNotesByMember] =
+    React.useState<Record<string, MemberNote[]>>(initialNotes);
+  const [notesMember, setNotesMember] = React.useState<Member | null>(null);
   const [draftRoles, setDraftRoles] = React.useState<Record<string, Role>>(
     () =>
       Object.fromEntries(initialMembers.map((m) => [m.id, m.role])) as Record<
@@ -63,6 +75,7 @@ export function MembersTable({
   const [filter, setFilter] = React.useState<Filter>(initialFilter);
   const [query, setQuery] = React.useState("");
   const isSuperAdmin = viewerRole === "super_admin";
+  const canManageNotes = viewerRole === "super_admin" || viewerRole === "admin";
 
   const persist = (
     memberId: string,
@@ -140,11 +153,13 @@ export function MembersTable({
         update(m.id, { status: prevStatus, role: prevRole });
         setDraftRole(m.id, prevRole);
       },
-      onSuccess: () =>
+      onSuccess: () => {
+        track("member_approved");
         toast.add({
           title: `${m.firstName} approved`,
           description: `Role confirmed: ${ROLE_META[role].label}.`,
-        }),
+        });
+      },
     });
   };
 
@@ -158,11 +173,13 @@ export function MembersTable({
       onError: () => {
         update(m.id, { status: prevStatus, role: prevRole });
       },
-      onSuccess: () =>
+      onSuccess: () => {
+        track("member_rejected");
         toast.add({
           title: "Member rejected",
           description: m.email,
-        }),
+        });
+      },
     });
   };
 
@@ -194,12 +211,16 @@ export function MembersTable({
     update(m.id, { status });
     persist(m.id, "status", () => setMemberStatus(m.email, status), {
       onError: () => update(m.id, { status: prevStatus }),
-      onSuccess: () =>
+      onSuccess: () => {
+        track(
+          status === "suspended" ? "member_suspended" : "member_reinstated",
+        );
         toast.add({
           title:
             status === "suspended" ? "Member suspended" : "Member reinstated",
           description: `${m.firstName} ${m.lastName}`,
-        }),
+        });
+      },
     });
   };
 
@@ -348,6 +369,24 @@ export function MembersTable({
                       </SelectContent>
                     </Select>
                   </div>
+
+                  {canManageNotes && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => setNotesMember(m)}
+                    >
+                      <NotebookPenIcon
+                        className="size-3.5"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        Private notes ({(notesByMember[m.id] ?? []).length})
+                      </span>
+                    </Button>
+                  )}
                 </FramePanel>
 
                 <FrameFooter className="flex flex-row items-center gap-2 px-5 py-3">
@@ -431,6 +470,18 @@ export function MembersTable({
           })}
         </div>
       )}
+
+      <MemberNotesDialog
+        member={notesMember}
+        notes={notesMember ? (notesByMember[notesMember.id] ?? []) : []}
+        onClose={() => setNotesMember(null)}
+        onNoteAdded={(note) =>
+          setNotesByMember((prev) => ({
+            ...prev,
+            [note.memberId]: [note, ...(prev[note.memberId] ?? [])],
+          }))
+        }
+      />
     </div>
   );
 }

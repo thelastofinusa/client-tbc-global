@@ -48,7 +48,9 @@ export default function LandingLayout(props: Readonly<LayoutProps<"/">>) {
         <HeaderWithAuth />
       </Suspense>
 
-      <main className="flex-1">{props.children}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+        {props.children}
+      </main>
 
       <Suspense
         fallback={

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@vercel/analytics";
 import { format } from "date-fns";
 import jsQR from "jsqr";
 import {
@@ -30,6 +31,10 @@ type Result =
   | { kind: "duplicate"; data: CheckInData }
   | { kind: "error"; message: string };
 
+function trackCheckIn(status: "success" | "duplicate" | "error") {
+  track("checkin_submitted", { status });
+}
+
 export function CheckInScanner() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -58,6 +63,7 @@ export function CheckInScanner() {
       stopCamera();
 
       if (isExpired(data)) {
+        trackCheckIn("error");
         setResult({
           kind: "error",
           message:
@@ -69,6 +75,7 @@ export function CheckInScanner() {
       void submitCheckIn({ serviceId: data.serviceId, code: data.code })
         .then((outcome) => {
           if (outcome.status === "error") {
+            trackCheckIn("error");
             setResult({ kind: "error", message: outcome.message });
             return;
           }
@@ -82,19 +89,22 @@ export function CheckInScanner() {
             expiresAt: data.expiresAt,
             rotateSeconds: data.rotateSeconds ?? CODE_ROTATE_SECONDS,
           };
-          setResult(
-            outcome.status === "added"
-              ? { kind: "success", data: confirmed, at: outcome.at }
-              : { kind: "duplicate", data: confirmed },
-          );
+          if (outcome.status === "added") {
+            trackCheckIn("success");
+            setResult({ kind: "success", data: confirmed, at: outcome.at });
+          } else {
+            trackCheckIn("duplicate");
+            setResult({ kind: "duplicate", data: confirmed });
+          }
         })
-        .catch(() =>
+        .catch(() => {
+          trackCheckIn("error");
           setResult({
             kind: "error",
             message:
               "Something went wrong. Check your connection and try again.",
-          }),
-        );
+          });
+        });
     },
     [stopCamera],
   );
@@ -104,6 +114,7 @@ export function CheckInScanner() {
       const data = parseCheckIn(text);
       if (!data) {
         stopCamera();
+        trackCheckIn("error");
         setResult({
           kind: "error",
           message: "That QR code isn’t a church check-in code.",
@@ -194,6 +205,7 @@ export function CheckInScanner() {
     void submitCheckIn({ code: value })
       .then((outcome) => {
         if (outcome.status === "error") {
+          trackCheckIn("error");
           setResult({ kind: "error", message: outcome.message });
           return;
         }
@@ -207,19 +219,22 @@ export function CheckInScanner() {
           expiresAt: 0,
           rotateSeconds: CODE_ROTATE_SECONDS,
         };
-        setResult(
-          outcome.status === "added"
-            ? { kind: "success", data: confirmed, at: outcome.at }
-            : { kind: "duplicate", data: confirmed },
-        );
+        if (outcome.status === "added") {
+          trackCheckIn("success");
+          setResult({ kind: "success", data: confirmed, at: outcome.at });
+        } else {
+          trackCheckIn("duplicate");
+          setResult({ kind: "duplicate", data: confirmed });
+        }
         setManual("");
       })
-      .catch(() =>
+      .catch(() => {
+        trackCheckIn("error");
         setResult({
           kind: "error",
           message: "Something went wrong. Check your connection and try again.",
-        }),
-      )
+        });
+      })
       .finally(() => setSubmittingManual(false));
   };
 

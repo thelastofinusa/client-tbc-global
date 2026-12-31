@@ -6,12 +6,14 @@ import { cookies } from "next/headers";
 import { db } from "~/db";
 import {
   appSettings,
+  memberNotes,
   members,
   notifications,
   supporterPayments,
   supporters,
   user as userTable,
 } from "~/db/schema";
+import { memberNoteSchema } from "~/lib/validators/member-note";
 import { sendEmail } from "../email";
 import { requireAccess, requireAuth, requireSuperAdmin } from "./access";
 import {
@@ -23,7 +25,13 @@ import { PREVIEW_COOKIE } from "./preview";
 import { makeReferenceCode } from "./reference";
 import { ROLES } from "./roles";
 import { audit, notifyUsers } from "./side-effects";
-import type { MemberStatus, Role, SupporterPlan, SupporterType } from "./types";
+import type {
+  MemberNote,
+  MemberStatus,
+  Role,
+  SupporterPlan,
+  SupporterType,
+} from "./types";
 
 /* ─────────────────────────────────────────────────────────────
  * Profile
@@ -205,6 +213,88 @@ export async function rejectMember(
     status: "rejected",
     statusReason: reason?.trim() || null,
   });
+}
+
+/* ─────────────────────────────────────────────────────────────
+ * Private staff notes (admins and super admins)
+ * ───────────────────────────────────────────────────────────── */
+
+export type AddMemberNoteResult =
+  | { ok: true; note: MemberNote }
+  | { ok: false; error: string };
+
+/** Adds a private staff note. Admins and super admins only; never visible to attendees. */
+export async function addMemberNote(input: {
+  memberId: string;
+  kind: string;
+  body: string;
+  sessionId?: string | null;
+}): Promise<AddMemberNoteResult> {
+  const viewer = await requireAccess("members");
+  if (viewer.baseRole !== "admin" && viewer.baseRole !== "super_admin") {
+    return { ok: false, error: "Only admins can add member notes." };
+  }
+
+  const parsed = memberNoteSchema.safeParse({
+    memberId: input.memberId,
+    kind: input.kind,
+    body: input.body,
+    sessionId: input.sessionId || undefined,
+  });
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Please check the note.",
+    };
+  }
+
+  const { memberId, kind, body, sessionId } = parsed.data;
+  const [member] = await db
+    .select({ userId: members.userId })
+    .from(members)
+    .where(eq(members.userId, memberId))
+    .limit(1);
+  if (!member) {
+    return { ok: false, error: "That member no longer exists." };
+  }
+
+  const [note] = await db
+    .insert(memberNotes)
+    .values({
+      memberId,
+      authorId: viewer.id,
+      kind,
+      sessionId: sessionId ?? null,
+      body,
+    })
+    .returning();
+  if (!note) {
+    return { ok: false, error: "Could not save the note. Please try again." };
+  }
+
+  await audit({
+    actorId: viewer.id,
+    action: "member.note_added",
+    targetType: "member",
+    targetId: memberId,
+    meta: { noteId: note.id, kind: note.kind },
+  });
+  revalidatePath("/dashboard/members");
+
+  return {
+    ok: true,
+    note: {
+      id: note.id,
+      memberId: note.memberId,
+      authorId: note.authorId,
+      authorName: viewer.fullName,
+      authorEmail: viewer.email,
+      kind: note.kind === "follow_up" ? "follow_up" : "general",
+      sessionId: note.sessionId,
+      body: note.body,
+      createdAt: note.createdAt.toISOString(),
+    },
+  };
 }
 
 /** Deletes an account entirely (their check-ins and notes go with them). */

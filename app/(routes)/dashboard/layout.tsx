@@ -87,9 +87,13 @@ async function DashboardShell(props: { children?: React.ReactNode }) {
       </Sidebar>
 
       <SidebarInset className="min-w-0 overflow-hidden">
-        <DashboardHeader />
+        <DashboardHeader role={viewer.baseRole} />
 
-        <div className="flex-1 overflow-auto py-6">
+        <div
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 overflow-auto py-6 outline-none"
+        >
           <Container size="lg">{props.children}</Container>
         </div>
       </SidebarInset>

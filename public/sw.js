@@ -1,4 +1,17 @@
-const CACHE_NAME = "tbcg-pwa-v3"; // Bump this on every release
+const VERSION = "v4";
+const CACHE_NAME = `tbcg-pwa-${VERSION}`; // Bump VERSION on every release
+const API_CACHE_NAME = `tbcg-pwa-api-${VERSION}`;
+const IMAGE_CACHE_NAME = `tbcg-pwa-images-${VERSION}`;
+const META_CACHE_NAME = `tbcg-pwa-meta-${VERSION}`;
+const CURRENT_CACHES = new Set([
+  CACHE_NAME,
+  API_CACHE_NAME,
+  IMAGE_CACHE_NAME,
+  META_CACHE_NAME,
+]);
+
+// Runtime API responses are served from cache only while fresh.
+const API_MAX_AGE_MS = 5 * 60 * 1000;
 
 const IS_LOCALHOST =
   self.location.hostname === "localhost" ||
@@ -25,8 +38,75 @@ const CACHEABLE_PATHS = new Set([
   "/manifest.webmanifest",
 ]);
 
+function matchesPrefix(pathname, prefix) {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
 function isBypassedPath(pathname) {
-  return pathname.startsWith("/studio") || pathname.startsWith("/api/");
+  // Never cache Studio or auth/sensitive API routes. Public API routes are
+  // handled separately with a short-lived runtime cache below.
+  return (
+    pathname.startsWith("/studio") ||
+    matchesPrefix(pathname, "/api/auth") ||
+    matchesPrefix(pathname, "/api/imagekit") ||
+    matchesPrefix(pathname, "/api/email")
+  );
+}
+
+function isApiRequest(pathname) {
+  return pathname.startsWith("/api/");
+}
+
+async function cacheApiResponse(request, response) {
+  if (!response.ok || response.status !== 200) return;
+  const cache = await caches.open(API_CACHE_NAME);
+  await cache.put(request, response.clone());
+  const meta = await caches.open(META_CACHE_NAME);
+  await meta.put(request.url, new Response(String(Date.now())));
+}
+
+async function handleApiRequest(request) {
+  try {
+    const response = await fetch(request);
+    await cacheApiResponse(request, response);
+    return response;
+  } catch {
+    const cache = await caches.open(API_CACHE_NAME);
+    const cached = await cache.match(request);
+    if (!cached) return Response.error();
+
+    const meta = await caches.open(META_CACHE_NAME);
+    const cachedAtResponse = await meta.match(request.url);
+    const cachedAt = cachedAtResponse
+      ? Number(await cachedAtResponse.text())
+      : 0;
+    if (!cachedAt || Date.now() - cachedAt > API_MAX_AGE_MS) {
+      return new Response(
+        JSON.stringify({ error: "Offline and cached data is out of date." }),
+        {
+          status: 504,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+    }
+    return cached;
+  }
+}
+
+async function handleSanityImage(request) {
+  const cache = await caches.open(IMAGE_CACHE_NAME);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+
+  try {
+    const response = await fetch(request);
+    if (response.ok || response.type === "opaque") {
+      await cache.put(request, response.clone());
+    }
+    return response;
+  } catch {
+    return Response.error();
+  }
 }
 
 self.addEventListener("install", (event) => {
@@ -77,7 +157,9 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter(
+              (key) => key.startsWith("tbcg-pwa-") && !CURRENT_CACHES.has(key),
+            )
             .map((key) => caches.delete(key)),
         ),
       )
@@ -90,8 +172,21 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
+
+  // Sanity CDN images are cached cross-origin, cache-first.
+  if (url.hostname === "cdn.sanity.io") {
+    event.respondWith(handleSanityImage(event.request));
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
   if (isBypassedPath(url.pathname)) return;
+
+  // Public API responses: network-first, with a short-lived runtime cache.
+  if (isApiRequest(url.pathname)) {
+    event.respondWith(handleApiRequest(event.request));
+    return;
+  }
 
   // Network-first for navigation/HTML so users get fresh pages when online
   if (event.request.mode === "navigate") {

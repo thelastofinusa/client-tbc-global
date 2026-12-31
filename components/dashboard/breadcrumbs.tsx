@@ -10,12 +10,13 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "../shadcn/breadcrumb";
-import { dashboardNav } from "./nav-config";
+import { dashboardAuxiliaryNav, dashboardNav } from "./nav-config";
 
 const labels: Record<string, string> = Object.fromEntries(
-  dashboardNav.flatMap((group) =>
-    group.items.map((item) => [item.href.split("/").pop() ?? "", item.label]),
-  ),
+  [
+    ...dashboardNav.flatMap((group) => group.items),
+    ...dashboardAuxiliaryNav,
+  ].map((item) => [item.href.split("/").pop() ?? "", item.label]),
 );
 
 export function DashboardBreadcrumbs() {

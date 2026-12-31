@@ -38,11 +38,13 @@ import { toast } from "~/components/shadcn/toast";
 import { Container } from "~/components/shared/container";
 import { useRequireVerified } from "~/hooks/use-require-verified";
 import { authClient, signOut, useSession } from "~/lib/auth/client";
+import { canAccess, type Role } from "~/lib/dashboard/access-control";
 import { getUnreadNotificationCountAction } from "~/lib/dashboard/actions";
 import { getDiceBearAvatarUrl, getInitials } from "~/lib/utils";
 import { useTheme } from "../providers/theme";
 import { useToggle } from "../providers/toggle";
 import { DashboardBreadcrumbs } from "./breadcrumbs";
+import { dashboardHeaderLinks, isDashboardActive } from "./nav-config";
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
 
@@ -52,7 +54,7 @@ const THEME_OPTIONS = [
   { value: "system", label: "System", icon: MonitorIcon },
 ] as const;
 
-export const DashboardHeader = () => {
+export const DashboardHeader = ({ role }: { role: Role }) => {
   const { requireVerified } = useRequireVerified();
   const pathname = usePathname();
   const { data: session, isPending, refetch } = useSession();
@@ -509,9 +511,34 @@ export const DashboardHeader = () => {
                     render={<Link href="/dashboard/settings" />}
                     className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium"
                   >
-                    <SettingsIcon className="text-muted-foreground size-4" />
+                    <SettingsIcon
+                      className="text-muted-foreground size-4"
+                      aria-hidden="true"
+                    />
                     <span>Settings</span>
                   </DropdownMenuItem>
+
+                  {dashboardHeaderLinks
+                    .filter((item) => canAccess(role, item.section))
+                    .map(({ label, href, icon: Icon }) => {
+                      const active = isDashboardActive(href, pathname);
+                      return (
+                        <DropdownMenuItem
+                          key={href}
+                          render={<Link href={href} />}
+                          aria-current={active ? "page" : undefined}
+                          className={`gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium ${
+                            active ? "bg-muted text-foreground" : ""
+                          }`}
+                        >
+                          <Icon
+                            className="text-muted-foreground size-4"
+                            aria-hidden="true"
+                          />
+                          <span>{label}</span>
+                        </DropdownMenuItem>
+                      );
+                    })}
 
                   {/* <DropdownMenuSub>
                     <DropdownMenuSubTrigger className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium">
