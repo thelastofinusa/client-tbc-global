@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import NextJsToploader from "nextjs-toploader";
 import type React from "react";
 import { Suspense } from "react";
+import { AiAgentWidget } from "~/components/ai-agent/ai-agent-widget";
 import Blaze from "~/components/canvasui/blaze";
 import { ToggleProvider } from "~/components/providers/toggle";
 import { PwaPullToRefresh } from "~/components/pwa/pwa-pull-to-refresh";
@@ -33,6 +34,7 @@ export default function RoutesLayoutClient(props: {
           <PwaUpdateBanner />
           <PwaPullToRefresh />
           <VerifyEmailDialog />
+          <AiAgentWidget />
           {!pathname.includes("/dashboard") && (
             <Blaze
               fixed

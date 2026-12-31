@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import React from "react";
 import {
   HiOutlineAcademicCap,
@@ -161,6 +162,8 @@ async function ImpactData() {
       />
     );
   } catch (error) {
+    // Let Next.js's prerender/dynamic control-flow errors bubble up.
+    unstable_rethrow(error);
     console.error("Failed to load impact counts:", error);
     return <ImpactView members={0} sponsors={0} partners={0} />;
   }

@@ -64,6 +64,13 @@
       "when": 1798730237898,
       "tag": "0008_magenta_pretty_boy",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798737922907,
+      "tag": "0009_certain_talisman",
+      "breakpoints": true
     }
   ]
 }

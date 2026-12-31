@@ -677,6 +677,26 @@ export const aiProviders = pgTable("ai_providers", {
     .defaultNow(),
 });
 
+// Singleton settings for the floating TBCGM ministry assistant widget (id is always 1).
+// The API key is stored encrypted (AES-256-GCM, see lib/ai-agent/crypto.ts) and never sent to clients.
+export const aiAgentSettings = pgTable(
+  "ai_agent_settings",
+  {
+    id: integer("id").primaryKey().default(1),
+    enabled: boolean("enabled").notNull().default(false),
+    provider: text("provider").notNull().default("openai"),
+    model: text("model").notNull().default("gpt-4.1-mini"),
+    apiKeyEncrypted: text("api_key_encrypted"),
+    // Optional base URL for Ollama / OpenAI-compatible endpoints.
+    baseUrl: text("base_url"),
+    updatedBy: text("updated_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    updatedAt: updatedAt(),
+  },
+  (t) => [check("ai_agent_settings_singleton_ck", sql`${t.id} = 1`)],
+);
+
 // Database-backed rate limiting across serverless instances.
 export const rateLimits = pgTable("rate_limits", {
   key: text("key").primaryKey(),

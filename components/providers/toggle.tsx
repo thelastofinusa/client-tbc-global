@@ -6,7 +6,8 @@ export type ToggleId =
   | "menu"
   | "installation"
   | "verify-email"
-  | "account-menu";
+  | "account-menu"
+  | "ai-agent";
 
 type ToggleContextValue = {
   activeToggle: ToggleId | null;

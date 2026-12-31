@@ -84,6 +84,15 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 > There is no `db:studio` or `clean:dev` script. `.env.local` contains real credentials — never commit it. `scripts/seed.ts` referenced by `db:seed` is missing.
 
+## AI ministry assistant
+
+- Floating widget (`components/ai-agent/ai-agent-widget.tsx`) rendered in `app/(routes)/client.tsx`; it hides itself unless `/api/ai-agent/status` reports enabled + configured.
+- Chat endpoint: `app/api/ai-agent/chat/route.ts` (streams plain text, rate-limited via `rateLimitDb`: 5/min + 40/day per user or hashed IP, 2000-char messages, 12-message history). Scope is enforced by the system prompt in `lib/ai-agent/prompt.ts`.
+- Assistant scope is **The Burning Church Global Ministries (TBCGM / Living Flames)** only — ministry identity, beliefs, services, events, projects, partnership, membership, and site usage. It is not a codebase assistant and refuses off-topic questions.
+- Static ministry facts live in `lib/ai-agent/ministry-knowledge.ts`. Live context (site settings, weekly services, upcoming events, projects, expressions, partnership tracks, socials) is loaded on each chat request by `lib/ai-agent/live-context.ts` from Neon (`getServices`, `getEvents`) and Sanity queries, then injected into the system prompt as Markdown with page links.
+- Providers: `lib/ai-agent/providers.ts` (OpenAI Responses, Anthropic Messages, Gemini, Ollama/OpenAI-compatible). Config + settings live in `lib/ai-agent/config.ts` / `lib/ai-agent/settings.ts`; the singleton `ai_agent_settings` row stores the provider/model and an AES-256-GCM-encrypted API key (`lib/ai-agent/crypto.ts`).
+- Only approved `admin` / `super_admin` users can manage it, via the card on `/dashboard/settings` (`components/dashboard/ai-agent-settings.tsx` → `server/ai-agent.ts`).
+
 ## Gotchas discovered in the codebase
 
 - **README is stale**: it describes Better Auth / RBAC roles (`super_admin`, `usher`, `media`…) that do not exist. Auth is now Better Auth with role data stored in the `members` table.
